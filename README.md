@@ -1,6 +1,6 @@
 # CT313H: WEB TECHNOLOGIES AND SERVICES
 
-## Project Name: ...
+## Project Name: Hotel Reservation 
 
 Semester 1, Academic year: 2024-2025
 
