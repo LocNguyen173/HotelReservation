@@ -4,13 +4,13 @@
 
 Semester 1, Academic year: 2024-2025
 
-**Student ID 1**: ...
+**Student ID 1**: B2112012
 
-**Student Name 1**: ...
+**Student Name 1**: Nguyễn Văn Thuần
 
-**Student ID 2**: ...
+**Student ID 2**: B2111807
 
-**Student Name 2**: ...
+**Student Name 2**: Nguyễn Tấn Lộc
 
-**Class Number**: ...
+**Class Number**: M01
 
