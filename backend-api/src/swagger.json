@@ -1,0 +1,119 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+      "title": "Hotel Booking API",
+      "version": "1.0.0",
+      "description": "API cho hệ thống đặt phòng khách sạn"
+    },
+    "servers": [
+      {
+        "url": "http://localhost:3000",
+        "description": "Local server"
+      }
+    ],
+    "components": {
+      "schemas": {
+        "Hotel": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "address": {
+              "type": "string"
+            },
+            "zip_code": {
+              "type": "string"
+            },
+            "phone_number": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "max_capacity": {
+              "type": "integer"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "required": ["name", "address", "zip_code", "max_capacity"]
+        }
+      }
+    },
+    "paths": {
+      "/api/hotels": {
+        "get": {
+          "summary": "Lấy danh sách khách sạn",
+          "tags": ["Hotels"],
+          "responses": {
+            "200": {
+              "description": "Danh sách khách sạn",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Hotel"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "post": {
+          "summary": "Tạo khách sạn mới",
+          "tags": ["Hotels"],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hotel"
+                }
+              }
+            }
+          },
+          "responses": {
+            "201": {
+              "description": "Khách sạn đã được tạo"
+            }
+          }
+        }
+      },
+      "/api/hotels/{id}": {
+        "get": {
+          "summary": "Lấy chi tiết khách sạn theo ID",
+          "tags": ["Hotels"],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Chi tiết khách sạn",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Hotel"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Khách sạn không tìm thấy"
+            }
+          }
+        }
+      }
+    }
+  }
+  

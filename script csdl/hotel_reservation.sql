@@ -1,4 +1,4 @@
-CREATE DATABASE hotel;
+CREATE DATABASE hotel_booking_system;
 
 USE hotel_booking_system;
 
