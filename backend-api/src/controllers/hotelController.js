@@ -48,3 +48,12 @@ exports.deleteHotel = async (req, res) => {
     res.status(500).json({ message: 'Error deleting hotel' });
   }
 };
+
+exports.deleteAllHotels = async (req, res) => {
+  try {
+    await db('Hotels').del();
+    res.status(200).json({ message: 'All hotels deleted successfully' });
+  }catch (error){
+    res.status(500).json({ message: 'Error deleting all hotels' });
+  }
+};
