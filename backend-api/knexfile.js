@@ -1,3 +1,6 @@
+const dotenv = require('dotenv');
+dotenv.config({ path: __dirname + '/.env' });
+
 module.exports = {
     development: {
       client: 'mysql2',
@@ -13,4 +16,3 @@ module.exports = {
       },
     },
   };
-  

@@ -1,8 +1,9 @@
+require('dotenv').config();
 const express = require('express');
 const app = express();
-require('dotenv').config();
-const swaggerUi = require('swagger-ui-express');
-const swaggerDocument = require('./swagger.json');
+//const swaggerUi = require('swagger-ui-express');
+// Thay đổi đường dẫn import nếu cần
+
 
 // Middleware
 app.use(express.json());
@@ -12,7 +13,7 @@ const hotelRoutes = require('./routes/hotels');
 const roomRoutes = require('./routes/rooms');
 const customerRoutes = require('./routes/customers');
 
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+//app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // Use routes
 app.use('/api/hotels', hotelRoutes);
