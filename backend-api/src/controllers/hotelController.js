@@ -14,7 +14,7 @@ exports.getAllHotels = async (req, res) => {
 exports.getHotelById = async (req, res) => {
   try {
     const { id } = req.params;
-    const hotel = await db('Hotels').where({ hid: id }).first();
+    const hotel = await db('hotels').where({ hid: id }).first();
     if (hotel) {
       res.status(200).json(hotel);
     } else {
@@ -29,7 +29,7 @@ exports.getHotelById = async (req, res) => {
 exports.createHotel = async (req, res) => {
   try {
     const { name, address, zip_code, phone_number, email, max_capacity, description } = req.body;
-    const newHotel = await db('Hotels').insert({
+    const newHotel = await db('hotels').insert({
       name, address, zip_code, phone_number, email, max_capacity, description
     });
     res.status(201).json({ message: 'Hotel created successfully', hotel_id: newHotel[0] });

@@ -1,8 +1,8 @@
 require('dotenv').config();
 const express = require('express');
 const app = express();
-//const swaggerUi = require('swagger-ui-express');
-// Thay đổi đường dẫn import nếu cần
+const swaggerUi = require('swagger-ui-express');
+const swaggerDocument = require('./swagger.json');
 
 
 // Middleware

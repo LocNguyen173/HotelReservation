@@ -13,7 +13,7 @@
     ],
     "components": {
       "schemas": {
-        "Hotel": {
+        "hotel": {
           "type": "object",
           "properties": {
             "name": {

@@ -3,7 +3,7 @@ const db = require('../db/knex');
 // Lấy tất cả khách hàng
 exports.getAllCustomers = async (req, res) => {
   try {
-    const customers = await db('Customers').select('*');
+    const customers = await db('customers').select('*');
     res.status(200).json(customers);
   } catch (error) {
     res.status(500).json({ message: 'Error fetching customers' });
@@ -14,7 +14,7 @@ exports.getAllCustomers = async (req, res) => {
 exports.createCustomer = async (req, res) => {
   try {
     const { first_name, last_name, email, phone_number, address, zip_code } = req.body;
-    const newCustomer = await db('Customers').insert({
+    const newCustomer = await db('customers').insert({
       first_name, last_name, email, phone_number, address, zip_code
     });
     res.status(201).json({ message: 'Customer created successfully', customer_id: newCustomer[0] });
