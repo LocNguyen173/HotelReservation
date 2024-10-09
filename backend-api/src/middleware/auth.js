@@ -16,4 +16,14 @@ const authMiddleware = (req, res, next) => {
   }
 };
 
-module.exports = authMiddleware;
+const adminAuthMiddleware = (req, res, next) => {
+  authMiddleware(req, res, () => {
+    if (req.user.role_name === 'Admin') {
+      next();
+    } else {
+      res.status(403).json({ message: 'Quyền truy cập bị từ chối. Yêu cầu quyền Admin.' });
+    }
+  });
+};
+
+module.exports = { authMiddleware, adminAuthMiddleware };
