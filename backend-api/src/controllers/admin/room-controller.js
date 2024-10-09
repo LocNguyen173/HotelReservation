@@ -112,6 +112,13 @@ exports.getRoomById = async (req, res) => {
 
     room.amenities = amenities;
 
+    // Lấy hình ảnh của phòng
+    const images = await db('RoomImages')
+      .select('image_url')
+      .where('room_id', room_id);
+
+    room.images = images.map(img => img.image_url);
+
     res.status(200).json(room);
   } catch (error) {
     console.error('Error fetching room:', error);
