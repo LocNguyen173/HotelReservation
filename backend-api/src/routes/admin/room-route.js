@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const multer = require('multer');
+const upload = multer({ storage: multer.memoryStorage() });
 const roomController = require('../../controllers/admin/room-controller');
 const { adminAuthMiddleware } = require('../../middleware/auth');
 
@@ -9,7 +11,7 @@ router.use(adminAuthMiddleware);
 // Các route liên quan đến phòng
 router.route('/')
   .get(roomController.getAllRooms)
-  .post(roomController.createRoom);
+  .post(upload.array('images', 5), roomController.createRoom);
 
 router.route('/:room_id')
   .get(roomController.getRoomById)

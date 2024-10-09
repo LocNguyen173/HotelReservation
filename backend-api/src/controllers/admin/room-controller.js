@@ -27,20 +27,30 @@ exports.getAllRooms = async (req, res) => {
 };
 //Them phong moi
 exports.createRoom = async (req, res) => {
-  const { room_number, room_type_id, status } = req.body;
-  const images = req.files; // Giả sử bạn đang sử dụng multer để xử lý upload file
+  console.log("Request body:", req.body);
+  console.log("Request files:", req.files);
   
+  const { room_number, room_type_id, status } = req.body;
+  const images = req.files;
+  
+  if (!room_number) {
+    return res.status(400).json({ message: 'Room number is required' });
+  }
+
   try {
     await db.transaction(async trx => {
       // Kiểm tra phòng đã tồn tại chưa
-      const existingRoom = await trx('Rooms').where('room_number', room_number).first();
+      const existingRoom = await trx('Rooms')
+        .where({ room_number: room_number.toString() })
+        .first();
+      
       if (existingRoom) {
-        throw new Error('Room already exists');
+        return res.status(400).json({ message: 'Room already exists' });
       }
 
       // Thêm phòng mới
       const [newRoomId] = await trx('Rooms').insert({
-        room_number,
+        room_number: room_number.toString(),
         room_type_id,
         status
       });
