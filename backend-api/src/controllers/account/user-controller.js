@@ -89,8 +89,12 @@ exports.login = async (req, res) => {
   }
 
   try {
-    const user = await db('Users').where({ phone_number }).first();
-
+    const user = await db('Users')
+      .join('Roles', 'Users.role_id', 'Roles.role_id')
+      .where('Users.phone_number', phone_number)
+      .select('Users.*', 'Roles.role_name')
+      .first();
+  
     if (!user) {
       return res.status(401).json({ message: 'Thông tin đăng nhập không chính xác' });
     }
@@ -104,12 +108,18 @@ exports.login = async (req, res) => {
     console.log('JWT_SECRET:', process.env.JWT_SECRET); // Thêm dòng này
 
     const token = jwt.sign(
-      { user_id: user.user_id, role_id: user.role_id },
+      { user_id: user.user_id, role_id: user.role_id, role_name: user.role_name },
       process.env.JWT_SECRET,
       { expiresIn: '1d' }
     );
-
-    res.json({ message: 'Đăng nhập thành công', token });
+    // truy van de lay ten vai tro
+    const roles_name = await db('Roles').where({ role_id: user.role_id }).first();
+    res.json({ 
+      message: 'Đăng nhập thành công', 
+      user_id: user.user_id, 
+      role_name: user.role_name, 
+      token 
+    });
   } catch (error) {
     console.error('Lỗi khi đăng nhập:', error);
     res.status(500).json({ message: 'Lỗi khi đăng nhập', error: error.message });
