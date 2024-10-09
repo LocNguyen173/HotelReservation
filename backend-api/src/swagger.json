@@ -1,119 +1,516 @@
 {
-    "openapi": "3.0.0",
-    "info": {
-      "title": "Hotel Booking API",
-      "version": "1.0.0",
-      "description": "API cho hệ thống đặt phòng khách sạn"
-    },
-    "servers": [
-      {
-        "url": "http://localhost:3000",
-        "description": "Local server"
-      }
-    ],
-    "components": {
-      "schemas": {
-        "hotel": {
-          "type": "object",
-          "properties": {
-            "name": {
-              "type": "string"
-            },
-            "address": {
-              "type": "string"
-            },
-            "zip_code": {
-              "type": "string"
-            },
-            "phone_number": {
-              "type": "string"
-            },
-            "email": {
-              "type": "string"
-            },
-            "max_capacity": {
-              "type": "integer"
-            },
-            "description": {
-              "type": "string"
-            }
-          },
-          "required": ["name", "address", "zip_code", "max_capacity"]
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Hotel Booking API",
+    "version": "1.0.0",
+    "description": "API cho hệ thống đặt phòng khách sạn"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local server"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Room": {
+        "type": "object",
+        "properties": {
+          "room_id": { "type": "integer" },
+          "room_number": { "type": "string" },
+          "room_type_id": { "type": "integer" },
+          "status": { "type": "string" },
+          "images": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "required": ["room_number", "room_type_id", "status"]
+      },
+      "RoomType": {
+        "type": "object",
+        "properties": {
+          "room_type_id": { "type": "integer" },
+          "type_name": { "type": "string" },
+          "base_price": { "type": "number" },
+          "capacity": { "type": "integer" }
+        }
+      },
+      "Amenity": {
+        "type": "object",
+        "properties": {
+          "amenity_id": { "type": "integer" },
+          "amenity_name": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "phone_number": { "type": "string" },
+          "password": { "type": "string" }
+        },
+        "required": ["phone_number", "password"]
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "message": { "type": "string" },
+          "user_id": { "type": "integer" },
+          "role_name": { "type": "string" },
+          "token": { "type": "string" }
+        }
+      },
+      "CreateUserRequest": {
+        "type": "object",
+        "properties": {
+          "full_name": { "type": "string" },
+          "email": { "type": "string" },
+          "phone_number": { "type": "string" },
+          "password": { "type": "string" },
+          "role_type": { "type": "string" },
+          "address": { "type": "string" }
+        },
+        "required": ["phone_number", "password", "role_type"]
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "user_id": { "type": "integer" },
+          "full_name": { "type": "string" },
+          "email": { "type": "string" },
+          "phone_number": { "type": "string" },
+          "address": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" }
         }
       }
     },
-    "paths": {
-      "/api/hotels": {
-        "get": {
-          "summary": "Lấy danh sách khách sạn",
-          "tags": ["Hotels"],
-          "responses": {
-            "200": {
-              "description": "Danh sách khách sạn",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/components/schemas/Hotel"
-                    }
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/users/login": {
+      "post": {
+        "summary": "Đăng nhập người dùng",
+        "tags": ["User/Auth"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đăng nhập thành công, trả về token",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LoginResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Thông tin đăng nhập không chính xác"
+          },
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      }
+    },
+    "/api/users/create": {
+      "post": {
+        "summary": "Tạo người dùng mới",
+        "tags": ["User"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateUserRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Người dùng được tạo thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "user_id": { "type": "integer" }
                   }
                 }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      }
+    },
+    "/api/users": {
+      "get": {
+        "summary": "Lấy danh sách người dùng",
+        "tags": ["User"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách người dùng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/User" }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có quyền truy cập"
+          },
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      }
+    },
+    "/api/admin/rooms": {
+      "get": {
+        "summary": "Lấy danh sách phòng",
+        "tags": ["Admin/Rooms"],
+        "responses": {
+          "200": {
+            "description": "Thành công, trả về danh sách phòng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Room" }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      },
+      "post": {
+        "summary": "Tạo phòng mới",
+        "tags": ["Admin/Rooms"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "room_number": { "type": "string" },
+                  "room_type_id": { "type": "integer" },
+                  "status": { "type": "string" },
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                },
+                "required": ["room_number", "room_type_id", "status"]
               }
             }
           }
         },
-        "post": {
-          "summary": "Tạo khách sạn mới",
-          "tags": ["Hotels"],
-          "requestBody": {
+        "responses": {
+          "201": {
+            "description": "Phòng đã được tạo"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      }
+    },
+    "/api/admin/rooms/{room_id}": {
+      "get": {
+        "summary": "Lấy chi tiết phòng theo ID",
+        "tags": ["Admin/Rooms"],
+        "parameters": [
+          {
+            "name": "room_id",
+            "in": "path",
             "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chi tiết phòng",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Room" }
+              }
+            }
+          },
+          "404": {
+            "description": "Phòng không tìm thấy"
+          },
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      },
+      "put": {
+        "summary": "Cập nhật thông tin phòng",
+        "tags": ["Admin/Rooms"],
+        "parameters": [
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "room_number": { "type": "string" },
+                  "room_type_id": { "type": "integer" },
+                  "status": { "type": "string" }
+                },
+                "required": ["room_number", "room_type_id", "status"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Phòng đã được cập nhật"
+          },
+          "404": {
+            "description": "Phòng không tìm thấy"
+          },
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Xóa phòng",
+        "tags": ["Admin/Rooms"],
+        "parameters": [
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Phòng đã được xóa"
+          },
+          "404": {
+            "description": "Phòng không tìm thấy"
+          },
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      }
+    },
+    "/api/admin/rooms/search": {
+      "get": {
+        "summary": "Tìm kiếm phòng",
+        "tags": ["Admin/Rooms"],
+        "parameters": [
+          { "name": "room_number", "in": "query", "schema": { "type": "string" } },
+          { "name": "room_type_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } },
+          { "name": "min_price", "in": "query", "schema": { "type": "number" } },
+          { "name": "max_price", "in": "query", "schema": { "type": "number" } },
+          { "name": "capacity", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách phòng tìm thấy",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Hotel"
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Room" }
                 }
               }
             }
           },
-          "responses": {
-            "201": {
-              "description": "Khách sạn đã được tạo"
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      }
+    },
+    "/api/admin/rooms/availability": {
+      "get": {
+        "summary": "Kiểm tra tình trạng sẵn có của phòng",
+        "tags": ["Admin/Rooms"],
+        "parameters": [
+          { "name": "start_date", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "end_date", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "room_type_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách phòng sẵn có",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Room" }
+                }
+              }
             }
+          },
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      }
+    },
+    "/api/admin/rooms/types": {
+      "get": {
+        "summary": "Lấy loại phòng",
+        "tags": ["Admin/Rooms"],
+        "responses": {
+          "200": {
+            "description": "Danh sách loại phòng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/RoomType" }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      }
+    },
+    "/api/admin/rooms/amenities": {
+      "get": {
+        "summary": "Lấy tiện nghi",
+        "tags": ["Admin/Rooms"],
+        "responses": {
+          "200": {
+            "description": "Danh sách tiện nghi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Amenity" }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      }
+    },
+    "/api/admin/rooms/{room_id}/maintenance": {
+      "get": {
+        "summary": "Lấy log bảo trì",
+        "tags": ["Admin/Rooms"],
+        "parameters": [
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách log bảo trì",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "type": "object" }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server"
           }
         }
       },
-      "/api/hotels/{id}": {
-        "get": {
-          "summary": "Lấy chi tiết khách sạn theo ID",
-          "tags": ["Hotels"],
-          "parameters": [
-            {
-              "name": "id",
-              "in": "path",
-              "required": true,
+      "post": {
+        "summary": "Thêm log bảo trì",
+        "tags": ["Admin/Rooms"],
+        "parameters": [
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
               "schema": {
-                "type": "integer"
+                "type": "object",
+                "properties": {
+                  "description": { "type": "string" }
+                },
+                "required": ["description"]
               }
             }
-          ],
-          "responses": {
-            "200": {
-              "description": "Chi tiết khách sạn",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/Hotel"
-                  }
-                }
-              }
-            },
-            "404": {
-              "description": "Khách sạn không tìm thấy"
-            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Log bảo trì đã được thêm"
+          },
+          "500": {
+            "description": "Lỗi server"
           }
         }
       }
     }
   }
-  
+}
