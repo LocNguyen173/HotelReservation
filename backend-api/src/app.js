@@ -14,13 +14,21 @@ app.use(express.json());
 // Import routes
 
 const userRoutes = require('./routes/account/user-route');
+const bookingRoutes = require('./routes/customer/booking-route');
 
+// admin
+const adminRoomRoutes = require('./routes/admin/room-route');
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // Use routes
 
 app.use('/api/users', userRoutes);
+//danh cho khach hang
+app.use('/api/bookings', bookingRoutes);
+//danh cho admin
+app.use('/api/admin/rooms', adminRoomRoutes);
+
 
 
 // Server setup
