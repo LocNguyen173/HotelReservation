@@ -3,7 +3,7 @@ CREATE TABLE `Amenities` (
    `amenity_name` varchar(100) NOT NULL,
    `description` text,
    PRIMARY KEY (`amenity_id`)
- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
 CREATE TABLE `BookingServices` (
@@ -16,7 +16,8 @@ CREATE TABLE `BookingServices` (
    KEY `service_id` (`service_id`),
    CONSTRAINT `BookingServices_ibfk_1` FOREIGN KEY (`booking_id`) REFERENCES `Bookings` (`booking_id`),
    CONSTRAINT `BookingServices_ibfk_2` FOREIGN KEY (`service_id`) REFERENCES `Services` (`service_id`)
- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+ 
 CREATE TABLE `Bookings` (
    `booking_id` int NOT NULL AUTO_INCREMENT,
    `user_id` int DEFAULT NULL,
@@ -34,7 +35,8 @@ CREATE TABLE `Bookings` (
    CONSTRAINT `Bookings_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `Users` (`user_id`),
    CONSTRAINT `Bookings_ibfk_2` FOREIGN KEY (`room_id`) REFERENCES `Rooms` (`room_id`),
    CONSTRAINT `Bookings_ibfk_3` FOREIGN KEY (`promotion_id`) REFERENCES `Promotions` (`promotion_id`)
- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+ 
 CREATE TABLE `MaintenanceLogs` (
    `log_id` int NOT NULL AUTO_INCREMENT,
    `room_id` int DEFAULT NULL,
@@ -44,7 +46,8 @@ CREATE TABLE `MaintenanceLogs` (
    PRIMARY KEY (`log_id`),
    KEY `room_id` (`room_id`),
    CONSTRAINT `MaintenanceLogs_ibfk_1` FOREIGN KEY (`room_id`) REFERENCES `Rooms` (`room_id`)
- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+ 
 CREATE TABLE `Payments` (
    `payment_id` int NOT NULL AUTO_INCREMENT,
    `booking_id` int DEFAULT NULL,
@@ -56,7 +59,8 @@ CREATE TABLE `Payments` (
    PRIMARY KEY (`payment_id`),
    KEY `booking_id` (`booking_id`),
    CONSTRAINT `Payments_ibfk_1` FOREIGN KEY (`booking_id`) REFERENCES `Bookings` (`booking_id`)
- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+ 
 CREATE TABLE `Promotions` (
    `promotion_id` int NOT NULL AUTO_INCREMENT,
    `promo_code` varchar(20) DEFAULT NULL,
@@ -66,7 +70,8 @@ CREATE TABLE `Promotions` (
    `description` text,
    PRIMARY KEY (`promotion_id`),
    UNIQUE KEY `promo_code` (`promo_code`)
- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+ 
 CREATE TABLE `Reviews` (
    `review_id` int NOT NULL AUTO_INCREMENT,
    `booking_id` int DEFAULT NULL,
@@ -77,13 +82,15 @@ CREATE TABLE `Reviews` (
    KEY `booking_id` (`booking_id`),
    CONSTRAINT `Reviews_ibfk_1` FOREIGN KEY (`booking_id`) REFERENCES `Bookings` (`booking_id`),
    CONSTRAINT `Reviews_chk_1` CHECK ((`rating` between 1 and 5))
- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+ 
 CREATE TABLE `Roles` (
    `role_id` int NOT NULL AUTO_INCREMENT,
    `role_name` varchar(50) NOT NULL,
    PRIMARY KEY (`role_id`),
    UNIQUE KEY `role_name` (`role_name`)
- ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+ 
 CREATE TABLE `RoomImages` (
    `image_id` int NOT NULL AUTO_INCREMENT,
    `room_type_id` int DEFAULT NULL,
@@ -91,7 +98,8 @@ CREATE TABLE `RoomImages` (
    PRIMARY KEY (`image_id`),
    KEY `room_type_id` (`room_type_id`),
    CONSTRAINT `RoomImages_ibfk_1` FOREIGN KEY (`room_type_id`) REFERENCES `RoomTypes` (`room_type_id`)
- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+ 
 CREATE TABLE `RoomTypeAmenities` (
    `room_type_id` int NOT NULL,
    `amenity_id` int NOT NULL,
@@ -99,7 +107,8 @@ CREATE TABLE `RoomTypeAmenities` (
    KEY `amenity_id` (`amenity_id`),
    CONSTRAINT `RoomTypeAmenities_ibfk_1` FOREIGN KEY (`room_type_id`) REFERENCES `RoomTypes` (`room_type_id`),
    CONSTRAINT `RoomTypeAmenities_ibfk_2` FOREIGN KEY (`amenity_id`) REFERENCES `Amenities` (`amenity_id`)
- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+ 
 CREATE TABLE `RoomTypes` (
    `room_type_id` int NOT NULL AUTO_INCREMENT,
    `type_name` varchar(50) NOT NULL,
@@ -107,7 +116,8 @@ CREATE TABLE `RoomTypes` (
    `base_price` decimal(10,2) NOT NULL,
    `capacity` int NOT NULL,
    PRIMARY KEY (`room_type_id`)
- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+ 
 CREATE TABLE `Rooms` (
    `room_id` int NOT NULL AUTO_INCREMENT,
    `room_number` varchar(10) NOT NULL,
@@ -117,14 +127,16 @@ CREATE TABLE `Rooms` (
    UNIQUE KEY `room_number` (`room_number`),
    KEY `room_type_id` (`room_type_id`),
    CONSTRAINT `Rooms_ibfk_1` FOREIGN KEY (`room_type_id`) REFERENCES `RoomTypes` (`room_type_id`)
- ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+ 
 CREATE TABLE `Services` (
    `service_id` int NOT NULL AUTO_INCREMENT,
    `service_name` varchar(100) NOT NULL,
    `description` text,
    `price` decimal(10,2) NOT NULL,
    PRIMARY KEY (`service_id`)
- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+ 
 CREATE TABLE `Users` (
    `user_id` int NOT NULL AUTO_INCREMENT,
    `phone_number` varchar(20) NOT NULL,
@@ -140,4 +152,4 @@ CREATE TABLE `Users` (
    UNIQUE KEY `email` (`email`),
    KEY `role_id` (`role_id`),
    CONSTRAINT `Users_ibfk_1` FOREIGN KEY (`role_id`) REFERENCES `Roles` (`role_id`)
- ) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ ) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

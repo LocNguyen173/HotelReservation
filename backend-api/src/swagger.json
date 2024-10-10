@@ -83,6 +83,29 @@
           "address": { "type": "string" },
           "created_at": { "type": "string", "format": "date-time" }
         }
+      },
+      "Booking": {
+        "type": "object",
+        "properties": {
+          "booking_id": { "type": "integer" },
+          "user_id": { "type": "integer" },
+          "room_id": { "type": "integer" },
+          "check_in_date": { "type": "string", "format": "date" },
+          "check_out_date": { "type": "string", "format": "date" },
+          "total_price": { "type": "number" },
+          "booking_status": { "type": "string" },
+          "number_of_guests": { "type": "integer" }
+        }
+      },
+      "CreateBookingRequest": {
+        "type": "object",
+        "properties": {
+          "room_id": { "type": "integer" },
+          "check_in_date": { "type": "string", "format": "date" },
+          "check_out_date": { "type": "string", "format": "date" },
+          "number_of_guests": { "type": "integer" }
+        },
+        "required": ["room_id", "check_in_date", "check_out_date", "number_of_guests"]
       }
     },
     "securitySchemes": {
@@ -505,6 +528,166 @@
         "responses": {
           "201": {
             "description": "Log bảo trì đã được thêm"
+          },
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      }
+    },
+    "/api/bookings": {
+      "get": {
+        "summary": "Lấy tất cả đặt phòng của khách hàng",
+        "tags": ["Customer/Bookings"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10 } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "default": "check_in_date" } },
+          { "name": "order", "in": "query", "schema": { "type": "string", "default": "desc" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách đặt phòng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bookings": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Booking" }
+                    },
+                    "currentPage": { "type": "integer" },
+                    "totalPages": { "type": "integer" },
+                    "totalBookings": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có quyền truy cập"
+          },
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      },
+      "post": {
+        "summary": "Tạo đặt phòng mới",
+        "tags": ["Customer/Bookings"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "room_id": { "type": "integer", "example": 1 },
+                  "check_in_date": { "type": "string", "format": "date", "example": "2024-10-15" },
+                  "check_out_date": { "type": "string", "format": "date", "example": "2024-10-20" },
+                  "number_of_guests": { "type": "integer", "example": 2 }
+                },
+                "required": ["room_id", "check_in_date", "check_out_date", "number_of_guests"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Đặt phòng thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "booking_id": { "type": "integer" },
+                    "total_price": { "type": "number" },
+                    "number_of_guests": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ hoặc phòng không có sẵn"
+          },
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      }
+    },
+    "/api/bookings/{booking_id}": {
+      "get": {
+        "summary": "Lấy chi tiết đặt phòng",
+        "tags": ["Customer/Bookings"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chi tiết đặt phòng",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Booking" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy đặt phòng"
+          },
+          "500": {
+            "description": "Lỗi server"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Hủy đặt phòng",
+        "tags": ["Customer/Bookings"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Đặt phòng đã được hủy thành công"
+          },
+          "404": {
+            "description": "Không tìm thấy đặt phòng"
+          },
+          "400": {
+            "description": "Không thể hủy đặt phòng"
           },
           "500": {
             "description": "Lỗi server"
