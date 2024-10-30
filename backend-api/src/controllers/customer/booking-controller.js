@@ -114,7 +114,7 @@ exports.cancelBooking = async (req, res) => {
   }
 };
 
-// Lấy chi tiết một đặt phòng cụ thể// Lấy chi tiết một đặt phòng cụ thể
+// Lấy chi tiết một đặt phòng cụ thể
 exports.getBookingDetails = async (req, res) => {
     const { booking_id } = req.params;
     const user_id = req.user.user_id;

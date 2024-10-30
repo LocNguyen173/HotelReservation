@@ -15,6 +15,7 @@ app.use(express.json());
 
 const userRoutes = require('./routes/account/user-route');
 const bookingRoutes = require('./routes/customer/booking-route');
+const roomCustomerRoutes = require('./routes/customer/room-customer-route');
 
 // admin
 const adminRoomRoutes = require('./routes/admin/room-route');
@@ -23,11 +24,16 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // Use routes
 
+
+app.use('/api/admin/rooms', adminRoomRoutes);
+
 app.use('/api/users', userRoutes);
 //danh cho khach hang
 app.use('/api/bookings', bookingRoutes);
-//danh cho admin
-app.use('/api/admin/rooms', adminRoomRoutes);
+//Route de khach hang chon phong
+app.use('/api/customer', roomCustomerRoutes);
+
+
 
 
 
