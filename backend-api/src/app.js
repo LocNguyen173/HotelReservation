@@ -1,11 +1,11 @@
-require('dotenv').config();
-const express = require('express');
+require("dotenv").config();
+const express = require("express");
 const app = express();
-const swaggerUi = require('swagger-ui-express');
-const swaggerDocument = require('./swagger.json');
+const swaggerUi = require("swagger-ui-express");
+const swaggerDocument = require("./swagger.json");
 
-const Knex = require('knex');
-const knexConfig = require('../knexfile');
+const Knex = require("knex");
+const knexConfig = require("../knexfile");
 
 const db = Knex(knexConfig.development);
 // Middleware
@@ -13,29 +13,26 @@ app.use(express.json());
 
 // Import routes
 
-const userRoutes = require('./routes/account/user-route');
-const bookingRoutes = require('./routes/customer/booking-route');
-const roomCustomerRoutes = require('./routes/customer/room-customer-route');
+const userRoutes = require("./routes/account/user-route");
+const bookingRoutes = require("./routes/customer/booking-route");
+const roomCustomerRoutes = require("./routes/customer/room-customer-route");
+const bookingAdminRoutes = require("./routes/admin/booking-route");
 
 // admin
-const adminRoomRoutes = require('./routes/admin/room-route');
+const adminRoomRoutes = require("./routes/admin/room-route");
 
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // Use routes
+app.use('/api', bookingAdminRoutes);
 
+app.use("/api/admin/rooms", adminRoomRoutes);
 
-app.use('/api/admin/rooms', adminRoomRoutes);
-
-app.use('/api/users', userRoutes);
+app.use("/api/users", userRoutes);
 //danh cho khach hang
-app.use('/api/bookings', bookingRoutes);
+app.use("/api/bookings", bookingRoutes);
 //Route de khach hang chon phong
-app.use('/api/customer', roomCustomerRoutes);
-
-
-
-
+app.use("/api/customer", roomCustomerRoutes);
 
 // Server setup
 const PORT = process.env.PORT || 3000;

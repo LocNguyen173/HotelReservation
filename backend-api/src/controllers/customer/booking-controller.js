@@ -6,7 +6,7 @@ exports.getCustomerBookings = async (req, res) => {
   const { page = 1, limit = 10, sort = 'check_in_date', order = 'desc' } = req.query;
   try {
     const bookings = await db('Bookings')
-      .where('user_id', userId) // Thay đổi từ user_id thành user_id
+      .where('user_id', userId) 
       .orderBy(sort, order)
       .limit(limit)
       .offset((page - 1) * limit)
@@ -168,7 +168,7 @@ async function checkRoomAvailability(room_id, check_in_date, check_out_date) {
 }
 
 // Hàm phụ trợ để kiểm tra chính sách hủy phòng
-function checkCancellationPolicy(booking) {
+async function checkCancellationPolicy(booking) {
     const vietnamTimeZone = 'Asia/Ho_Chi_Minh';
     const now = new Date(new Date().toLocaleString('en-US', { timeZone: vietnamTimeZone }));
     const bookingCreatedAt = new Date(booking.created_at);
