@@ -80,6 +80,8 @@ exports.createUser = async (req, res) => {
   }
 };
 
+
+
 // Đăng nhập
 exports.login = async (req, res) => {
   const { phone_number, password } = req.body;
@@ -115,7 +117,7 @@ exports.login = async (req, res) => {
     // truy van de lay ten vai tro
     const roles_name = await db('Roles').where({ role_id: user.role_id }).first();
     res.json({ 
-      message: 'Đăng nhập thành công', 
+      message: 'Đăng nhập thành công',  
       user_id: user.user_id, 
       role_name: user.role_name, 
       token 
