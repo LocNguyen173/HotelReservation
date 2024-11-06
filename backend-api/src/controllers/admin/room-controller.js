@@ -1,6 +1,11 @@
-const db = require('../../db/knex');
-const { getStorage, ref, uploadBytes, getDownloadURL } = require("firebase/storage");
-const { app } = require('../../config/firebaseConfig');
+const db = require("../../db/knex");
+const {
+  getStorage,
+  ref,
+  uploadBytes,
+  getDownloadURL,
+} = require("firebase/storage");
+const { app } = require("../../config/firebaseConfig");
 
 // Khởi tạo Firebase Storage
 const storage = getStorage(app);
@@ -16,77 +21,91 @@ async function uploadImageToFirebase(file) {
 // Lấy tất cả các phòng
 exports.getAllRooms = async (req, res) => {
   try {
-    const rooms = await db('Rooms')
-      .select('Rooms.*', 'RoomTypes.type_name', 'RoomTypes.base_price', 'RoomTypes.capacity')
-      .leftJoin('RoomTypes', 'Rooms.room_type_id', 'RoomTypes.room_type_id');
+    const rooms = await db("Rooms")
+      .select(
+        "Rooms.*",
+        "RoomTypes.type_name",
+        "RoomTypes.base_price",
+        "RoomTypes.capacity"
+      )
+      .leftJoin("RoomTypes", "Rooms.room_type_id", "RoomTypes.room_type_id");
     res.status(200).json(rooms);
   } catch (error) {
-    console.error('Lỗi lấy phòng:', error);
-    res.status(500).json({ message: 'Error fetching rooms', error: error.message });
+    console.error("Lỗi lấy phòng:", error);
+    res
+      .status(500)
+      .json({ message: "Error fetching rooms", error: error.message });
   }
 };
 //Them phong moi
 exports.createRoom = async (req, res) => {
   console.log("Request body:", req.body);
   console.log("Request files:", req.files);
-  
+
   const { room_number, room_type_id, status } = req.body;
   const images = req.files;
-  
+
   if (!room_number) {
-    return res.status(400).json({ message: 'Room number is required' });
+    return res.status(400).json({ message: "Room number is required" });
   }
 
   try {
-    await db.transaction(async trx => {
+    await db.transaction(async (trx) => {
       // Kiểm tra phòng đã tồn tại chưa
-      const existingRoom = await trx('Rooms')
+      const existingRoom = await trx("Rooms")
         .where({ room_number: room_number.toString() })
         .first();
-      
+
       if (existingRoom) {
-        return res.status(400).json({ message: 'Room already exists' });
+        return res.status(400).json({ message: "Room already exists" });
       }
 
       // Thêm phòng mới
-      const [newRoomId] = await trx('Rooms').insert({
+      const [newRoomId] = await trx("Rooms").insert({
         room_number: room_number.toString(),
         room_type_id,
-        status
+        status,
       });
 
       // Tải ảnh lên Firebase và lưu URL vào cơ sở dữ liệu
       if (images && images.length > 0) {
         const imageUrls = await Promise.all(images.map(uploadImageToFirebase));
-        const roomImages = imageUrls.map(image_url => ({
+        const roomImages = imageUrls.map((image_url) => ({
           room_id: newRoomId,
-          image_url
+          image_url,
         }));
-        await trx('RoomImages').insert(roomImages);
+        await trx("RoomImages").insert(roomImages);
       }
 
       // Lấy thông tin đầy đủ của phòng mới tạo
-      const newRoom = await trx('Rooms')
-        .select('Rooms.*', 'RoomTypes.type_name', 'RoomTypes.base_price', 'RoomTypes.capacity')
-        .leftJoin('RoomTypes', 'Rooms.room_type_id', 'RoomTypes.room_type_id')
-        .where('Rooms.room_id', newRoomId)
+      const newRoom = await trx("Rooms")
+        .select(
+          "Rooms.*",
+          "RoomTypes.type_name",
+          "RoomTypes.base_price",
+          "RoomTypes.capacity"
+        )
+        .leftJoin("RoomTypes", "Rooms.room_type_id", "RoomTypes.room_type_id")
+        .where("Rooms.room_id", newRoomId)
         .first();
 
       // Lấy ảnh của phòng
-      const roomImages = await trx('RoomImages')
-        .select('image_url')
-        .where('room_id', newRoomId);
+      const roomImages = await trx("RoomImages")
+        .select("image_url")
+        .where("room_id", newRoomId);
 
-      newRoom.images = roomImages.map(img => img.image_url);
+      newRoom.images = roomImages.map((img) => img.image_url);
 
-      res.status(201).json({ 
-        message: 'Room created successfully', 
-        room: newRoom 
+      res.status(201).json({
+        message: "Room created successfully",
+        room: newRoom,
       });
     });
   } catch (error) {
-    console.error('Error creating room:', error);
-    res.status(500).json({ message: 'Error creating room', error: error.message });
+    console.error("Error creating room:", error);
+    res
+      .status(500)
+      .json({ message: "Error creating room", error: error.message });
   }
 };
 
@@ -94,35 +113,43 @@ exports.createRoom = async (req, res) => {
 exports.getRoomById = async (req, res) => {
   const { room_id } = req.params;
   try {
-    const room = await db('Rooms')
-      .select('Rooms.*', 'RoomTypes.type_name', 'RoomTypes.base_price', 'RoomTypes.capacity', 'RoomTypes.description')
-      .leftJoin('RoomTypes', 'Rooms.room_type_id', 'RoomTypes.room_type_id')
-      .where('Rooms.room_id', room_id)
+    const room = await db("Rooms")
+      .select(
+        "Rooms.*",
+        "RoomTypes.type_name",
+        "RoomTypes.base_price",
+        "RoomTypes.capacity",
+        "RoomTypes.description"
+      )
+      .leftJoin("RoomTypes", "Rooms.room_type_id", "RoomTypes.room_type_id")
+      .where("Rooms.room_id", room_id)
       .first();
-    
+
     if (!room) {
-      return res.status(404).json({ message: 'Room not found' });
+      return res.status(404).json({ message: "Room not found" });
     }
 
     // Duyệt qua các tiện nghi của phòng
-    const amenities = await db('RoomTypeAmenities')
-      .select('Amenities.amenity_name', 'Amenities.description')
-      .join('Amenities', 'RoomTypeAmenities.amenity_id', 'Amenities.amenity_id')
-      .where('RoomTypeAmenities.room_type_id', room.room_type_id);
+    const amenities = await db("RoomTypeAmenities")
+      .select("Amenities.amenity_name", "Amenities.description")
+      .join("Amenities", "RoomTypeAmenities.amenity_id", "Amenities.amenity_id")
+      .where("RoomTypeAmenities.room_type_id", room.room_type_id);
 
     room.amenities = amenities;
 
     // Lấy hình ảnh của phòng
-    const images = await db('RoomImages')
-      .select('image_url')
-      .where('room_id', room_id);
+    const images = await db("RoomImages")
+      .select("image_url")
+      .where("room_id", room_id);
 
-    room.images = images.map(img => img.image_url);
+    room.images = images.map((img) => img.image_url);
 
     res.status(200).json(room);
   } catch (error) {
-    console.error('Error fetching room:', error);
-    res.status(500).json({ message: 'Error fetching room', error: error.message });
+    console.error("Error fetching room:", error);
+    res
+      .status(500)
+      .json({ message: "Error fetching room", error: error.message });
   }
 };
 //Cập nhật phòng
@@ -130,78 +157,95 @@ exports.updateRoom = async (req, res) => {
   const { room_id } = req.params;
   const { room_number, room_type_id, status } = req.body;
   try {
-    const updatedRoom = await db('Rooms')
-      .where('room_id', room_id)
-      .update({
-        room_number,
-        room_type_id,
-        status
-      });
+    const updatedRoom = await db("Rooms").where("room_id", room_id).update({
+      room_number,
+      room_type_id,
+      status,
+    });
     if (updatedRoom === 0) {
-      return res.status(404).json({ message: 'Room not found' });
+      return res.status(404).json({ message: "Room not found" });
     }
-    res.status(200).json({ message: 'Room updated successfully', room_id: room_id });
+    res
+      .status(200)
+      .json({ message: "Room updated successfully", room_id: room_id });
   } catch (error) {
-    console.error('Error updating room:', error);
-    res.status(500).json({ message: 'Error updating room', error: error.message });
+    console.error("Error updating room:", error);
+    res
+      .status(500)
+      .json({ message: "Error updating room", error: error.message });
   }
 };
 //Xóa phòng
 exports.deleteRoom = async (req, res) => {
   const { room_id } = req.params;
   try {
-    const deletedCount = await db('Rooms').where('room_id', room_id).del();
+    const deletedCount = await db("Rooms").where("room_id", room_id).del();
     if (deletedCount === 0) {
-      return res.status(404).json({ message: 'Room not found' });
+      return res.status(404).json({ message: "Room not found" });
     }
-    res.status(200).json({ message: 'Room deleted successfully' });
+    res.status(200).json({ message: "Room deleted successfully" });
   } catch (error) {
-    console.error('Error deleting room:', error);
-    res.status(500).json({ message: 'Error deleting room', error: error.message });
+    console.error("Error deleting room:", error);
+    res
+      .status(500)
+      .json({ message: "Error deleting room", error: error.message });
   }
 };
 //Tìm kiếm phòng
 exports.searchRooms = async (req, res) => {
-  const { room_number, room_type_id, status, min_price, max_price, capacity } = req.query;
+  const { room_number, room_type_id, status, min_price, max_price, capacity } =
+    req.query;
   try {
-    let query = db('Rooms')
-      .select('Rooms.*', 'RoomTypes.type_name', 'RoomTypes.base_price', 'RoomTypes.capacity')
-      .leftJoin('RoomTypes', 'Rooms.room_type_id', 'RoomTypes.room_type_id');
-    
-    if (room_number) query = query.where('Rooms.room_number', 'like', `%${room_number}%`);
-    if (room_type_id) query = query.where('Rooms.room_type_id', room_type_id);
-    if (status) query = query.where('Rooms.status', status);
-    if (min_price) query = query.where('RoomTypes.base_price', '>=', min_price);
-    if (max_price) query = query.where('RoomTypes.base_price', '<=', max_price);
-    if (capacity) query = query.where('RoomTypes.capacity', '>=', capacity);
-    
+    let query = db("Rooms")
+      .select(
+        "Rooms.*",
+        "RoomTypes.type_name",
+        "RoomTypes.base_price",
+        "RoomTypes.capacity"
+      )
+      .leftJoin("RoomTypes", "Rooms.room_type_id", "RoomTypes.room_type_id");
+
+    if (room_number)
+      query = query.where("Rooms.room_number", "like", `%${room_number}%`);
+    if (room_type_id) query = query.where("Rooms.room_type_id", room_type_id);
+    if (status) query = query.where("Rooms.status", status);
+    if (min_price) query = query.where("RoomTypes.base_price", ">=", min_price);
+    if (max_price) query = query.where("RoomTypes.base_price", "<=", max_price);
+    if (capacity) query = query.where("RoomTypes.capacity", ">=", capacity);
+
     const rooms = await query;
     res.status(200).json(rooms);
   } catch (error) {
-    console.error('Error searching rooms:', error);
-    res.status(500).json({ message: 'Error searching rooms', error: error.message });
+    console.error("Error searching rooms:", error);
+    res
+      .status(500)
+      .json({ message: "Error searching rooms", error: error.message });
   }
 };
 
 //Lấy loại phòng
 exports.getRoomTypes = async (req, res) => {
   try {
-    const roomTypes = await db('RoomTypes').select('*');
+    const roomTypes = await db("RoomTypes").select("*");
     res.status(200).json(roomTypes);
   } catch (error) {
-    console.error('Error fetching room types:', error);
-    res.status(500).json({ message: 'Error fetching room types', error: error.message });
+    console.error("Error fetching room types:", error);
+    res
+      .status(500)
+      .json({ message: "Error fetching room types", error: error.message });
   }
 };
 
 //Lấy tiện nghi
 exports.getAmenities = async (req, res) => {
   try {
-    const amenities = await db('Amenities').select('*');
+    const amenities = await db("Amenities").select("*");
     res.status(200).json(amenities);
   } catch (error) {
-    console.error('Error fetching amenities:', error);
-    res.status(500).json({ message: 'Error fetching amenities', error: error.message });
+    console.error("Error fetching amenities:", error);
+    res
+      .status(500)
+      .json({ message: "Error fetching amenities", error: error.message });
   }
 };
 //Thêm log bảo trì
@@ -209,26 +253,37 @@ exports.addMaintenanceLog = async (req, res) => {
   const { room_id } = req.params;
   const { description } = req.body;
   try {
-    const [logId] = await db('MaintenanceLogs').insert({
+    const [logId] = await db("MaintenanceLogs").insert({
       room_id,
       description,
       maintenance_date: new Date(),
     });
-    res.status(201).json({ message: 'Maintenance log added successfully', log_id: logId });
+    res
+      .status(201)
+      .json({ message: "Maintenance log added successfully", log_id: logId });
   } catch (error) {
-    console.error('Error adding maintenance log:', error);
-    res.status(500).json({ message: 'Error adding maintenance log', error: error.message });
+    console.error("Error adding maintenance log:", error);
+    res
+      .status(500)
+      .json({ message: "Error adding maintenance log", error: error.message });
   }
 };
 
 exports.getMaintenanceLogs = async (req, res) => {
   const { room_id } = req.params;
   try {
-    const logs = await db('MaintenanceLogs').where('room_id', room_id).orderBy('maintenance_date', 'desc');
+    const logs = await db("MaintenanceLogs")
+      .where("room_id", room_id)
+      .orderBy("maintenance_date", "desc");
     res.status(200).json(logs);
   } catch (error) {
-    console.error('Error fetching maintenance logs:', error);
-    res.status(500).json({ message: 'Error fetching maintenance logs', error: error.message });
+    console.error("Error fetching maintenance logs:", error);
+    res
+      .status(500)
+      .json({
+        message: "Error fetching maintenance logs",
+        error: error.message,
+      });
   }
 };
 //Kiểm tra tình trạng sẵn có của phòng
@@ -237,25 +292,42 @@ exports.checkRoomAvailability = async (req, res) => {
   try {
     // Implement logic to check room availability
     // This is a simplified example and may need to be adjusted based on your booking logic
-    const availableRooms = await db('Rooms')
-      .leftJoin('Bookings', function() {
-        this.on('Rooms.room_id', '=', 'Bookings.room_id')
-          .andOn(function() {
-            this.on(db.raw('? BETWEEN Bookings.check_in_date AND Bookings.check_out_date', [start_date]))
-              .orOn(db.raw('? BETWEEN Bookings.check_in_date AND Bookings.check_out_date', [end_date]))
-              .orOn(function() {
-                this.on('Bookings.check_in_date', '>=', start_date)
-                  .andOn('Bookings.check_out_date', '<=', end_date);
-              });
-          });
+    const availableRooms = await db("Rooms")
+      .leftJoin("Bookings", function () {
+        this.on("Rooms.room_id", "=", "Bookings.room_id").andOn(function () {
+          this.on(
+            db.raw(
+              "? BETWEEN Bookings.check_in_date AND Bookings.check_out_date",
+              [start_date]
+            )
+          )
+            .orOn(
+              db.raw(
+                "? BETWEEN Bookings.check_in_date AND Bookings.check_out_date",
+                [end_date]
+              )
+            )
+            .orOn(function () {
+              this.on("Bookings.check_in_date", ">=", start_date).andOn(
+                "Bookings.check_out_date",
+                "<=",
+                end_date
+              );
+            });
+        });
       })
-      .where('Rooms.room_type_id', room_type_id)
-      .whereNull('Bookings.booking_id')
-      .select('Rooms.*');
+      .where("Rooms.room_type_id", room_type_id)
+      .whereNull("Bookings.booking_id")
+      .select("Rooms.*");
 
     res.status(200).json(availableRooms);
   } catch (error) {
-    console.error('Error checking room availability:', error);
-    res.status(500).json({ message: 'Error checking room availability', error: error.message });
+    console.error("Error checking room availability:", error);
+    res
+      .status(500)
+      .json({
+        message: "Error checking room availability",
+        error: error.message,
+      });
   }
 };
