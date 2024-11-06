@@ -4,8 +4,8 @@
     <section class="hero-section">
       <div class="overlay"></div>
       <div class="container h-100">
-        <div class="row h-100 align-items-center justify-content-center">
-          <div class="col-12 text-center text-white hero-content">
+        <div class="row h-100 align-items-center">
+          <div class="col-lg-8 offset-lg-3 text-center text-white hero-content">
             <div class="welcome-text">
               <h1 class="main-title">Sheraton Hotel</h1>
               <p class="hero-subtitle">Trải nghiệm sự thoải mái và sang trọng</p>
@@ -104,22 +104,33 @@
   right: 0;
   bottom: 0;
   background: linear-gradient(
-    135deg,
-    rgba(0, 0, 0, 0.7) 0%,
-    rgba(0, 0, 0, 0.4) 50%,
-    rgba(0, 0, 0, 0.3) 100%
+    to right,
+    rgba(0, 0, 0, 0.1) 0%,
+    rgba(0, 0, 0, 0.2) 30%,
+    rgba(0, 0, 0, 0.5) 60%,
+    rgba(0, 0, 0, 0.7) 100%
   );
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(0px);
+}
+
+.hero-section::before {
+  display: none;
 }
 
 .hero-content {
   position: relative;
   z-index: 2;
-  padding: 0 20px;
+  padding: 0;
+  margin-right: 0;
+  transform: translateY(-120px);
 }
 
 .welcome-text {
-  animation: fadeInUp 1.2s ease-out;
+  animation: fadeInRight 1.2s ease-out;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 20px;
+  transform: translateX(30px);
 }
 
 .main-title {
@@ -127,12 +138,11 @@
   font-size: 5rem;
   font-weight: 700;
   margin-bottom: 1.5rem;
-  text-shadow: 2px 4px 8px rgba(0, 0, 0, 0.2);
+  text-shadow: 2px 4px 8px rgba(0, 0, 0, 0.5);
   color: #ffffff;
   letter-spacing: 2px;
   line-height: 1.2;
   position: relative;
-  animation: fadeInDown 1.2s ease-out;
 }
 
 .main-title::after {
@@ -144,8 +154,8 @@
   width: 100px;
   height: 2px;
   background: linear-gradient(90deg, 
-    transparent, 
-    rgba(255,255,255,0.8), 
+    transparent,
+    rgba(255,255,255,0.8),
     transparent
   );
 }
@@ -153,9 +163,9 @@
 .hero-subtitle {
   font-family: 'Montserrat', sans-serif;
   font-size: 1.8rem;
-  font-weight: 300;
+  font-weight: 500;
   margin-bottom: 2.5rem;
-  text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.2);
+  text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.5);
   letter-spacing: 1.5px;
   color: rgba(255, 255, 255, 0.9);
   animation: fadeIn 1.5s ease-out;
@@ -325,6 +335,17 @@
   }
 }
 
+@keyframes fadeInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 @media (max-width: 768px) {
   .main-title {
     font-size: 3.2rem;
@@ -348,6 +369,14 @@
   .features-section {
     padding: 60px 0;
   }
+  
+  .hero-content {
+    transform: translateY(-60px);
+  }
+  
+  .welcome-text {
+    transform: none;
+  }
 }
 
 @media (min-width: 769px) and (max-width: 1200px) {
@@ -357,6 +386,12 @@
   
   .hero-subtitle {
     font-size: 1.6rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .offset-lg-3 {
+    margin-left: 25%;
   }
 }
 </style>
