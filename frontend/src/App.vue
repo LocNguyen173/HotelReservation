@@ -1,13 +1,6 @@
 <template>
   <div id="app">
-    <nav class="navbar">
-      <router-link to="/">Home</router-link>
-      <router-link to="/rooms">Rooms</router-link>
-      <router-link v-if="isLoggedIn" to="/bookings">My Bookings</router-link>
-      <button v-if="!isLoggedIn" @click="loginWithGoogle">Login with Google</button>
-      <button v-else @click="logout">Logout</button>
-    </nav>
-    
+    <Header />
     <main>
       <router-view></router-view>
     </main>
@@ -19,8 +12,13 @@
 </template>
 
 <script>
+import Header from './views/Header.vue'
+
 export default {
   name: 'App',
+  components: {
+    Header
+  },
   data() {
     return {
       isLoggedIn: false
@@ -43,20 +41,8 @@ export default {
 </script>
 
 <style>
-.navbar {
-  padding: 1rem;
-  background-color: #f8f9fa;
-  display: flex;
-  gap: 1rem;
-}
-
-.navbar a {
-  text-decoration: none;
-  color: #333;
-}
-
 main {
-  padding: 2rem;
+  padding: 0;
 }
 
 footer {
