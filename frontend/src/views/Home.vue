@@ -1,18 +1,362 @@
 <template>
-    <div>
-      <h1>Welcome to the Hotel Booking System</h1>
+  <div class="home-container">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="overlay"></div>
+      <div class="container h-100">
+        <div class="row h-100 align-items-center justify-content-center">
+          <div class="col-12 text-center text-white hero-content">
+            <div class="welcome-text">
+              <h1 class="main-title">Sheraton Hotel</h1>
+              <p class="hero-subtitle">Trải nghiệm sự thoải mái và sang trọng</p>
+              <button class="btn btn-book">
+                Đặt phòng ngay <i class="fas fa-arrow-right ms-2"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search Box -->
+    <div class="search-container">
+      <div class="container">
+        <div class="search-box">
+          <div class="row g-4">
+            <div class="col-md-3">
+              <div class="search-item">
+                <label><i class="far fa-calendar-alt"></i> Check In</label>
+                <input type="date" class="form-control">
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="search-item">
+                <label><i class="far fa-calendar-alt"></i> Check Out</label>
+                <input type="date" class="form-control">
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="search-item">
+                <label><i class="fas fa-user"></i> Guests</label>
+                <select class="form-select">
+                  <option>1 Guest</option>
+                  <option>2 Guests</option>
+                  <option>3 Guests</option>
+                  <option>4+ Guests</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="search-item">
+                <button class="btn btn-search w-100">
+                  <i class="fas fa-search me-2"></i>Tìm phòng
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-  </template>
-  
-  <script>
-  export default {
-    name: 'Home',
-  };
-  </script>
-  
-  <style scoped>
-  h1 {
-    text-align: center;
-    margin-top: 20px;
+
+    <!-- Features Section -->
+    <section class="features-section">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="feature-card">
+              <i class="fas fa-spa"></i>
+              <h3>Spa & Wellness</h3>
+              <p>Thư giãn với dịch vụ spa cao cấp</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="feature-card">
+              <i class="fas fa-utensils"></i>
+              <h3>Fine Dining</h3>
+              <p>Trải nghiệm ẩm thực đẳng cấp</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="feature-card">
+              <i class="fas fa-swimming-pool"></i>
+              <h3>Infinity Pool</h3>
+              <p>Bể bơi vô cực view toàn thành phố</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.hero-section {
+  height: 100vh;
+  background: url('/images/sheraton.png') center/cover no-repeat;
+  position: relative;
+  overflow: hidden;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 0, 0, 0.7) 0%,
+    rgba(0, 0, 0, 0.4) 50%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+  backdrop-filter: blur(2px);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 0 20px;
+}
+
+.welcome-text {
+  animation: fadeInUp 1.2s ease-out;
+}
+
+.main-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 5rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  text-shadow: 2px 4px 8px rgba(0, 0, 0, 0.2);
+  color: #ffffff;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  position: relative;
+  animation: fadeInDown 1.2s ease-out;
+}
+
+.main-title::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 2px;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(255,255,255,0.8), 
+    transparent
+  );
+}
+
+.hero-subtitle {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 300;
+  margin-bottom: 2.5rem;
+  text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.2);
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.9);
+  animation: fadeIn 1.5s ease-out;
+}
+
+.btn-book {
+  padding: 15px 40px;
+  font-size: 1.2rem;
+  border-radius: 30px;
+  background: linear-gradient(45deg, #1e3799, #4a69bd);
+  color: white;
+  border: none;
+  transition: all 0.4s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-book:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+  transition: 0.5s;
+}
+
+.btn-book:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(30, 55, 153, 0.4);
+}
+
+.btn-book:hover:before {
+  left: 100%;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
   }
-  </style>
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.search-container {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  transform: translateY(50%);
+  z-index: 10;
+}
+
+.search-box {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.search-item {
+  label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: 500;
+    i {
+      margin-right: 8px;
+      color: #1e3799;
+    }
+  }
+}
+
+.form-control, .form-select {
+  height: 50px;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #1e3799;
+  box-shadow: 0 0 0 3px rgba(30, 55, 153, 0.1);
+}
+
+.btn-search {
+  height: 50px;
+  background: linear-gradient(45deg, #1e3799, #0c2461);
+  color: white;
+  border-radius: 8px;
+  font-weight: 600;
+  margin-top: 24px;
+  transition: all 0.3s ease;
+}
+
+.btn-search:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(30, 55, 153, 0.3);
+}
+
+.features-section {
+  padding: 120px 0 80px;
+  background: #f8f9fa;
+}
+
+.feature-card {
+  background: white;
+  padding: 40px 30px;
+  border-radius: 15px;
+  text-align: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+}
+
+.feature-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.feature-card i {
+  font-size: 2.5rem;
+  color: #1e3799;
+  margin-bottom: 20px;
+}
+
+.feature-card h3 {
+  font-size: 1.5rem;
+  margin-bottom: 15px;
+  color: #333;
+}
+
+.feature-card p {
+  color: #666;
+  line-height: 1.6;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .main-title {
+    font-size: 3.2rem;
+  }
+  
+  .hero-subtitle {
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+  }
+  
+  .search-container {
+    position: relative;
+    transform: none;
+    margin-top: -50px;
+  }
+  
+  .search-box {
+    padding: 20px;
+  }
+  
+  .features-section {
+    padding: 60px 0;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1200px) {
+  .main-title {
+    font-size: 4rem;
+  }
+  
+  .hero-subtitle {
+    font-size: 1.6rem;
+  }
+}
+</style>
