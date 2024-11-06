@@ -17,6 +17,11 @@ require('./config/passport');
 // Thêm vào sau app.use(express.json());
 app.use(passport.initialize());
 
+const cors = require('cors');
+
+// Thêm vào sau dòng 12
+app.use(cors());
+
 // Import routes
 
 const userRoutes = require("./routes/account/user-route");

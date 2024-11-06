@@ -94,8 +94,13 @@
               </label>
             </div>
   
-            <button type="submit" class="btn-submit">
-              <i class="fas fa-user-plus"></i> Đăng ký
+            <div v-if="error" class="alert alert-danger">
+              {{ error }}
+            </div>
+  
+            <button type="submit" class="btn-submit" :disabled="loading">
+              <i class="fas fa-spinner fa-spin" v-if="loading"></i>
+              <span v-else><i class="fas fa-user-plus"></i> Đăng ký</span>
             </button>
           </form>
   
@@ -124,6 +129,8 @@
   </template>
   
   <script>
+  import axiosInstance from '../../utils/axios';
+
   export default {
     name: 'Register',
     data() {
@@ -136,20 +143,49 @@
         confirmPassword: '',
         showPassword: false,
         showConfirmPassword: false,
-        agreeTerms: false
+        agreeTerms: false,
+        loading: false,
+        error: null
       }
     },
     methods: {
-      handleRegister() {
-        // Xử lý đăng ký
-        console.log('Register attempt', {
-          firstName: this.firstName,
-          lastName: this.lastName,
-          email: this.email,
-          phone: this.phone,
-          password: this.password,
-          confirmPassword: this.confirmPassword
-        });
+      async handleRegister() {
+        try {
+          if (this.password !== this.confirmPassword) {
+            this.error = 'Mật khẩu xác nhận không khớp';
+            return;
+          }
+
+          if (!this.agreeTerms) {
+            this.error = 'Vui lòng đồng ý với điều khoản và điều kiện';
+            return;
+          }
+
+          this.loading = true;
+          this.error = null;
+
+          const userData = {
+            full_name: `${this.firstName} ${this.lastName}`.trim(),
+            email: this.email,
+            phone_number: this.phone,
+            password: this.password,
+            role_type: 'Customer',
+          };
+
+          const response = await axiosInstance.post('/users/create', userData);
+
+          if (response.data) {
+            this.$toast.success('Đăng ký thành công!');
+            this.$router.push('/login');
+          }
+
+        } catch (error) {
+          console.error('Lỗi đăng ký:', error);
+          this.error = error.response?.data?.message || 'Có lỗi xảy ra khi đăng ký';
+          this.$toast.error(this.error);
+        } finally {
+          this.loading = false;
+        }
       }
     }
   }
@@ -230,6 +266,24 @@
   .btn-submit:hover {
     transform: translateY(-2px);
     box-shadow: 0 10px 20px rgba(30,55,153,0.2);
+  }
+  
+  .btn-submit:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+  
+  .alert {
+    padding: 0.75rem 1.25rem;
+    margin-bottom: 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.25rem;
+  }
+  
+  .alert-danger {
+    color: #721c24;
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
   }
   
   .btn-social {
@@ -405,5 +459,19 @@
   .form-group label i {
     color: #1e3799;
     margin-right: 0.5rem;
+  }
+  
+  /* Animation cho icon loading */
+  .fa-spin {
+    animation: fa-spin 2s infinite linear;
+  }
+  
+  @keyframes fa-spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
   }
   </style>

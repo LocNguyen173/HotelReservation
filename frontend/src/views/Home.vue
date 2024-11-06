@@ -209,7 +209,7 @@
   bottom: 0;
   left: 0;
   right: 0;
-  transform: translateY(50%);
+  transform: translateY(-20%);
   z-index: 10;
 }
 
