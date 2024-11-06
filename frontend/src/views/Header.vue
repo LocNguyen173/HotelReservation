@@ -36,6 +36,41 @@
               Đặt phòng
             </router-link>
           </li>
+          <li class="nav-item ms-lg-3 auth-buttons">
+            <div class="d-flex align-items-center">
+              <router-link v-if="!isLoggedIn" to="/login" class="btn btn-login me-2">
+                <i class="fas fa-user me-2"></i>Đăng nhập
+              </router-link>
+              
+              <!-- User dropdown khi đã đăng nhập -->
+              <div v-else class="user-dropdown">
+                <button class="btn btn-user dropdown-toggle" data-bs-toggle="dropdown">
+                  <div class="user-avatar">
+                    <img src="/images/avt/avt.png" alt="User Avatar">
+                  </div>
+                  <span class="user-name">Xin chào, {{ userName }}</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li>
+                    <router-link class="dropdown-item" to="/profile">
+                      <i class="fas fa-user-circle me-2"></i>Hồ sơ
+                    </router-link>
+                  </li>
+                  <li>
+                    <router-link class="dropdown-item" to="/bookings">
+                      <i class="fas fa-receipt me-2"></i>Đơn đặt phòng
+                    </router-link>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <a class="dropdown-item text-danger" href="#" @click.prevent="logout">
+                      <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </li>
         </ul>
       </div>
     </div>
@@ -108,6 +143,105 @@
   color: white;
 }
 
+.btn-login {
+  background: transparent;
+  color: #1e3799;
+  border: 2px solid #1e3799;
+  padding: 8px 20px;
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+}
+
+.btn-login:hover {
+  background: #1e3799;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(30, 55, 153, 0.2);
+}
+
+.user-dropdown {
+  position: relative;
+}
+
+.btn-user {
+  display: flex;
+  align-items: center;
+  background: transparent;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 30px;
+  transition: all 0.3s ease;
+}
+
+.btn-user:hover {
+  background: rgba(30, 55, 153, 0.05);
+}
+
+.user-avatar {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin-right: 10px;
+  border: 2px solid #1e3799;
+}
+
+.user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-name {
+  font-weight: 600;
+  color: #1e3799;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropdown-menu {
+  padding: 0.5rem;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  margin-top: 10px;
+  min-width: 200px;
+  animation: fadeInDown 0.3s ease;
+}
+
+.dropdown-item {
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.dropdown-item:hover {
+  background: rgba(30, 55, 153, 0.05);
+  transform: translateX(5px);
+}
+
+.dropdown-item i {
+  width: 20px;
+  text-align: center;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (max-width: 991px) {
   .navbar-collapse {
     background: white;
@@ -131,12 +265,36 @@
     margin-top: 10px;
     text-align: center;
   }
+
+  .auth-buttons {
+    margin-top: 10px;
+  }
+  
+  .btn-login {
+    width: 100%;
+    text-align: center;
+  }
+  
+  .user-dropdown {
+    width: 100%;
+  }
+  
+  .btn-user {
+    width: 100%;
+    justify-content: center;
+  }
 }
 </style>
 
 <script>
 export default {
   name: 'Header',
+  data() {
+    return {
+      isLoggedIn: false, // Thay đổi theo trạng thái đăng nhập thực tế
+      userName: 'Khách hàng' // Thay bằng tên user thực tế
+    }
+  },
   mounted() {
     window.addEventListener('scroll', this.handleScroll);
   },
@@ -151,6 +309,10 @@ export default {
       } else {
         navbar.classList.remove('scrolled');
       }
+    },
+    logout() {
+      // Xử lý logout
+      console.log('Logging out...');
     }
   }
 };

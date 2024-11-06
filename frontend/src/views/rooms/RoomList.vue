@@ -71,7 +71,7 @@
       <div class="container">
         <!-- Standard Room -->
         <section class="room-category">
-          <h2 class="category-title">Phòng Standard</h2>
+          <h4 class="category-title">Phòng Tiêu Chuẩn</h4>
 
           <div class="room-card">
             <div class="room-image">
@@ -114,7 +114,7 @@
               </div>
             </div>
           </div>
-          <h2 class="category-title">Phòng Cao Cấp</h2>
+          <h4 class="category-title">Phòng Cao Cấp</h4>
           <div class="room-card">
             <div class="room-image">
               <img src="\images\room\469206177.jpg" alt="Standard Room">
@@ -156,7 +156,7 @@
               </div>
             </div>
           </div>
-          <h2 class="category-title">Phòng Penthouse</h2>
+          <h4 class="category-title">Phòng Penthouse</h4>
           <div class="room-card">
             <div class="room-image">
               <img src="\images\room\469206177.jpg" alt="Standard Room">
@@ -198,7 +198,7 @@
               </div>
             </div>
           </div>
-          <h2 class="category-title">Phòng Gia Đình</h2>
+          <h4 class="category-title">Phòng Gia Đình</h4>
           <div class="room-card">
             <div class="room-image">
               <img src="\images\room\469206177.jpg" alt="Standard Room">

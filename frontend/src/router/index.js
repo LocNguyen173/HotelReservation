@@ -4,6 +4,8 @@ import RoomList from '../views/rooms/RoomList.vue';
 import RoomDetail from '../views/rooms/RoomDetail.vue';
 import BookingHistory from '../views/bookings/BookingHistory.vue';
 import AuthCallback from '../views/auth/AuthCallback.vue';
+import Login from '../views/account/login.vue';
+import Register from '../views/account/register.vue';
 
 const routes = [
   {
@@ -31,6 +33,16 @@ const routes = [
     path: '/auth/callback',
     name: 'AuthCallback',
     component: AuthCallback
+  },
+  {
+    path: '/login',
+    name: 'Login',
+    component: Login
+  },
+  {
+    path: '/register',
+    name: 'Register',
+    component: Register
   }
 ];
 
