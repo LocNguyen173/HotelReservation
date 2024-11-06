@@ -37,12 +37,12 @@
             </div>
             <div class="col-md-3">
               <div class="search-item">
-                <label><i class="fas fa-user"></i> Guests</label>
+                <label><i class="fas fa-user"></i> Số người</label>
                 <select class="form-select">
-                  <option>1 Guest</option>
-                  <option>2 Guests</option>
-                  <option>3 Guests</option>
-                  <option>4+ Guests</option>
+                  <option>1 Người</option>
+                  <option>2 Người</option>
+                  <option>3 Người</option>
+                  <option>4+ Người</option>
                 </select>
               </div>
             </div>
