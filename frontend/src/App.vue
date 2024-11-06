@@ -1,23 +1,67 @@
 <template>
   <div id="app">
-    <header>
-      <!-- Add navigation component here -->
-    </header>
+    <nav class="navbar">
+      <router-link to="/">Home</router-link>
+      <router-link to="/rooms">Rooms</router-link>
+      <router-link v-if="isLoggedIn" to="/bookings">My Bookings</router-link>
+      <button v-if="!isLoggedIn" @click="loginWithGoogle">Login with Google</button>
+      <button v-else @click="logout">Logout</button>
+    </nav>
+    
     <main>
-      <!-- Add router-view component here when you set up vue-router -->
+      <router-view></router-view>
     </main>
+
     <footer>
-      <!-- Add footer component here -->
+      <p>&copy; 2024 Hotel Booking System</p>
     </footer>
   </div>
 </template>
 
 <script>
 export default {
-  name: 'App'
+  name: 'App',
+  data() {
+    return {
+      isLoggedIn: false
+    }
+  },
+  created() {
+    this.isLoggedIn = !!localStorage.getItem('token')
+  },
+  methods: {
+    loginWithGoogle() {
+      window.location.href = 'http://localhost:3000/api/auth/google'
+    },
+    logout() {
+      localStorage.removeItem('token')
+      this.isLoggedIn = false
+      this.$router.push('/')
+    }
+  }
 }
 </script>
 
 <style>
-/* Add your global styles here */
+.navbar {
+  padding: 1rem;
+  background-color: #f8f9fa;
+  display: flex;
+  gap: 1rem;
+}
+
+.navbar a {
+  text-decoration: none;
+  color: #333;
+}
+
+main {
+  padding: 2rem;
+}
+
+footer {
+  text-align: center;
+  padding: 1rem;
+  background-color: #f8f9fa;
+}
 </style>

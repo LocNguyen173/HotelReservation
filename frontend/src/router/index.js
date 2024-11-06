@@ -1,29 +1,51 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import Home from '../views/Home.vue';
-import Bookings from '../views/Bookings.vue';
-import BookingDetails from '../views/BookingDetails.vue';
+import RoomList from '../views/rooms/RoomList.vue';
+import RoomDetail from '../views/rooms/RoomDetail.vue';
+import BookingHistory from '../views/bookings/BookingHistory.vue';
+import AuthCallback from '../views/auth/AuthCallback.vue';
 
 const routes = [
   {
     path: '/',
     name: 'Home',
-    component: Home,
+    component: Home
+  },
+  {
+    path: '/rooms',
+    name: 'RoomList',
+    component: RoomList
+  },
+  {
+    path: '/rooms/:id',
+    name: 'RoomDetail',
+    component: RoomDetail
   },
   {
     path: '/bookings',
-    name: 'Bookings',
-    component: Bookings,
+    name: 'BookingHistory',
+    component: BookingHistory,
+    meta: { requiresAuth: true }
   },
   {
-    path: '/bookings/:id',
-    name: 'BookingDetails',
-    component: BookingDetails,
-  },
+    path: '/auth/callback',
+    name: 'AuthCallback',
+    component: AuthCallback
+  }
 ];
 
 const router = createRouter({
-  history: createWebHistory(process.env.BASE_URL),
-  routes,
+  history: createWebHistory(),
+  routes
+});
+
+// Navigation guard
+router.beforeEach((to, from, next) => {
+  if (to.meta.requiresAuth && !localStorage.getItem('token')) {
+    next('/');
+  } else {
+    next();
+  }
 });
 
 export default router;
