@@ -28,9 +28,11 @@
           
           const fullName = tokenData.full_name || 'Khách';
           const lastName = fullName.split(' ').pop();
+          const avatarUrl = tokenData.avatar_url;
           
           localStorage.setItem('userFullName', lastName);
-          this.$emitter.emit('login-success', lastName);
+          localStorage.setItem('userAvatar', avatarUrl);
+          this.$emitter.emit('login-success', { name: lastName, avatar: avatarUrl });
           
           alert('Đăng nhập Google thành công!');
           this.$router.push('/');

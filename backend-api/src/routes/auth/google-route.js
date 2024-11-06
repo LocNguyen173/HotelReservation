@@ -13,7 +13,7 @@ router.get('/google/callback',
     try {
       console.log('User data from Google:', req.user);
       
-      if (!req.user || !req.user.full_name) {
+      if (!req.user) {
         throw new Error('Không có thông tin người dùng');
       }
 
@@ -22,7 +22,8 @@ router.get('/google/callback',
           user_id: req.user.user_id,
           role_id: req.user.role_id,
           email: req.user.email,
-          full_name: req.user.full_name
+          full_name: req.user.full_name,
+          avatar_url: req.user.avatar_url
         },
         process.env.JWT_SECRET,
         { 

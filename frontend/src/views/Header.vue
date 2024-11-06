@@ -46,7 +46,7 @@
               <div v-else class="user-dropdown">
                 <button class="btn btn-user dropdown-toggle" data-bs-toggle="dropdown">
                   <div class="user-avatar">
-                    <img src="/images/avt/avt.png" alt="User Avatar">
+                    <img :src="userAvatar" alt="User Avatar">
                   </div>
                   <span class="user-name">Xin chào, {{ userName }}</span>
                 </button>
@@ -292,14 +292,16 @@ export default {
   data() {
     return {
       isLoggedIn: false,
-      userName: 'Khách hàng'
+      userName: 'Khách hàng',
+      userAvatar: '/images/avt/avt.png'
     }
   },
   created() {
     this.checkAuthStatus();
-    this.$emitter.on('login-success', (userName) => {
+    this.$emitter.on('login-success', (data) => {
       this.isLoggedIn = true;
-      this.userName = userName;
+      this.userName = data.name;
+      this.userAvatar = data.avatar || '/images/avt/avt.png';
     });
   },
   mounted() {
@@ -313,9 +315,11 @@ export default {
     checkAuthStatus() {
       const token = localStorage.getItem('token');
       const userFullName = localStorage.getItem('userFullName');
+      const userAvatar = localStorage.getItem('userAvatar');
       if (token && userFullName) {
         this.isLoggedIn = true;
         this.userName = userFullName;
+        this.userAvatar = userAvatar || '/images/avt/avt.png';
       }
     },
     handleScroll() {
@@ -329,8 +333,10 @@ export default {
     logout() {
       localStorage.removeItem('token');
       localStorage.removeItem('userFullName');
+      localStorage.removeItem('userAvatar');
       this.isLoggedIn = false;
       this.userName = 'Khách hàng';
+      this.userAvatar = '/images/avt/avt.png';
       this.$router.push('/login');
     }
   }

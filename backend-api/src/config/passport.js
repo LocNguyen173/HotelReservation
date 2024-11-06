@@ -20,7 +20,7 @@ passport.use(new GoogleStrategy({
         const [newUserId] = await db('Users').insert({
           google_id: profile.id,
           email: profile.emails[0].value,
-          full_name: profile.displayName,
+          full_name: profile.displayName || profile.emails[0].value.split('@')[0],
           avatar_url: profile.photos[0].value,
           role_id: 1, // Customer role
           is_active: true,
@@ -30,14 +30,19 @@ passport.use(new GoogleStrategy({
         user = await db('Users')
           .where('user_id', newUserId)
           .first();
-      } else if (!user.google_id) {
-        // Cập nhật google_id nếu user đã tồn tại nhưng chưa liên kết Google
+      } else if (!user.google_id || !user.full_name) {
+        // Cập nhật google_id và full_name nếu chưa có
         await db('Users')
           .where('user_id', user.user_id)
           .update({
             google_id: profile.id,
-            avatar_url: profile.photos[0].value
+            avatar_url: profile.photos[0].value,
+            full_name: profile.displayName || user.full_name || profile.emails[0].value.split('@')[0]
           });
+        
+        user = await db('Users')
+          .where('user_id', user.user_id)
+          .first();
       }
       
       return done(null, user);
