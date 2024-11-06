@@ -394,4 +394,16 @@
     box-shadow: 0 0 0 3px rgba(30,55,153,0.1);
     outline: none;
   }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #333;
+    font-weight: 500;
+  }
+  
+  .form-group label i {
+    color: #1e3799;
+    margin-right: 0.5rem;
+  }
   </style>
