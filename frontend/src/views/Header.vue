@@ -1,31 +1,40 @@
 <template>
   <nav class="navbar navbar-expand-lg fixed-top custom-navbar">
     <div class="container">
-      <a class="navbar-brand" href="#">
+      <router-link class="navbar-brand" to="/">
         <div class="brand-container">
-          <i class="fas fa-hotel"></i>
-          <span>Sheraton</span>
+          <span class="logo-text">SHERATON</span>
         </div>
-      </a>
+      </router-link>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="navbarNav">
         <ul class="navbar-nav ms-auto align-items-center">
           <li class="nav-item">
-            <a class="nav-link active" href="#"><i class="fas fa-home"></i> Trang chủ</a>
+            <router-link class="nav-link" to="/" active-class="active">
+              <i class="fas fa-home"></i> Trang chủ
+            </router-link>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="#"><i class="fas fa-bed"></i> Phòng</a>
+            <router-link class="nav-link" to="/rooms" active-class="active">
+              <i class="fas fa-bed"></i> Phòng
+            </router-link>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="#"><i class="fas fa-concierge-bell"></i> Dịch vụ</a>
+            <router-link class="nav-link" to="/services" active-class="active">
+              <i class="fas fa-concierge-bell"></i> Dịch vụ
+            </router-link>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="#"><i class="fas fa-phone"></i> Liên hệ</a>
+            <router-link class="nav-link" to="/contact" active-class="active">
+              <i class="fas fa-phone"></i> Liên hệ
+            </router-link>
           </li>
           <li class="nav-item ms-lg-3">
-            <a class="btn btn-book-nav" href="#">Đặt phòng</a>
+            <router-link class="btn btn-book-nav" to="/booking">
+              Đặt phòng
+            </router-link>
           </li>
         </ul>
       </div>
@@ -34,38 +43,30 @@
 </template>
 
 <style scoped>
-.custom-navbar {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(10px);
-  padding: 20px 0;
-  transition: all 0.3s ease;
-  border: none;
-}
+/* Import font Bodoni */
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@700&display=swap');
 
-.navbar.scrolled {
+.custom-navbar {
   background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-  padding: 15px 0;
+  backdrop-filter: blur(5px);
+  padding: 8px 0;
+  transition: all 0.3s ease;
 }
 
 .brand-container {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 0;
 }
 
-.brand-container i {
-  font-size: 2rem;
-  color: #1e3799;
-  transition: all 0.3s ease;
-}
-
-.brand-container span {
-  font-size: 1.6rem;
+.logo-text {
+  font-family: 'Bodoni Moda', serif;
   font-weight: 700;
+  font-size: 1.8rem;
+  letter-spacing: 3px;
   color: #1e3799;
-  letter-spacing: 1px;
+  text-transform: uppercase;
+  /* Thêm text-shadow để tạo hiệu ứng 3D nhẹ */
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.1);
 }
 
 .nav-link {
