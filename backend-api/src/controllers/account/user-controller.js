@@ -154,6 +154,7 @@ exports.login = async (req, res) => {
       message: "Đăng nhập thành công",
       user_id: user.user_id,
       role_name: user.role_name,
+      full_name: user.full_name,
       token,
     });
   } catch (error) {

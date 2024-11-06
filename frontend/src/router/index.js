@@ -6,6 +6,7 @@ import BookingHistory from '../views/bookings/BookingHistory.vue';
 import AuthCallback from '../views/auth/AuthCallback.vue';
 import Login from '../views/account/login.vue';
 import Register from '../views/account/register.vue';
+import GoogleCallback from '../views/auth/GoogleCallback.vue';
 
 const routes = [
   {
@@ -29,11 +30,7 @@ const routes = [
     component: BookingHistory,
     meta: { requiresAuth: true }
   },
-  {
-    path: '/auth/callback',
-    name: 'AuthCallback',
-    component: AuthCallback
-  },
+
   {
     path: '/login',
     name: 'Login',
@@ -43,6 +40,11 @@ const routes = [
     path: '/register',
     name: 'Register',
     component: Register
+  },
+  {
+    path: '/auth/callback',
+    name: 'GoogleCallback',
+    component: GoogleCallback
   }
 ];
 

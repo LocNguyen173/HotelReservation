@@ -9,12 +9,12 @@
   
           <form @submit.prevent="handleLogin" class="auth-form">
             <div class="form-group">
-              <label><i class="fas fa-envelope"></i> Email</label>
+              <label><i class="fas fa-phone"></i> Số điện thoại</label>
               <input 
-                type="email" 
-                v-model="email"
+                type="tel" 
+                v-model="phone"
                 class="form-control" 
-                placeholder="Email của bạn"
+                placeholder="Số điện thoại của bạn"
                 required
               >
             </div>
@@ -36,25 +36,17 @@
               </div>
             </div>
   
-            <div class="form-options">
-              <label class="remember-me">
-                <input type="checkbox" v-model="rememberMe">
-                <span>Ghi nhớ đăng nhập</span>
-              </label>
-              <router-link to="/account/forgot-password" class="forgot-password">
-                Quên mật khẩu?
-              </router-link>
-            </div>
-  
             <button type="submit" class="btn-submit">
               <i class="fas fa-sign-in-alt"></i> Đăng nhập
             </button>
           </form>
   
           <div class="social-login">
-            <p>Hoặc đăng nhập với</p>
+            <div class="divider">
+              <span>Hoặc đăng nhập với</span>
+            </div>
             <div class="social-buttons">
-              <button class="btn-social google">
+              <button class="btn-social google" @click.prevent="handleGoogleLogin">
                 <i class="fab fa-google"></i>
               </button>
               <button class="btn-social facebook">
@@ -74,24 +66,59 @@
   </template>
   
   <script>
+  import axiosInstance from '../../utils/axios';
+
   export default {
     name: 'Login',
     data() {
       return {
-        email: '',
+        phone: '',
         password: '',
-        rememberMe: false,
-        showPassword: false
+        showPassword: false,
+        error: null
       }
     },
     methods: {
-      handleLogin() {
-        // Xử lý đăng nhập
-        console.log('Login attempt', {
-          email: this.email,
-          password: this.password,
-          rememberMe: this.rememberMe
-        });
+      validatePhoneNumber(phone) {
+        const phoneRegex = /(0[3|5|7|8|9])+([0-9]{8})\b/;
+        return phoneRegex.test(phone);
+      },
+      async handleLogin() {
+        try {
+          if (!this.phone || !this.password) {
+            alert('Vui lòng nhập đầy đủ thông tin');
+            return;
+          }
+
+          if (!this.validatePhoneNumber(this.phone)) {
+            alert('Số điện thoại không hợp lệ');
+            return;
+          }
+
+          const response = await axiosInstance.post('/users/login', {
+            phone_number: this.phone,
+            password: this.password
+          });
+
+          if (response.data) {
+            localStorage.setItem('token', response.data.token);
+            const fullName = response.data.full_name || 'Khách hàng';
+            const lastName = fullName.split(' ').pop();
+            localStorage.setItem('userFullName', lastName);
+            // dùng event bus để truyền dữ liệu giữa các component ( không reload lại trang )
+            this.$emitter.emit('login-success', lastName);
+            alert('Đăng nhập thành công! Chào mừng ' + lastName);
+            
+            this.$router.push('/');
+          }
+        } catch (error) {
+          console.error('Lỗi đăng nhập:', error);
+          alert(error.response?.data?.message || 'Có lỗi xảy ra khi đăng nhập');
+        }
+      },
+      handleGoogleLogin() {
+  const googleAuthUrl = 'http://localhost:3000/api/auth/google';
+        window.location.href = googleAuthUrl;
       }
     }
   }
@@ -229,15 +256,27 @@
   }
   
   .social-login {
+    margin-top: 2rem;
     text-align: center;
-    margin-top: 1.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid #eee;
   }
   
-  .social-login p {
+  .divider {
+    display: flex;
+    align-items: center;
+    margin: 1.5rem 0;
+  }
+  
+  .divider::before,
+  .divider::after {
+    content: "";
+    flex: 1;
+    border-bottom: 1px solid #ddd;
+  }
+  
+  .divider span {
+    padding: 0 1rem;
     color: #666;
-    margin-bottom: 1rem;
+    font-size: 0.9rem;
   }
   
   .social-buttons {

@@ -54,6 +54,16 @@
             </div>
   
             <div class="form-group">
+              <label><i class="fas fa-map-marker-alt"></i> Địa chỉ</label>
+              <input 
+                type="text" 
+                v-model="address"
+                class="form-control" 
+                placeholder="Địa chỉ của bạn"
+              >
+            </div>
+  
+            <div class="form-group">
               <label><i class="fas fa-lock"></i> Mật khẩu</label>
               <div class="password-input">
                 <input 
@@ -109,7 +119,7 @@
               <span>Hoặc đăng ký với</span>
             </div>
             <div class="social-buttons">
-              <button class="btn-social google">
+              <button class="btn-social google" @click.prevent="handleGoogleLogin">
                 <i class="fab fa-google"></i>
               </button>
               <button class="btn-social facebook">
@@ -141,6 +151,7 @@
         phone: '',
         password: '',
         confirmPassword: '',
+        address: '',
         showPassword: false,
         showConfirmPassword: false,
         agreeTerms: false,
@@ -149,8 +160,38 @@
       }
     },
     methods: {
+      validatePhoneNumber(phone) {
+        const phoneRegex = /(0[3|5|7|8|9])+([0-9]{8})\b/;
+        return phoneRegex.test(phone);
+      },
       async handleRegister() {
         try {
+          // Validate form
+          if (!this.firstName || !this.lastName) {
+            this.error = 'Vui lòng nhập đầy đủ họ tên';
+            return;
+          }
+
+          if (!this.email) {
+            this.error = 'Vui lòng nhập email';
+            return;
+          }
+
+          if (!this.phone) {
+            this.error = 'Vui lòng nhập số điện thoại';
+            return;
+          }
+
+          if (!this.validatePhoneNumber(this.phone)) {
+            this.error = 'Số điện thoại không hợp lệ';
+            return;
+          }
+
+          if (!this.password) {
+            this.error = 'Vui lòng nhập mật khẩu';
+            return;
+          }
+
           if (this.password !== this.confirmPassword) {
             this.error = 'Mật khẩu xác nhận không khớp';
             return;
@@ -170,22 +211,30 @@
             phone_number: this.phone,
             password: this.password,
             role_type: 'Customer',
+            address: this.address || null
           };
 
           const response = await axiosInstance.post('/users/create', userData);
-
-          if (response.data) {
-            this.$toast.success('Đăng ký thành công!');
-            this.$router.push('/login');
+          
+          if (response.status === 201) {
+            const lastName = userData.full_name.split(' ').pop(); // Lấy tên cuối cùng
+            localStorage.setItem('token', response.data.token);
+            localStorage.setItem('userFullName', lastName);
+            alert('Đăng ký thành công!');
+            this.$router.push('/');
+            this.$emitter.emit('login-success', lastName);
           }
-
         } catch (error) {
           console.error('Lỗi đăng ký:', error);
           this.error = error.response?.data?.message || 'Có lỗi xảy ra khi đăng ký';
-          this.$toast.error(this.error);
+          alert(this.error);
         } finally {
           this.loading = false;
         }
+      },
+      handleGoogleLogin() {
+        const googleAuthUrl = 'http://localhost:3000/api/auth/google';
+        window.location.href = googleAuthUrl;
       }
     }
   }

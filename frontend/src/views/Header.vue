@@ -291,17 +291,33 @@ export default {
   name: 'Header',
   data() {
     return {
-      isLoggedIn: false, // Thay đổi theo trạng thái đăng nhập thực tế
-      userName: 'Khách hàng' // Thay bằng tên user thực tế
+      isLoggedIn: false,
+      userName: 'Khách hàng'
     }
+  },
+  created() {
+    this.checkAuthStatus();
+    this.$emitter.on('login-success', (userName) => {
+      this.isLoggedIn = true;
+      this.userName = userName;
+    });
   },
   mounted() {
     window.addEventListener('scroll', this.handleScroll);
   },
   beforeDestroy() {
+    this.$emitter.off('login-success');
     window.removeEventListener('scroll', this.handleScroll);
   },
   methods: {
+    checkAuthStatus() {
+      const token = localStorage.getItem('token');
+      const userFullName = localStorage.getItem('userFullName');
+      if (token && userFullName) {
+        this.isLoggedIn = true;
+        this.userName = userFullName;
+      }
+    },
     handleScroll() {
       const navbar = document.querySelector('.custom-navbar');
       if (window.scrollY > 50) {
@@ -311,8 +327,11 @@ export default {
       }
     },
     logout() {
-      // Xử lý logout
-      console.log('Logging out...');
+      localStorage.removeItem('token');
+      localStorage.removeItem('userFullName');
+      this.isLoggedIn = false;
+      this.userName = 'Khách hàng';
+      this.$router.push('/login');
     }
   }
 };
