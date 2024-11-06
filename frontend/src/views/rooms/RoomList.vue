@@ -1,88 +1,71 @@
 <template>
+
+
+
     <div class="room-listing">
-      <!-- Search & Filter Section -->
-      <div class="search-filter-section">
+      <!-- Banner Section - Đặt ngay sau header và trước search-filter-section -->
+      <section class="room-banner">
+        <div class="banner-bg">
+          <img src="/images/room/469206177.jpg" alt="Room Banner">
+          <div class="overlay"></div>
+        </div>
         <div class="container">
-          <div class="search-filter-container">
-            <!-- Search Bar -->
-            <div class="search-bar">
-              <i class="fas fa-search"></i>
-              <input type="text" placeholder="Tìm kiếm phòng...">
+          <div class="banner-content">
+            <span class="sub-heading">KHÁM PHÁ</span>
+            <h1>Phòng & Dịch Vụ</h1>
+            <p>Trải nghiệm không gian sống đẳng cấp với tầm nhìn tuyệt đẹp</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Search & Filter Section -->
+      <div class="filter-section">
+        <div class="container">
+          <div class="filters">
+            <div class="filter-group">
+              <label>Giá</label>
+              <select class="filter-select">
+                <option value="">Tất cả giá</option>
+                <option value="low">Dưới 2.000.000₫</option>
+                <option value="mid">2.000.000₫ - 4.000.000₫</option>
+                <option value="high">Trên 4.000.000₫</option>
+              </select>
             </div>
 
-            <!-- Filters -->
-            <div class="filters">
-              <div class="filter-group">
-                <label>Giá</label>
-                <select class="filter-select">
-                  <option>Tất cả giá</option>
-                  <option>Dưới 2.000.000₫</option>
-                  <option>2.000.000₫ - 4.000.000₫</option>
-                  <option>Trên 4.000.000₫</option>
-                </select>
-              </div>
+            <div class="filter-group">
+              <label>Số người</label>
+              <select class="filter-select">
+                <option value="">Tất cả</option>
+                <option value="1-2">1-2 người</option>
+                <option value="3-4">3-4 người</option>
+                <option value="5+">5+ người</option>
+              </select>
+            </div>
 
-              <div class="filter-group">
-                <label>Số người</label>
-                <select class="filter-select">
-                  <option>Tất cả</option>
-                  <option>1-2 người</option>
-                  <option>3-4 người</option>
-                  <option>5+ người</option>
-                </select>
-              </div>
+            <div class="filter-group">
+              <label>View</label>
+              <select class="filter-select">
+                <option value="">Tất cả view</option>
+                <option value="city">View thành phố</option>
+                <option value="sea">View biển</option>
+                <option value="pool">View hồ bơi</option>
+              </select>
+            </div>
 
-              <div class="filter-group">
-                <label>View</label>
-                <select class="filter-select">
-                  <option>Tất cả view</option>
-                  <option>View thành phố</option>
-                  <option>View biển</option>
-                  <option>View hồ bơi</option>
-                </select>
-              </div>
-
-              <div class="filter-group">
-                <label>Tiện nghi</label>
-                <select class="filter-select">
-                  <option>Tất cả tiện nghi</option>
-                  <option>Bồn tắm</option>
-                  <option>Ban công</option>
-                  <option>Phòng tập</option>
-                </select>
-              </div>
+            <div class="filter-group">
+              <label>Tiện nghi</label>
+              <select class="filter-select">
+                <option value="">Tất cả tiện nghi</option>
+                <option value="bath">Bồn tắm</option>
+                <option value="balcony">Ban công</option>
+                <option value="gym">Phòng tập</option>
+              </select>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Add this section after search-filter-section -->
-      <section class="room-banner">
-        <div class="banner-bg"></div>
-        <div class="container">
-          <div class="banner-wrapper">
-            <div class="banner-content">
-              <div class="title-wrapper">
-                <span class="subtitle">KHÁM PHÁ</span>
-                <h1>Phòng & Suite</h1>
-                <div class="title-decoration">
-                  <span></span>
-                  <i class="fas fa-star"></i>
-                  <span></span>
-                </div>
-              </div>
-              <p>Khám phá không gian sang trọng và đẳng cấp tại Sheraton Hotel. Mỗi phòng được thiết kế tinh tế, kết hợp giữa phong cách hiện đại và sự thoải mái.</p>
-            </div>
-            <div class="banner-image-wrapper">
-              <div class="banner-image">
-                <img src="/images/room/469206177.jpg" alt="Luxury Room">
-              </div>
-              <div class="image-decoration top-right"></div>
-              <div class="image-decoration bottom-left"></div>
-            </div>
-          </div>
-        </div>
-      </section>
+      
 
       <!-- Room Categories -->
       <div class="container">
@@ -356,104 +339,80 @@
   }
 
   /* Add these new styles */
-  .search-filter-section {
+  .filter-section {
     background: white;
-    padding: 2rem 0;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    margin-bottom: 3rem;
-  }
-
-  .search-filter-container {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-  }
-
-  .search-bar {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid #e5e7eb;
     position: relative;
-    max-width: 600px;
-    margin: 0 auto;
-    width: 100%;
-  }
-
-  .search-bar input {
-    width: 100%;
-    padding: 1.2rem 3rem;
-    border: 2px solid #e2e8f0;
-    border-radius: 50px;
-    font-size: 1.1rem;
-    transition: all 0.3s ease;
-    background: #f8fafc;
-  }
-
-  .search-bar input:focus {
-    border-color: #1e3a8a;
-    box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1);
-    outline: none;
-  }
-
-  .search-bar i {
-    position: absolute;
-    left: 1.2rem;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #64748b;
-    font-size: 1.2rem;
+    z-index: 2;
   }
 
   .filters {
     display: flex;
     justify-content: center;
-    gap: 1.5rem;
+    gap: 2rem;
     flex-wrap: wrap;
   }
 
   .filter-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    min-width: 200px;
+    min-width: 180px;
   }
 
   .filter-group label {
-    font-size: 0.9rem;
-    font-weight: 600;
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
     color: #1e3a8a;
-    margin-left: 0.5rem;
+    margin-bottom: 0.5rem;
   }
 
   .filter-select {
-    padding: 0.8rem 1.5rem;
-    border: 2px solid #e2e8f0;
-    border-radius: 12px;
-    background: white;
-    color: #1e293b;
-    font-size: 0.95rem;
-    transition: all 0.3s ease;
-    cursor: pointer;
+    width: 100%;
+    padding: 0.625rem 2rem 0.625rem 1rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: white;
+    color: #1f2937;
+    font-size: 0.875rem;
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231e3a8a'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 1rem center;
-    background-size: 1.5rem;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+    transition: all 0.2s ease;
+  }
+
+  .filter-select:hover {
+    border-color: #d1d5db;
   }
 
   .filter-select:focus {
-    border-color: #1e3a8a;
-    box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1);
     outline: none;
+    border-color: #1e3a8a;
+    box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
   }
 
+  /* Responsive adjustments */
   @media (max-width: 768px) {
-    .search-filter-container {
-      padding: 0 1rem;
+    .filter-section {
+      padding: 1rem 0;
     }
 
     .filters {
-      flex-direction: column;
-      align-items: stretch;
+      gap: 1rem;
     }
 
+    .filter-group {
+      width: calc(50% - 0.5rem);
+      min-width: 150px;
+    }
+
+    .filter-select {
+      padding: 0.5rem 1.5rem 0.5rem 0.75rem;
+    }
+  }
+
+  @media (max-width: 480px) {
     .filter-group {
       width: 100%;
     }
@@ -461,199 +420,90 @@
 
   .room-banner {
     position: relative;
-    padding: 6rem 0;
-    background: #1e3a8a;
-    margin-bottom: 4rem;
+    height: 45vh;
+    min-height: 300px;
+    display: flex;
+    align-items: center;
     overflow: hidden;
   }
 
   .banner-bg {
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, rgba(30, 58, 138, 0.95) 0%, rgba(30, 58, 138, 0.8) 100%);
     z-index: 1;
   }
 
-  .banner-wrapper {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    gap: 6rem;
+  .banner-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.4),
+      rgba(0, 0, 0, 0.5)
+    );
   }
 
   .banner-content {
-    flex: 1;
+    position: relative;
+    z-index: 2;
     color: white;
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 0 20px;
   }
 
-  .title-wrapper {
-    margin-bottom: 2.5rem;
-  }
-
-  .subtitle {
-    display: inline-block;
-    font-size: 1rem;
-    font-weight: 600;
+  .sub-heading {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.9rem;
     letter-spacing: 3px;
-    color: #93c5fd;
-    margin-bottom: 1rem;
-    padding: 0.5rem 1rem;
-    background: rgba(147, 197, 253, 0.1);
-    border-radius: 4px;
+    color: #d4af37;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    display: block;
   }
 
   .banner-content h1 {
     font-family: 'Playfair Display', serif;
-    font-size: 4.5rem;
+    font-size: 3.5rem;
     font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
     color: white;
-    margin-bottom: 1.5rem;
-    line-height: 1.1;
-  }
-
-  .title-decoration {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-top: 1.5rem;
-  }
-
-  .title-decoration span {
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(90deg, 
-      transparent,
-      rgba(255, 255, 255, 0.3),
-      transparent
-    );
-  }
-
-  .title-decoration i {
-    color: #93c5fd;
-    font-size: 1.2rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
   }
 
   .banner-content p {
-    font-size: 1.2rem;
-    line-height: 1.8;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    margin-bottom: 0;
+    font-weight: 300;
     color: rgba(255, 255, 255, 0.9);
-    max-width: 600px;
-    margin-bottom: 2rem;
-  }
-
-  .banner-image-wrapper {
-    flex: 1;
-    position: relative;
-    padding: 2rem;
-  }
-
-  .banner-image {
-    position: relative;
-    z-index: 2;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  }
-
-  .banner-image img {
-    width: 100%;
-    height: 600px;
-    object-fit: cover;
-    transform: scale(1.05);
-    transition: transform 0.6s ease;
-  }
-
-  .banner-image:hover img {
-    transform: scale(1);
-  }
-
-  .image-decoration {
-    position: absolute;
-    width: 150px;
-    height: 150px;
-    border: 2px solid rgba(255, 255, 255, 0.1);
-    z-index: 1;
-  }
-
-  .top-right {
-    top: 0;
-    right: 0;
-    border-radius: 0 20px 0 20px;
-  }
-
-  .bottom-left {
-    bottom: 0;
-    left: 0;
-    border-radius: 20px 0 20px 0;
-  }
-
-  @media (max-width: 1200px) {
-    .banner-content h1 {
-      font-size: 3.5rem;
-    }
-
-    .banner-image img {
-      height: 500px;
-    }
-  }
-
-  @media (max-width: 992px) {
-    .room-banner {
-      padding: 4rem 0;
-    }
-
-    .banner-wrapper {
-      flex-direction: column;
-      gap: 3rem;
-    }
-
-    .banner-content {
-      text-align: center;
-    }
-
-    .title-wrapper {
-      margin-bottom: 2rem;
-    }
-
-    .banner-content h1 {
-      font-size: 3rem;
-    }
-
-    .banner-content p {
-      margin: 0 auto;
-    }
-
-    .banner-image img {
-      height: 400px;
-    }
-
-    .image-decoration {
-      width: 100px;
-      height: 100px;
-    }
   }
 
   @media (max-width: 768px) {
     .room-banner {
-      padding: 3rem 0;
+      height: 40vh;
+      min-height: 250px;
     }
 
     .banner-content h1 {
       font-size: 2.5rem;
     }
 
-    .subtitle {
-      font-size: 0.9rem;
-      letter-spacing: 2px;
-    }
-
     .banner-content p {
-      font-size: 1.1rem;
+      font-size: 1rem;
     }
 
-    .banner-image img {
-      height: 300px;
+    .sub-heading {
+      font-size: 0.8rem;
     }
   }
   </style>
