@@ -19,7 +19,7 @@
       </section>
 
       <!-- Search & Filter Section -->
-      <div class="filter-section">
+      <div class="filter-section" ref="filterSection">
         <div class="container">
           <div class="filters">
             <div class="filter-group">
@@ -71,7 +71,8 @@
       <div class="container">
         <!-- Standard Room -->
         <section class="room-category">
-          <h2 class="category-title">Phòng Standard City View</h2>
+          <h2 class="category-title">Phòng Standard</h2>
+
           <div class="room-card">
             <div class="room-image">
               <img src="\images\room\469206177.jpg" alt="Standard Room">
@@ -113,9 +114,136 @@
               </div>
             </div>
           </div>
+          <h2 class="category-title">Phòng Cao Cấp</h2>
+          <div class="room-card">
+            <div class="room-image">
+              <img src="\images\room\469206177.jpg" alt="Standard Room">
+              <div class="image-overlay">
+                <button class="btn-details">Xem chi tiết</button>
+              </div>
+              <div class="room-tag">Phổ biến nhất</div>
+            </div>
+            
+            <div class="room-details">
+              <div class="room-specs">
+                <div class="spec-item">
+                  <i class="fas fa-user-friends"></i>
+                  <span>2 Người</span>
+                </div>
+                <div class="spec-item">
+                  <i class="fas fa-expand"></i>
+                  <span>25m²</span>
+                </div>
+                <div class="spec-item">
+                  <i class="fas fa-city"></i>
+                  <span>View thành phố</span>
+                </div>
+              </div>
+  
+              <div class="room-amenities">
+                <div class="amenity"><i class="fas fa-wifi"></i></div>
+                <div class="amenity"><i class="fas fa-snowflake"></i></div>
+                <div class="amenity"><i class="fas fa-tv"></i></div>
+                <div class="amenity"><i class="fas fa-bath"></i></div>
+              </div>
+  
+              <div class="room-footer">
+                <div class="price-block">
+                  <span class="price">2.000.000₫</span>
+                  <span class="per-night">/đêm</span>
+                </div>
+                <button class="btn-book">Đặt phòng</button>
+              </div>
+            </div>
+          </div>
+          <h2 class="category-title">Phòng Penthouse</h2>
+          <div class="room-card">
+            <div class="room-image">
+              <img src="\images\room\469206177.jpg" alt="Standard Room">
+              <div class="image-overlay">
+                <button class="btn-details">Xem chi tiết</button>
+              </div>
+              <div class="room-tag">Phổ biến nhất</div>
+            </div>
+            
+            <div class="room-details">
+              <div class="room-specs">
+                <div class="spec-item">
+                  <i class="fas fa-user-friends"></i>
+                  <span>2 Người</span>
+                </div>
+                <div class="spec-item">
+                  <i class="fas fa-expand"></i>
+                  <span>25m²</span>
+                </div>
+                <div class="spec-item">
+                  <i class="fas fa-city"></i>
+                  <span>View thành phố</span>
+                </div>
+              </div>
+  
+              <div class="room-amenities">
+                <div class="amenity"><i class="fas fa-wifi"></i></div>
+                <div class="amenity"><i class="fas fa-snowflake"></i></div>
+                <div class="amenity"><i class="fas fa-tv"></i></div>
+                <div class="amenity"><i class="fas fa-bath"></i></div>
+              </div>
+  
+              <div class="room-footer">
+                <div class="price-block">
+                  <span class="price">2.000.000₫</span>
+                  <span class="per-night">/đêm</span>
+                </div>
+                <button class="btn-book">Đặt phòng</button>
+              </div>
+            </div>
+          </div>
+          <h2 class="category-title">Phòng Gia Đình</h2>
+          <div class="room-card">
+            <div class="room-image">
+              <img src="\images\room\469206177.jpg" alt="Standard Room">
+              <div class="image-overlay">
+                <button class="btn-details">Xem chi tiết</button>
+              </div>
+              <div class="room-tag">Phổ biến nhất</div>
+            </div>
+            
+            <div class="room-details">
+              <div class="room-specs">
+                <div class="spec-item">
+                  <i class="fas fa-user-friends"></i>
+                  <span>2 Người</span>
+                </div>
+                <div class="spec-item">
+                  <i class="fas fa-expand"></i>
+                  <span>25m²</span>
+                </div>
+                <div class="spec-item">
+                  <i class="fas fa-city"></i>
+                  <span>View thành phố</span>
+                </div>
+              </div>
+  
+              <div class="room-amenities">
+                <div class="amenity"><i class="fas fa-wifi"></i></div>
+                <div class="amenity"><i class="fas fa-snowflake"></i></div>
+                <div class="amenity"><i class="fas fa-tv"></i></div>
+                <div class="amenity"><i class="fas fa-bath"></i></div>
+              </div>
+  
+              <div class="room-footer">
+                <div class="price-block">
+                  <span class="price">2.000.000₫</span>
+                  <span class="per-night">/đêm</span>
+                </div>
+                <button class="btn-book">Đặt phòng</button>
+              </div>
+            </div>
+          </div>
+
         </section>
   
-        <!-- Tương tự cho các loại phòng khác -->
+       
       </div>
     </div>
   </template>
@@ -341,10 +469,47 @@
   /* Add these new styles */
   .filter-section {
     background: white;
-    padding: 1.5rem 0;
+    padding: 1rem 0;
     border-bottom: 1px solid #e5e7eb;
     position: relative;
-    z-index: 2;
+    z-index: 99;
+    transition: all 0.3s ease;
+  }
+
+  /* Chỉ áp dụng sticky cho desktop */
+  @media (min-width: 769px) {
+    .sticky {
+      position: fixed;
+      top: 50px;
+      left: 0;
+      right: 0;
+      background: white;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Thêm padding cho content bên dưới để tránh nhảy layout - chỉ cho desktop */
+    .room-category {
+      padding-top: 90px;
+      margin-top: -90px;
+    }
+  }
+
+  /* Mobile sẽ scroll bình thường */
+  @media (max-width: 768px) {
+    .filter-section {
+      padding: 1rem 0;
+      position: relative; /* Đảm bảo không sticky trên mobile */
+    }
+
+    .sticky {
+      position: relative; /* Ghi đè position fixed */
+      box-shadow: none;
+    }
+
+    .room-category {
+      padding-top: 0;
+      margin-top: 0;
+    }
   }
 
   .filters {
@@ -506,4 +671,87 @@
       font-size: 0.8rem;
     }
   }
+
+  /* Điều chỉnh style cho filter section */
+  .filter-section {
+    background: white;
+    padding: 1rem 0;
+    border-bottom: 1px solid #e5e7eb;
+    position: relative;
+    z-index: 99;
+    transition: all 0.3s ease;
+  }
+
+  .sticky {
+    position: fixed;
+    /* top: 80px; Chiều cao của header */
+    left: 0;
+    right: 0;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Thêm padding cho content bên dưới để tránh nhảy layout */
+  .room-category {
+    padding-top: 90px; /* Chiều cao của filter section + padding */
+    margin-top: -90px;
+  }
+
+  @media (max-width: 768px) {
+    .sticky {
+      top: 60px; /* Điều chỉnh cho mobile header */
+    }
+    
+    .room-category {
+      padding-top: 70px;
+      margin-top: -70px;
+    }
+  }
   </style>
+
+  <script>
+  export default {
+    data() {
+      return {
+        filterOffsetTop: 0,
+        headerHeight: 80,
+        isMobile: false
+      }
+    },
+    mounted() {
+      this.checkMobile();
+      window.addEventListener('resize', this.checkMobile);
+      // Chỉ thêm scroll listener nếu không phải mobile
+      if (!this.isMobile) {
+        window.addEventListener('scroll', this.handleScroll);
+        this.$nextTick(() => {
+          this.filterOffsetTop = this.$refs.filterSection.getBoundingClientRect().top + window.scrollY;
+        });
+      }
+    },
+    beforeDestroy() {
+      window.removeEventListener('scroll', this.handleScroll);
+      window.removeEventListener('resize', this.checkMobile);
+    },
+    methods: {
+      checkMobile() {
+        this.isMobile = window.innerWidth <= 768;
+        // Nếu chuyển sang mobile, remove sticky class
+        if (this.isMobile) {
+          const filterSection = this.$refs.filterSection;
+          filterSection?.classList.remove('sticky');
+        }
+      },
+      handleScroll() {
+        if (this.isMobile) return; // Không xử lý scroll trên mobile
+        
+        const filterSection = this.$refs.filterSection;
+        if (window.scrollY >= (this.filterOffsetTop - this.headerHeight)) {
+          filterSection.classList.add('sticky');
+        } else {
+          filterSection.classList.remove('sticky');
+        }
+      }
+    }
+  }
+  </script>

@@ -9,9 +9,9 @@
             <div class="welcome-text">
               <h1 class="main-title">Sheraton Hotel</h1>
               <p class="hero-subtitle">Trải nghiệm sự thoải mái và sang trọng</p>
-              <button class="btn btn-book">
+              <router-link to="/rooms" class="btn btn-book">
                 Đặt phòng ngay <i class="fas fa-arrow-right ms-2"></i>
-              </button>
+              </router-link>
             </div>
           </div>
         </div>
@@ -19,7 +19,7 @@
     </section>
 
     <!-- Search Box -->
-    <div class="search-container">
+    <div id="search-container" class="search-container">
       <div class="container">
         <div class="search-box">
           <div class="row g-4">
@@ -130,7 +130,7 @@
   max-width: 700px;
   margin: 0 auto;
   padding: 0 20px;
-  transform: translateX(30px);
+  /* transform: translateX(30px); */
 }
 
 .main-title {
@@ -172,37 +172,21 @@
 }
 
 .btn-book {
-  padding: 15px 40px;
-  font-size: 1.2rem;
-  border-radius: 30px;
-  background: linear-gradient(45deg, #1e3799, #4a69bd);
+  display: inline-block;
+  text-decoration: none;
+  background: linear-gradient(to right, #1e3a8a, #3b82f6);
   color: white;
+  padding: 1rem 2rem;
   border: none;
-  transition: all 0.4s ease;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-book:before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    120deg,
-    transparent,
-    rgba(255, 255, 255, 0.2),
-    transparent
-  );
-  transition: 0.5s;
+  border-radius: 30px;
+  font-weight: 600;
+  transition: all 0.3s ease;
 }
 
 .btn-book:hover {
   transform: translateY(-3px);
-  box-shadow: 0 6px 20px rgba(30, 55, 153, 0.4);
+  box-shadow: 0 10px 20px rgba(30, 58, 138, 0.2);
+  color: white;
 }
 
 .btn-book:hover:before {
@@ -394,4 +378,25 @@
     margin-left: 25%;
   }
 }
+
+.btn-book-wrapper {
+  text-decoration: none;
+  display: inline-block;
+}
 </style>
+
+<script>
+export default {
+  methods: {
+    scrollToSearch() {
+      const searchElement = document.getElementById('search-container');
+      if (searchElement) {
+        searchElement.scrollIntoView({ 
+          behavior: 'smooth',
+          block: 'center'
+        });
+      }
+    }
+  }
+}
+</script>
