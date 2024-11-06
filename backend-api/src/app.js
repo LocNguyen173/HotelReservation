@@ -11,6 +11,12 @@ const db = Knex(knexConfig.development);
 // Middleware
 app.use(express.json());
 
+const passport = require('passport');
+require('./config/passport');
+
+// Thêm vào sau app.use(express.json());
+app.use(passport.initialize());
+
 // Import routes
 
 const userRoutes = require("./routes/account/user-route");
@@ -20,6 +26,8 @@ const bookingAdminRoutes = require("./routes/admin/booking-route");
 
 // admin
 const adminRoomRoutes = require("./routes/admin/room-route");
+
+const googleAuthRoutes = require('./routes/auth/google-route');
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
@@ -33,6 +41,8 @@ app.use("/api/users", userRoutes);
 app.use("/api/bookings", bookingRoutes);
 //Route de khach hang chon phong
 app.use("/api/customer", roomCustomerRoutes);
+
+app.use('/api/auth', googleAuthRoutes);
 
 // Server setup
 const PORT = process.env.PORT || 3000;
