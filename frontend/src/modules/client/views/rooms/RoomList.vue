@@ -396,11 +396,32 @@
 
   .filter-section.sticky {
     position: fixed;
-    top: 80px; 
+    top: -100%; /* Bắt đầu từ ngoài màn hình */
     left: 0;
     right: 0;
     background: white;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transform: translateY(2px); /* Di chuyển xuống (80px header + 65px margin) */
+  }
+
+  /* Xóa animation slideDown cũ */
+  @keyframes slideDown {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(145px);
+    }
+  }
+
+  /* Thêm animation slideUp mới */
+  @keyframes slideUp {
+    from {
+      transform: translateY(145px);
+    }
+    to {
+      transform: translateY(-100%);
+    }
   }
 
   /* Thêm padding cho content bên dưới để tránh che mất nội dung */
@@ -1829,10 +1850,28 @@
           const currentScrollY = window.scrollY;
           const header = document.querySelector('header');
           const headerHeight = header ? header.offsetHeight : this.headerHeight;
-
-          // Tính toán vị trí chính xác để dính liền với header
           const filterOriginalTop = filterSection.offsetTop;
-          this.isFilterSticky = currentScrollY > (filterOriginalTop - headerHeight);
+
+          // Xác định hướng cuộn
+          const isScrollingUp = currentScrollY < this.lastScrollY;
+
+          if (currentScrollY > (filterOriginalTop - headerHeight)) {
+            if (isScrollingUp) {
+              // Khi cuộn lên, thêm animation trả về
+              filterSection.style.animation = 'slideUp 0.3s ease forwards';
+              setTimeout(() => {
+                this.isFilterSticky = false;
+              }, 300);
+            } else {
+              // Khi cuộn xuống
+              this.isFilterSticky = true;
+              filterSection.style.animation = 'slideDown 0.3s ease forwards';
+            }
+          } else {
+            this.isFilterSticky = false;
+          }
+
+          this.lastScrollY = currentScrollY;
         }
       }
     },
