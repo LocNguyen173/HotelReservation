@@ -88,19 +88,25 @@ exports.getRoomsByTypes = async (req, res) => {
     const roomsByType = await knex("RoomTypes")
       .select(
         "RoomTypes.*",
-        knex.raw("GROUP_CONCAT(DISTINCT Amenities.amenity_name) as amenities"),
+        knex.raw(`
+          GROUP_CONCAT(
+            DISTINCT CONCAT(
+              Amenities.amenity_id, ':',
+              Amenities.amenity_name, ':',
+              COALESCE(Amenities.description, ''), ':',
+              Amenities.category
+            )
+          ) as amenities
+        `),
         knex.raw("GROUP_CONCAT(DISTINCT RoomImages.image_url) as images")
       )
       .leftJoin("RoomTypeAmenities", "RoomTypes.room_type_id", "RoomTypeAmenities.room_type_id")
       .leftJoin("Amenities", "RoomTypeAmenities.amenity_id", "Amenities.amenity_id")
       .leftJoin("Rooms", "RoomTypes.room_type_id", "Rooms.room_type_id")
       .leftJoin("RoomImages", "Rooms.room_id", "RoomImages.room_id")
-      .groupBy("RoomTypes.room_type_id")
-      .orderBy("RoomTypes.base_price", "asc");
+      .groupBy("RoomTypes.room_type_id");
 
-    // Format lại dữ liệu
     const formattedRoomTypes = await Promise.all(roomsByType.map(async (type) => {
-      // Kiểm tra xem có phòng trống không
       const hasAvailableRooms = await knex("Rooms")
         .where({
           room_type_id: type.room_type_id,
@@ -108,21 +114,40 @@ exports.getRoomsByTypes = async (req, res) => {
         })
         .first();
 
+      // Parse amenities
+      let groupedAmenities = {};
+      if (type.amenities) {
+        const amenitiesArray = type.amenities.split(',').map(amenity => {
+          const [id, name, desc, category] = amenity.split(':');
+          return {
+            amenity_id: parseInt(id),
+            amenity_name: name,
+            description: desc,
+            category: category || 'Khác'
+          };
+        });
+
+        // Group by category
+        groupedAmenities = amenitiesArray.reduce((acc, amenity) => {
+          if (!acc[amenity.category]) {
+            acc[amenity.category] = [];
+          }
+          acc[amenity.category].push(amenity);
+          return acc;
+        }, {});
+      }
+
       return {
         ...type,
-        amenities: type.amenities ? type.amenities.split(',') : [],
-        images: type.images ? [...new Set(type.images.split(','))] : [],
-        base_price: parseFloat(type.base_price),
+        amenities: groupedAmenities,
+        images: type.images ? type.images.split(',') : [],
         hasAvailableRooms: !!hasAvailableRooms
       };
     }));
 
-    res.status(200).json(formattedRoomTypes);
+    res.json(formattedRoomTypes);
   } catch (error) {
-    console.error("Error fetching rooms by types:", error);
-    res.status(500).json({ 
-      message: "Error fetching rooms by types", 
-      error: error.message 
-    });
+    console.error("Error:", error);
+    res.status(500).json({ message: "Error fetching rooms", error: error.message });
   }
 };

@@ -77,7 +77,7 @@
           </h4>
           
           <div class="room-grid">
-            <!-- Card chính -->
+            <!-- Card chính bên trái -->
             <div class="room-card main-card" :class="{ 'no-rooms': !roomType.hasAvailableRooms }">
               <div class="room-image">
                 <img :src="roomType.images[0] || '/images/room/default.jpg'" :alt="roomType.type_name">
@@ -124,41 +124,35 @@
               </div>
             </div>
 
-            <!-- Thông tin bổ sung bên phải -->
+            <!-- Thông tin và tiện nghi bên phải -->
             <div class="room-highlights">
-              <div class="highlight-box features-amenities">
-                <div class="features-section">
-                  <h5><i class="fas fa-star"></i> Đặc điểm nổi bật</h5>
-                  <div class="feature-tags">
-                    <div class="feature-tag">
-                      <i class="fas fa-mountain"></i>
-                      View {{ roomType.view_type || 'Thành phố' }}
+              <!-- Phần tiện nghi -->
+              <div class="amenities-box">
+                <h5 class="highlight-title">
+                  <i class="fas fa-concierge-bell"></i>
+                  Tiện nghi phòng
+                </h5>
+                <div class="amenities-list">
+                  <div v-for="(amenities, groupName) in roomType.amenities" 
+                       :key="groupName" 
+                       class="amenity-group">
+                    <div class="group-header">
+                      <i :class="getGroupIcon(groupName)"></i>
+                      <h6>{{ groupName }}</h6>
                     </div>
-                    <div class="feature-tag">
-                      <i class="fas fa-expand"></i>
-                      {{ roomType.room_size }}m²
-                    </div>
-                    <div class="feature-tag">
-                      <i class="fas fa-users"></i>
-                      {{ roomType.capacity }} Khách
-                    </div>
-                  </div>
-                </div>
-
-                <div class="amenities-section">
-                  <h5><i class="fas fa-concierge-bell"></i> Tiện nghi</h5>
-                  <div class="amenities-tags">
-                    <div v-for="(amenity, index) in roomType.amenities.slice(0,4)" 
-                         :key="index" 
-                         class="amenity-tag">
-                      <i :class="getAmenityIcon(amenity)"></i>
-                      {{ amenity }}
+                    <div class="amenity-items">
+                      <div v-for="amenity in amenities" 
+                           :key="amenity.amenity_id" 
+                           class="amenity-item">
+                        <i :class="getAmenityIcon(amenity.amenity_name)"></i>
+                        <span>{{ amenity.amenity_name }}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <!-- Khuyến mãi -->
+              <!-- Phần giá và đặt phòng -->
               <div class="promo-box" v-if="roomType.hasAvailableRooms">
                 <div class="promo-content">
                   <div class="promo-badge">
@@ -964,6 +958,196 @@
       flex-direction: column;
     }
   }
+
+  .amenities-section {
+    padding: 2rem;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: #1e293b;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-title i {
+    color: #d4af37;
+  }
+
+  .amenities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .amenity-group {
+    padding: 1.5rem;
+    background: #f8fafc;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+  }
+
+  .amenity-group:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  }
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .group-header i {
+    color: #d4af37;
+    font-size: 1.25rem;
+  }
+
+  .group-header h6 {
+    font-size: 1.1rem;
+    color: #1e293b;
+    margin: 0;
+  }
+
+  .amenity-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 1rem;
+  }
+
+  .amenity-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .amenity-item:hover {
+    background: #fff;
+    transform: translateX(4px);
+  }
+
+  .amenity-item i {
+    color: #64748b;
+    width: 20px;
+  }
+
+  .amenity-item span {
+    font-size: 0.9rem;
+    color: #475569;
+  }
+
+  @media (max-width: 768px) {
+    .amenities-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .amenity-list {
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    }
+  }
+
+  .amenities-box {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  .highlight-title {
+    font-size: 1.2rem;
+    color: #1e3a8a;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .highlight-title i {
+    color: #d4af37;
+  }
+
+  .amenities-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .amenity-group {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 1rem;
+  }
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .group-header i {
+    color: #d4af37;
+    font-size: 1rem;
+  }
+
+  .group-header h6 {
+    font-size: 1rem;
+    color: #1e293b;
+    margin: 0;
+  }
+
+  .amenity-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .amenity-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .amenity-item:hover {
+    background: white;
+  }
+
+  .amenity-item i {
+    color: #64748b;
+    width: 16px;
+  }
+
+  .amenity-item span {
+    font-size: 0.9rem;
+    color: #475569;
+  }
+
+  @media (max-width: 1024px) {
+    .room-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .amenity-items {
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    }
+  }
   </style>
 
   <script>
@@ -973,9 +1157,8 @@
     data() {
       return {
         roomTypes: [],
-        filterOffsetTop: 0,
-        headerHeight: 80,
-        isMobile: false
+        loading: false,
+        error: null
       }
     },
     
@@ -984,42 +1167,79 @@
     },
     
     methods: {
-      async fetchRoomTypes() {
-        try {
-          const response = await axiosInstance.get('/api/customer/rooms-by-types');
-          if (response && response.data) {
-            this.roomTypes = response.data;
-          }
-        } catch (error) {
-          console.error('Error fetching room types:', error);
-          this.roomTypes = [];
-        }
-      },
-
       formatPrice(price) {
         return new Intl.NumberFormat('vi-VN').format(price);
       },
 
-      getAmenityIcon(amenity) {
+      async fetchRoomTypes() {
+        try {
+          this.loading = true;
+          const response = await axiosInstance.get('/api/customer/rooms-by-types');
+          if (response?.data) {
+            this.roomTypes = response.data.map(room => ({
+              ...room,
+              amenities: room.amenities || {}
+            }));
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          this.error = error.message;
+        } finally {
+          this.loading = false;
+        }
+      },
+
+      getAmenityIcon(amenityName) {
         const iconMap = {
           'Wifi': 'fas fa-wifi',
           'TV': 'fas fa-tv',
           'Air Conditioning': 'fas fa-snowflake',
+          'Basic Toiletries': 'fas fa-pump-soap',
+          'Work Desk': 'fas fa-desk',
+          'Mini Fridge': 'fas fa-box',
+          'Smart TV': 'fas fa-tv',
+          'Premium AC': 'fas fa-wind',
+          'Mini Bar': 'fas fa-glass-martini-alt',
           'Bathtub': 'fas fa-bath',
-          // Thêm các mapping khác
+          'Premium Toiletries': 'fas fa-spa',
+          'Coffee Machine': 'fas fa-coffee',
+          'Safe Box': 'fas fa-vault',
+          'Balcony': 'fas fa-door-open',
+          'Kitchen': 'fas fa-utensils',
+          'Dining Area': 'fas fa-chair',
+          'Kids Corner': 'fas fa-baby',
+          'Washing Machine': 'fas fa-washer',
+          'Multiple Bathrooms': 'fas fa-toilet',
+          'Home Theater': 'fas fa-film',
+          'Wine Cellar': 'fas fa-wine-bottle',
+          'Jacuzzi': 'fas fa-hot-tub',
+          'Private Gym': 'fas fa-dumbbell',
+          'Sauna Room': 'fas fa-hot-tub',
+          'Panoramic View': 'fas fa-mountain',
+          'Butler Service': 'fas fa-concierge-bell'
         };
-        return iconMap[amenity] || 'fas fa-concierge-bell';
+        return iconMap[amenityName] || 'fas fa-check';
+      },
+
+      getGroupIcon(groupName) {
+        const groupIcons = {
+          'Tiện nghi cơ bản': 'fas fa-box',
+          'Tiện nghi cao cấp': 'fas fa-star',
+          'Tiện nghi gia đình': 'fas fa-home',
+          'Tiện nghi đặc biệt': 'fas fa-gem',
+          'Khác': 'fas fa-plus'
+        };
+        return groupIcons[groupName] || 'fas fa-plus';
       },
 
       viewRoomDetails(roomType) {
-        this.$router.push(`/rooms/${roomType.room_type_id}`);
+        console.log('View details for:', roomType);
       },
 
       bookRoom(roomType) {
-        this.$router.push({
-          path: '/booking',
-          query: { room_type: roomType.room_type_id }
-        });
+        if (roomType.hasAvailableRooms) {
+          console.log('Book room:', roomType);
+        }
       }
     }
   }
