@@ -19,16 +19,13 @@ app.use(passport.initialize());
 
 const cors = require('cors');
 
-// Thêm vào sau dòng 12
-app.use(cors());
-
-// Thêm vào sau các middleware khác
-app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Credentials', true);
-  res.header('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE');
-  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  next();
-});
+// Sửa lại CORS config để chấp nhận cả hai port
+app.use(cors({
+  origin: ['http://localhost:8080', 'http://localhost:5173'], // Thêm port 5173
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
 
 // Import routes
 
@@ -62,3 +59,5 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+
+module.exports = app;

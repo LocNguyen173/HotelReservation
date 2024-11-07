@@ -70,180 +70,54 @@
       <!-- Room Categories -->
       <div class="container">
         <!-- Standard Room -->
-        <section class="room-category">
-          <h4 class="category-title">Phòng Tiêu Chuẩn</h4>
-
+        <section class="room-category" v-for="roomType in roomTypes" :key="roomType.room_type_id">
+          <h4 class="category-title">
+            {{ roomType.type_name }}
+            <span class="room-count">({{ roomType.room_count }} phòng có sẵn)</span>
+          </h4>
+          
           <div class="room-card">
             <div class="room-image">
-              <img src="\images\room\469206177.jpg" alt="Standard Room">
+              <img :src="roomType.images[0] || '/images/room/default.jpg'" :alt="roomType.type_name">
               <div class="image-overlay">
-                <button class="btn-details">Xem chi tiết</button>
+                <button class="btn-details" @click="viewRoomDetails(roomType)">Xem chi tiết</button>
               </div>
-              <div class="room-tag">Phổ biến nhất</div>
+              <div class="room-tag" v-if="roomType.is_popular">Phổ biến nhất</div>
             </div>
             
             <div class="room-details">
               <div class="room-specs">
                 <div class="spec-item">
                   <i class="fas fa-user-friends"></i>
-                  <span>2 Người</span>
+                  <span>{{ roomType.capacity }} Người</span>
                 </div>
                 <div class="spec-item">
                   <i class="fas fa-expand"></i>
-                  <span>25m²</span>
+                  <span>{{ roomType.room_size }}m²</span>
                 </div>
-                <div class="spec-item">
+                <div class="spec-item" v-if="roomType.view_type">
                   <i class="fas fa-city"></i>
-                  <span>View thành phố</span>
+                  <span>{{ roomType.view_type }}</span>
                 </div>
               </div>
-  
+              
               <div class="room-amenities">
-                <div class="amenity"><i class="fas fa-wifi"></i></div>
-                <div class="amenity"><i class="fas fa-snowflake"></i></div>
-                <div class="amenity"><i class="fas fa-tv"></i></div>
-                <div class="amenity"><i class="fas fa-bath"></i></div>
+                <div class="amenity" v-for="(amenity, index) in roomType.amenities.slice(0,4)" 
+                     :key="index" :title="amenity">
+                  <i :class="getAmenityIcon(amenity)"></i>
+                </div>
               </div>
-  
+              
               <div class="room-footer">
                 <div class="price-block">
-                  <span class="price">2.000.000₫</span>
+                  <span class="price">{{ formatPrice(roomType.base_price) }}₫</span>
                   <span class="per-night">/đêm</span>
                 </div>
-                <button class="btn-book">Đặt phòng</button>
+                <button class="btn-book" @click="bookRoom(roomType)">Đặt phòng</button>
               </div>
             </div>
           </div>
-          <h4 class="category-title">Phòng Cao Cấp</h4>
-          <div class="room-card">
-            <div class="room-image">
-              <img src="\images\room\469206177.jpg" alt="Standard Room">
-              <div class="image-overlay">
-                <button class="btn-details">Xem chi tiết</button>
-              </div>
-              <div class="room-tag">Phổ biến nhất</div>
-            </div>
-            
-            <div class="room-details">
-              <div class="room-specs">
-                <div class="spec-item">
-                  <i class="fas fa-user-friends"></i>
-                  <span>2 Người</span>
-                </div>
-                <div class="spec-item">
-                  <i class="fas fa-expand"></i>
-                  <span>25m²</span>
-                </div>
-                <div class="spec-item">
-                  <i class="fas fa-city"></i>
-                  <span>View thành phố</span>
-                </div>
-              </div>
-  
-              <div class="room-amenities">
-                <div class="amenity"><i class="fas fa-wifi"></i></div>
-                <div class="amenity"><i class="fas fa-snowflake"></i></div>
-                <div class="amenity"><i class="fas fa-tv"></i></div>
-                <div class="amenity"><i class="fas fa-bath"></i></div>
-              </div>
-  
-              <div class="room-footer">
-                <div class="price-block">
-                  <span class="price">2.000.000₫</span>
-                  <span class="per-night">/đêm</span>
-                </div>
-                <button class="btn-book">Đặt phòng</button>
-              </div>
-            </div>
-          </div>
-          <h4 class="category-title">Phòng Penthouse</h4>
-          <div class="room-card">
-            <div class="room-image">
-              <img src="\images\room\469206177.jpg" alt="Standard Room">
-              <div class="image-overlay">
-                <button class="btn-details">Xem chi tiết</button>
-              </div>
-              <div class="room-tag">Phổ biến nhất</div>
-            </div>
-            
-            <div class="room-details">
-              <div class="room-specs">
-                <div class="spec-item">
-                  <i class="fas fa-user-friends"></i>
-                  <span>2 Người</span>
-                </div>
-                <div class="spec-item">
-                  <i class="fas fa-expand"></i>
-                  <span>25m²</span>
-                </div>
-                <div class="spec-item">
-                  <i class="fas fa-city"></i>
-                  <span>View thành phố</span>
-                </div>
-              </div>
-  
-              <div class="room-amenities">
-                <div class="amenity"><i class="fas fa-wifi"></i></div>
-                <div class="amenity"><i class="fas fa-snowflake"></i></div>
-                <div class="amenity"><i class="fas fa-tv"></i></div>
-                <div class="amenity"><i class="fas fa-bath"></i></div>
-              </div>
-  
-              <div class="room-footer">
-                <div class="price-block">
-                  <span class="price">2.000.000₫</span>
-                  <span class="per-night">/đêm</span>
-                </div>
-                <button class="btn-book">Đặt phòng</button>
-              </div>
-            </div>
-          </div>
-          <h4 class="category-title">Phòng Gia Đình</h4>
-          <div class="room-card">
-            <div class="room-image">
-              <img src="\images\room\469206177.jpg" alt="Standard Room">
-              <div class="image-overlay">
-                <button class="btn-details">Xem chi tiết</button>
-              </div>
-              <div class="room-tag">Phổ biến nhất</div>
-            </div>
-            
-            <div class="room-details">
-              <div class="room-specs">
-                <div class="spec-item">
-                  <i class="fas fa-user-friends"></i>
-                  <span>2 Người</span>
-                </div>
-                <div class="spec-item">
-                  <i class="fas fa-expand"></i>
-                  <span>25m²</span>
-                </div>
-                <div class="spec-item">
-                  <i class="fas fa-city"></i>
-                  <span>View thành phố</span>
-                </div>
-              </div>
-  
-              <div class="room-amenities">
-                <div class="amenity"><i class="fas fa-wifi"></i></div>
-                <div class="amenity"><i class="fas fa-snowflake"></i></div>
-                <div class="amenity"><i class="fas fa-tv"></i></div>
-                <div class="amenity"><i class="fas fa-bath"></i></div>
-              </div>
-  
-              <div class="room-footer">
-                <div class="price-block">
-                  <span class="price">2.000.000₫</span>
-                  <span class="per-night">/đêm</span>
-                </div>
-                <button class="btn-book">Đặt phòng</button>
-              </div>
-            </div>
-          </div>
-
         </section>
-  
-       
       </div>
     </div>
   </template>
@@ -707,50 +581,106 @@
       margin-top: -70px;
     }
   }
+
+  /* Thêm styles mới */
+  .room-count {
+    font-size: 1rem;
+    color: #64748b;
+    margin-left: 1rem;
+  }
+
+  .available-rooms {
+    margin: 1rem 0;
+    padding: 1rem;
+    background: #f8fafc;
+    border-radius: 8px;
+  }
+
+  .available-rooms h5 {
+    margin-bottom: 0.5rem;
+    color: #1e3a8a;
+  }
+
+  .room-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .room-item {
+    padding: 0.5rem;
+    background: white;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  }
+
+  .room-number {
+    font-weight: 500;
+  }
+
+  .room-status {
+    font-size: 0.875rem;
+    color: #10b981;
+  }
   </style>
 
   <script>
+  import axiosInstance from '@/shared/utils/axios';
+
   export default {
     data() {
       return {
+        roomTypes: [],
         filterOffsetTop: 0,
         headerHeight: 80,
         isMobile: false
       }
     },
-    mounted() {
-      this.checkMobile();
-      window.addEventListener('resize', this.checkMobile);
-      // Chỉ thêm scroll listener nếu không phải mobile
-      if (!this.isMobile) {
-        window.addEventListener('scroll', this.handleScroll);
-        this.$nextTick(() => {
-          this.filterOffsetTop = this.$refs.filterSection.getBoundingClientRect().top + window.scrollY;
-        });
-      }
+    
+    async created() {
+      await this.fetchRoomTypes();
     },
-    beforeDestroy() {
-      window.removeEventListener('scroll', this.handleScroll);
-      window.removeEventListener('resize', this.checkMobile);
-    },
+    
     methods: {
-      checkMobile() {
-        this.isMobile = window.innerWidth <= 768;
-        // Nếu chuyển sang mobile, remove sticky class
-        if (this.isMobile) {
-          const filterSection = this.$refs.filterSection;
-          filterSection?.classList.remove('sticky');
+      async fetchRoomTypes() {
+        try {
+          const response = await axiosInstance.get('/api/customer/rooms-by-types');
+          if (response && response.data) {
+            this.roomTypes = response.data;
+          }
+        } catch (error) {
+          console.error('Error fetching room types:', error);
+          this.roomTypes = [];
         }
       },
-      handleScroll() {
-        if (this.isMobile) return; // Không xử lý scroll trên mobile
-        
-        const filterSection = this.$refs.filterSection;
-        if (window.scrollY >= (this.filterOffsetTop - this.headerHeight)) {
-          filterSection.classList.add('sticky');
-        } else {
-          filterSection.classList.remove('sticky');
-        }
+
+      formatPrice(price) {
+        return new Intl.NumberFormat('vi-VN').format(price);
+      },
+
+      getAmenityIcon(amenity) {
+        const iconMap = {
+          'Wifi': 'fas fa-wifi',
+          'TV': 'fas fa-tv',
+          'Air Conditioning': 'fas fa-snowflake',
+          'Bathtub': 'fas fa-bath',
+          // Thêm các mapping khác
+        };
+        return iconMap[amenity] || 'fas fa-concierge-bell';
+      },
+
+      viewRoomDetails(roomType) {
+        this.$router.push(`/rooms/${roomType.room_type_id}`);
+      },
+
+      bookRoom(roomType) {
+        this.$router.push({
+          path: '/booking',
+          query: { room_type: roomType.room_type_id }
+        });
       }
     }
   }

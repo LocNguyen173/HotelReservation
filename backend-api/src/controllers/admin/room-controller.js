@@ -331,3 +331,38 @@ exports.checkRoomAvailability = async (req, res) => {
       });
   }
 };
+
+// Lấy phòng theo loại phòng
+exports.getRoomsByType = async (req, res) => {
+  try {
+    // Lấy tất cả loại phòng và phòng tương ứng
+    const roomsByType = await db("RoomTypes")
+      .select(
+        "RoomTypes.*",
+        db.raw("COUNT(DISTINCT Rooms.room_id) as room_count"),
+        db.raw("GROUP_CONCAT(DISTINCT Amenities.amenity_name) as amenities"),
+        db.raw("GROUP_CONCAT(DISTINCT RoomImages.image_url) as images")
+      )
+      .leftJoin("Rooms", "RoomTypes.room_type_id", "Rooms.room_type_id")
+      .leftJoin("RoomTypeAmenities", "RoomTypes.room_type_id", "RoomTypeAmenities.room_type_id")
+      .leftJoin("Amenities", "RoomTypeAmenities.amenity_id", "Amenities.amenity_id")
+      .leftJoin("RoomImages", "Rooms.room_id", "RoomImages.room_id")
+      .groupBy("RoomTypes.room_type_id");
+
+    // Format lại dữ liệu
+    const formattedRooms = roomsByType.map(type => ({
+      ...type,
+      amenities: type.amenities ? type.amenities.split(',') : [],
+      images: type.images ? [...new Set(type.images.split(','))] : [],
+      base_price: parseFloat(type.base_price)
+    }));
+
+    res.status(200).json(formattedRooms);
+  } catch (error) {
+    console.error("Error fetching rooms by type:", error);
+    res.status(500).json({ 
+      message: "Error fetching rooms by type", 
+      error: error.message 
+    });
+  }
+};

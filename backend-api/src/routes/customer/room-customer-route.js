@@ -2,12 +2,13 @@ const express = require('express');
 const router = express.Router();
 const roomCustomerController = require('../../controllers/customer/room-customer-controller');
 
+// Thêm route để lấy danh sách loại phòng
+router.get('/rooms-by-types', roomCustomerController.getRoomsByTypes);
 
-
-//Route de khach hang chon phong    
+// Route để khách hàng chọn phòng    
 router.get('/rooms', roomCustomerController.getRoomCustomers);
-//Route de xem chi tiet phong
-router.get('/rooms/:room_id', roomCustomerController.getRoomDetails);
 
+// Route để xem chi tiết phòng
+router.get('/rooms/:room_id', roomCustomerController.getRoomDetails);
 
 module.exports = router;
