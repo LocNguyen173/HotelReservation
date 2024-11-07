@@ -1,23 +1,12 @@
 <template>
   <div id="app">
-    <Header />
-    <main>
-      <router-view></router-view>
-    </main>
-    <Footer />
+    <router-view></router-view>
   </div>
 </template>
 
 <script>
-import Header from './modules/client/components/layout/Header.vue'
-import Footer from './modules/client/components/layout/Footer.vue'
-
 export default {
   name: 'App',
-  components: {
-    Header,
-    Footer
-  },
   data() {
     return {
       isLoggedIn: false
