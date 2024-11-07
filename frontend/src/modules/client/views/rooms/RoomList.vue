@@ -79,7 +79,8 @@
           <div class="room-grid">
             <!-- Card chính bên trái -->
             <div class="room-card main-card" :class="{ 'no-rooms': !roomType.hasAvailableRooms }">
-              <div class="room-image">
+              <!-- Phần hình ảnh -->
+              <div class="room-image-wrapper">
                 <img :src="roomType.images[0] || '/images/room/default.jpg'" :alt="roomType.type_name">
                 <div class="image-overlay">
                   <div class="overlay-content">
@@ -90,12 +91,13 @@
                   </div>
                 </div>
               </div>
-              
-              <div class="room-info">
+
+              <!-- Thông tin phòng -->
+              <div class="room-info-wrapper">
                 <div class="room-specs">
                   <div class="spec-item" title="Số người">
                     <i class="fas fa-user-friends"></i>
-                    <span>{{ roomType.capacity }}</span>
+                    <span>{{ roomType.capacity }} khách</span>
                   </div>
                   <div class="spec-item" title="Diện tích">
                     <i class="fas fa-expand"></i>
@@ -111,12 +113,10 @@
                     <i class="fas fa-info-circle"></i>
                     Chi tiết
                   </button>
-                  <button 
-                    class="btn-book" 
-                    :class="{ 'disabled': !roomType.hasAvailableRooms }"
-                    @click="bookRoom(roomType)"
-                    :disabled="!roomType.hasAvailableRooms"
-                  >
+                  <button class="btn-book" 
+                          :class="{ disabled: !roomType.hasAvailableRooms }"
+                          @click="bookRoom(roomType)"
+                          :disabled="!roomType.hasAvailableRooms">
                     <i class="fas fa-calendar-check"></i>
                     {{ roomType.hasAvailableRooms ? 'Đặt ngay' : 'Hết phòng' }}
                   </button>
@@ -124,17 +124,12 @@
               </div>
             </div>
 
-            <!-- Thông tin và tiện nghi bên phải -->
+            <!-- Thng tin và tiện nghi bên phải -->
             <div class="room-highlights">
               <!-- Phần tiện nghi -->
               <div class="amenities-wrapper">
-                <div class="amenities-header">
-                  <i class="fas fa-gem"></i>
-                  <h4>Tiện nghi phòng</h4>
-                </div>
-                
-                <!-- Hiển thị tiện nghi theo nhóm -->
                 <div class="amenities-content">
+                  <!-- Các nhóm tiện nghi -->
                   <div v-for="(amenities, category) in roomType.amenities" 
                        :key="category" 
                        class="amenity-group">
@@ -219,13 +214,14 @@
   }
   
   .room-card {
-    width: 300px;
     background: white;
-    border-radius: 12px;
+    border-radius: 16px;
     overflow: hidden;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    transition: all 0.4s ease;
-    margin: 1rem;
+    transition: all 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
   }
   
   .room-card:hover {
@@ -233,52 +229,51 @@
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
   }
   
-  .room-image {
+  .room-image-wrapper {
     position: relative;
-    height: 200px;
+    height: 300px;
     overflow: hidden;
   }
   
-  .room-image img {
+  .room-image-wrapper img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.6s ease;
+    transition: transform 0.5s ease;
+  }
+  
+  .room-card:hover .room-image-wrapper img {
+    transform: scale(1.05);
   }
   
   .image-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.2));
-    opacity: 0;
-    transition: all 0.4s ease;
-  }
-  
-  .room-card:hover .image-overlay {
-    opacity: 1;
-  }
-  
-  .overlay-content {
-    position: absolute;
-    bottom: 20px;
-    left: 20px;
-    right: 20px;
-    color: white;
+    background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.8));
+    display: flex;
+    align-items: flex-end;
+    padding: 2rem;
   }
   
   .room-name {
-    font-size: 1.2rem;
+    color: white;
+    font-size: 1.8rem;
     font-weight: 600;
-    margin-bottom: 8px;
+    margin-bottom: 0.5rem;
     font-family: 'Playfair Display', serif;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
   }
   
   .room-status-badge {
     display: inline-block;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 0.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    font-size: 0.9rem;
     font-weight: 500;
+    backdrop-filter: blur(8px);
+  }
+  
+  .room-status-badge:not(.sold-out) {
     background: rgba(22, 163, 74, 0.2);
     color: #15803d;
     border: 1px solid rgba(22, 163, 74, 0.3);
@@ -286,19 +281,21 @@
   
   .room-status-badge.sold-out {
     background: rgba(220, 38, 38, 0.2);
-    color: #fecaca;
-    border-color: rgba(220, 38, 38, 0.3);
+    color: #dc2626;
+    border: 1px solid rgba(220, 38, 38, 0.3);
   }
   
-  .room-info {
-    padding: 1rem;
+  .room-info-wrapper {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
   }
   
   .room-specs {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 1rem;
+    gap: 1.5rem;
   }
   
   .spec-item {
@@ -306,34 +303,31 @@
     align-items: center;
     gap: 0.5rem;
     color: #64748b;
-    font-size: 0.9rem;
+    font-size: 1rem;
+  }
+  
+  .spec-item i {
+    color: #1e3a8a;
+    font-size: 1.2rem;
   }
   
   .price-tag {
+    margin-left: auto;
+    font-size: 1.5rem;
     font-weight: 700;
     color: #1e3a8a;
-    font-size: 1.1rem;
-  }
-  
-  .per-night {
-    font-size: 0.75rem;
-    color: #64748b;
-    font-weight: normal;
-    margin-left: 2px;
   }
   
   .action-buttons {
-    display: flex;
-    gap: 0.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 1rem;
   }
   
   .btn-view, .btn-book {
-    flex: 1;
-    padding: 0.5rem;
-    border: none;
+    padding: 0.75rem 1.5rem;
     border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 500;
+    font-weight: 600;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -344,6 +338,7 @@
   .btn-view {
     background: #f1f5f9;
     color: #1e3a8a;
+    border: 1px solid #e2e8f0;
   }
   
   .btn-view:hover {
@@ -353,10 +348,12 @@
   .btn-book {
     background: linear-gradient(135deg, #1e3a8a, #3b82f6);
     color: white;
+    border: none;
   }
   
   .btn-book:hover:not(.disabled) {
     background: linear-gradient(135deg, #1e40af, #2563eb);
+    transform: translateY(-2px);
   }
   
   .btn-book.disabled {
@@ -370,12 +367,20 @@
   }
   
   @media (max-width: 768px) {
-    .room-card {
-      width: 280px;
+    .room-image-wrapper {
+      height: 250px;
     }
     
-    .room-image {
-      height: 180px;
+    .room-name {
+      font-size: 1.5rem;
+    }
+    
+    .room-info-wrapper {
+      padding: 1rem;
+    }
+    
+    .price-tag {
+      font-size: 1.3rem;
     }
   }
 
@@ -1392,7 +1397,7 @@
 
     .amenity-item span {
       font-size: 0.8rem;
-      max-width: 100px; /* Giới hạn chiều rộng tối đa */
+      max-width: 90px; /* Giới hạn chiều rộng tối đa */
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1420,6 +1425,112 @@
       max-width: 70px;
     }
   }
+
+  /* Style cho container tiện nghi */
+  .amenities-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    transition: max-height 0.3s ease;
+    overflow: hidden;
+  }
+
+  .amenities-container.is-collapsed {
+    max-height: 180px; /* Hiển thị khoảng 4 items */
+  }
+
+  /* Style cho nút xem thêm */
+  .expand-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    margin-top: 0.75rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    color: #1e3a8a;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .expand-button:hover {
+    background: #f1f5f9;
+  }
+
+  .expand-button i {
+    font-size: 0.75rem;
+    transition: transform 0.2s ease;
+  }
+
+  /* Mobile Responsive */
+  @media (max-width: 768px) {
+    .amenities-content.is-collapsed {
+      max-height: 300px;
+    }
+    
+    .expand-button-fixed {
+      padding: 0.5rem;
+    }
+  }
+
+  .amenities-wrapper {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .amenities-content {
+    transition: max-height 0.3s ease;
+  }
+
+  .amenities-content.is-collapsed {
+    max-height: 400px; /* Chiều cao tương đương với thẻ phòng bên trái */
+    mask-image: linear-gradient(to bottom, black 90%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 90%, transparent 100%);
+  }
+
+  /* Style cho nút xem thêm cố định */
+  .expand-button-fixed {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: linear-gradient(to top, white 80%, rgba(255,255,255,0.9));
+    border: none;
+    color: #1e3a8a;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 10;
+  }
+
+  .expand-button-fixed:hover {
+    color: #2563eb;
+  }
+
+  .expand-button-fixed i {
+    transition: transform 0.2s ease;
+  }
+
+  @media (max-width: 768px) {
+    .amenities-content.is-collapsed {
+      max-height: 300px;
+    }
+    
+    .expand-button-fixed {
+      padding: 0.5rem;
+    }
+  }
   </style>
 
   <script>
@@ -1430,7 +1541,10 @@
       return {
         roomTypes: [],
         loading: false,
-        error: null
+        error: null,
+        expandedGroups: {},
+        isExpanded: false,
+        hasMoreContent: false
       }
     },
     
@@ -1438,6 +1552,17 @@
       await this.fetchRoomTypes();
     },
     
+    mounted() {
+      this.$nextTick(() => {
+        this.checkContentHeight();
+        window.addEventListener('resize', this.checkContentHeight);
+      });
+    },
+
+    beforeDestroy() {
+      window.removeEventListener('resize', this.checkContentHeight);
+    },
+
     methods: {
       formatPrice(price) {
         return new Intl.NumberFormat('vi-VN').format(price);
@@ -1537,7 +1662,7 @@
           'Premium AC': 'Điều hòa cao cấp',
           'Mini Bar': 'Quầy bar mini',
           'Bathtub': 'Bồn tắm',
-          'Premium Toiletries': 'Đồ dùng phòng tắm cao cấp',
+          'Premium Toiletries': 'Bộ mỹ phẩm cao cấp',
           'Coffee Machine': 'Máy pha cà phê',
           'Safe Box': 'Két an toàn',
           'Balcony': 'Ban công',
@@ -1587,6 +1712,35 @@
           'Butler Service': 'Dịch vụ quản gia 24/7 theo yêu cầu'
         };
         return descriptions[name] || '';
+      },
+
+      toggleGroup(category) {
+        this.$set(this.expandedGroups, category, !this.expandedGroups[category]);
+      },
+
+      checkContentHeight() {
+        const content = this.$refs.amenitiesContent;
+        const wrapper = this.$refs.amenitiesWrapper;
+        
+        if (content && wrapper) {
+          // So sánh chiều cao thực tế với chiều cao giới hạn (400px)
+          this.hasMoreContent = content.scrollHeight > 400;
+        }
+      },
+
+      toggleExpand() {
+        this.isExpanded = !this.isExpanded;
+      }
+    },
+
+    computed: {
+      totalAmenities() {
+        // Kiểm tra roomType có tồn tại không trước khi tính toán
+        if (!this.roomType || !this.roomType.amenities) return 0;
+        
+        return Object.values(this.roomType.amenities).reduce((total, amenities) => {
+          return total + (Array.isArray(amenities) ? amenities.length : 0);
+        }, 0);
       }
     }
   }
