@@ -19,7 +19,7 @@
       </section>
 
       <!-- Search & Filter Section -->
-      <div class="filter-section" ref="filterSection">
+      <div class="filter-section" ref="filterSection" :class="{ 'sticky': isFilterSticky }">
         <div class="container">
           <div class="filters">
             <div class="filter-group">
@@ -391,42 +391,39 @@
     border-bottom: 1px solid #e5e7eb;
     position: relative;
     z-index: 99;
-    transition: all 0.3s ease;
+    transition: transform 0.3s ease;
   }
 
-  /* Chỉ áp dụng sticky cho desktop */
-  @media (min-width: 769px) {
-    .sticky {
-      position: fixed;
-      top: 50px;
-      left: 0;
-      right: 0;
-      background: white;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    }
-
-    /* Thêm padding cho content bên dưới để tránh nhảy layout - chỉ cho desktop */
-    .room-category {
-      padding-top: 90px;
-      margin-top: -90px;
-    }
+  .filter-section.sticky {
+    position: fixed;
+    top: 80px; 
+    left: 0;
+    right: 0;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
 
-  /* Mobile sẽ scroll bình thường */
+  /* Thêm padding cho content bên dưới để tránh che mất nội dung */
+  .room-category {
+    padding-top: 120px; /* Tăng padding-top lên */
+    margin-top: -90px;
+  }
+
+  /* Điều chỉnh khoảng cách cho tiêu đề */
+  .category-title {
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
   @media (max-width: 768px) {
-    .filter-section {
-      padding: 1rem 0;
-      position: relative; /* Đảm bảo không sticky trên mobile */
+    .filter-section.sticky {
+      top: 60px;
     }
-
-    .sticky {
-      position: relative; /* Ghi đè position fixed */
-      box-shadow: none;
-    }
-
+    
     .room-category {
-      padding-top: 0;
-      margin-top: 0;
+      padding-top: 90px; /* Giảm padding cho mobile */
+      margin-top: -70px;
     }
   }
 
@@ -597,36 +594,42 @@
     border-bottom: 1px solid #e5e7eb;
     position: relative;
     z-index: 99;
-    transition: all 0.3s ease;
+    transition: transform 0.3s ease;
   }
 
-  .sticky {
+  .filter-section.sticky {
     position: fixed;
-    /* top: 80px; Chiều cao của header */
+    top: 65px;
     left: 0;
     right: 0;
     background: white;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
 
-  /* Thêm padding cho content bên dưới để tránh nhảy layout */
+  /* Thêm padding cho content bên dưới để tránh che mất nội dung */
   .room-category {
-    padding-top: 90px; /* Chiều cao của filter section + padding */
+    padding-top: 120px; /* Tăng padding-top lên */
     margin-top: -90px;
   }
 
+  /* Điều chỉnh khoảng cách cho tiêu đề */
+  .category-title {
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
   @media (max-width: 768px) {
-    .sticky {
-      top: 60px; /* Điều chỉnh cho mobile header */
+    .filter-section.sticky {
+      top: 60px;
     }
     
     .room-category {
-      padding-top: 70px;
+      padding-top: 90px; /* Giảm padding cho mobile */
       margin-top: -70px;
     }
   }
 
-  /* Thêm styles mới */
   .room-count {
     font-size: 1rem;
     color: #64748b;
@@ -1531,6 +1534,79 @@
       padding: 0.5rem;
     }
   }
+
+  .filter-section.sticky {
+    position: fixed;
+    /* top: v-bind(headerHeight + 'px'); Động theo chiều cao header */
+    left: 0;
+    right: 0;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    animation: slideDown 0.3s ease;
+  }
+
+  @keyframes slideDown {
+    from {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  /* Thêm padding cho content bên dưới để tránh nhảy layout */
+  .filter-section.sticky + .container {
+    padding-top: 90px;
+  }
+
+  /* Mobile styles */
+  @media (max-width: 768px) {
+    .filter-section.sticky {
+      top: 60px; /* Header thường thấp hơn trên mobile */
+    }
+  }
+
+  /* Xóa các style sticky cũ cho mobile */
+  @media (max-width: 768px) {
+    .filter-section {
+      position: relative !important; /* Đảm bảo luôn relative trên mobile */
+      top: auto !important;
+      padding: 1rem 0;
+      box-shadow: none;
+      background: white;
+    }
+
+    .sticky {
+      position: relative !important;
+      box-shadow: none !important;
+      animation: none !important;
+    }
+
+    /* Xóa padding bù trừ không cần thiết trên mobile */
+    .filter-section.sticky + .container {
+      padding-top: 0 !important;
+    }
+
+    .room-category {
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+    }
+  }
+
+  /* Giữ nguyên các style cho desktop
+  @media (min-width: 769px) {
+    .filter-section.sticky {
+      position: fixed;
+      /* top: v-bind(headerHeight + 'px'); */
+      /* left: 0;
+      right: 0;
+      background: white;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      animation: slideDown 0.3s ease;
+    }
+  } */ 
   </style>
 
   <script>
@@ -1544,7 +1620,10 @@
         error: null,
         expandedGroups: {},
         isExpanded: false,
-        hasMoreContent: false
+        hasMoreContent: false,
+        isFilterSticky: false,
+        headerHeight: 80, // Chiều cao của header
+        lastScrollY: 0, // Thêm biến theo dõi vị trí cuộn trước đó
       }
     },
     
@@ -1557,10 +1636,17 @@
         this.checkContentHeight();
         window.addEventListener('resize', this.checkContentHeight);
       });
+      window.addEventListener('scroll', this.handleScroll);
+      // Lấy chiều cao thực tế của header
+      const header = document.querySelector('header');
+      if (header) {
+        this.headerHeight = header.offsetHeight;
+      }
     },
 
     beforeDestroy() {
       window.removeEventListener('resize', this.checkContentHeight);
+      window.removeEventListener('scroll', this.handleScroll);
     },
 
     methods: {
@@ -1730,6 +1816,24 @@
 
       toggleExpand() {
         this.isExpanded = !this.isExpanded;
+      },
+
+      handleScroll() {
+        if (window.innerWidth <= 768) {
+          this.isFilterSticky = false;
+          return;
+        }
+
+        const filterSection = this.$refs.filterSection;
+        if (filterSection) {
+          const currentScrollY = window.scrollY;
+          const header = document.querySelector('header');
+          const headerHeight = header ? header.offsetHeight : this.headerHeight;
+
+          // Tính toán vị trí chính xác để dính liền với header
+          const filterOriginalTop = filterSection.offsetTop;
+          this.isFilterSticky = currentScrollY > (filterOriginalTop - headerHeight);
+        }
       }
     },
 
