@@ -61,7 +61,8 @@ exports.getRoomTypes = async (req, res) => {
       .leftJoin("Amenities", "RoomTypeAmenities.amenity_id", "Amenities.amenity_id")
       .leftJoin("Rooms", "RoomTypes.room_type_id", "Rooms.room_type_id")
       .leftJoin("RoomImages", "Rooms.room_id", "RoomImages.room_id")
-      .groupBy("RoomTypes.room_type_id");
+      .groupBy("RoomTypes.room_type_id")
+      .orderBy("RoomTypes.base_price", "asc");
 
     // Format lại dữ liệu
     const formattedRoomTypes = roomTypes.map(type => ({
@@ -87,37 +88,32 @@ exports.getRoomsByTypes = async (req, res) => {
     const roomsByType = await knex("RoomTypes")
       .select(
         "RoomTypes.*",
-        knex.raw("COUNT(DISTINCT Rooms.room_id) as available_rooms"),
         knex.raw("GROUP_CONCAT(DISTINCT Amenities.amenity_name) as amenities"),
         knex.raw("GROUP_CONCAT(DISTINCT RoomImages.image_url) as images")
       )
-      .leftJoin("Rooms", function() {
-        this.on("RoomTypes.room_type_id", "=", "Rooms.room_type_id")
-            .andOn("Rooms.status", "=", knex.raw("?", ["Available"]))
-      })
       .leftJoin("RoomTypeAmenities", "RoomTypes.room_type_id", "RoomTypeAmenities.room_type_id")
       .leftJoin("Amenities", "RoomTypeAmenities.amenity_id", "Amenities.amenity_id")
+      .leftJoin("Rooms", "RoomTypes.room_type_id", "Rooms.room_type_id")
       .leftJoin("RoomImages", "Rooms.room_id", "RoomImages.room_id")
       .groupBy("RoomTypes.room_type_id")
       .orderBy("RoomTypes.base_price", "asc");
 
     // Format lại dữ liệu
     const formattedRoomTypes = await Promise.all(roomsByType.map(async (type) => {
-      // Lấy danh sách phòng có sẵn của loại phòng này
-      const availableRooms = await knex("Rooms")
-        .select("room_id", "room_number", "status")
+      // Kiểm tra xem có phòng trống không
+      const hasAvailableRooms = await knex("Rooms")
         .where({
           room_type_id: type.room_type_id,
-          status: "Available"
-        });
+          status: 'Available'
+        })
+        .first();
 
       return {
         ...type,
         amenities: type.amenities ? type.amenities.split(',') : [],
         images: type.images ? [...new Set(type.images.split(','))] : [],
         base_price: parseFloat(type.base_price),
-        available_rooms: availableRooms,
-        room_count: availableRooms.length
+        hasAvailableRooms: !!hasAvailableRooms
       };
     }));
 

@@ -73,47 +73,110 @@
         <section class="room-category" v-for="roomType in roomTypes" :key="roomType.room_type_id">
           <h4 class="category-title">
             {{ roomType.type_name }}
-            <span class="room-count">({{ roomType.room_count }} phòng có sẵn)</span>
+       
           </h4>
           
-          <div class="room-card">
-            <div class="room-image">
-              <img :src="roomType.images[0] || '/images/room/default.jpg'" :alt="roomType.type_name">
-              <div class="image-overlay">
-                <button class="btn-details" @click="viewRoomDetails(roomType)">Xem chi tiết</button>
+          <div class="room-grid">
+            <!-- Card chính -->
+            <div class="room-card main-card" :class="{ 'no-rooms': !roomType.hasAvailableRooms }">
+              <div class="room-image">
+                <img :src="roomType.images[0] || '/images/room/default.jpg'" :alt="roomType.type_name">
+                <div class="image-overlay">
+                  <div class="overlay-content">
+                    <h3 class="room-name">{{ roomType.type_name }}</h3>
+                    <div class="room-status-badge" :class="{ 'sold-out': !roomType.hasAvailableRooms }">
+                      {{ roomType.hasAvailableRooms ? 'Còn phòng' : 'Hết phòng' }}
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="room-tag" v-if="roomType.is_popular">Phổ biến nhất</div>
+              
+              <div class="room-info">
+                <div class="room-specs">
+                  <div class="spec-item" title="Số người">
+                    <i class="fas fa-user-friends"></i>
+                    <span>{{ roomType.capacity }}</span>
+                  </div>
+                  <div class="spec-item" title="Diện tích">
+                    <i class="fas fa-expand"></i>
+                    <span>{{ roomType.room_size }}m²</span>
+                  </div>
+                  <div class="price-tag">
+                    {{ formatPrice(roomType.base_price) }}₫<span class="per-night">/đêm</span>
+                  </div>
+                </div>
+
+                <div class="action-buttons">
+                  <button class="btn-view" @click="viewRoomDetails(roomType)">
+                    <i class="fas fa-info-circle"></i>
+                    Chi tiết
+                  </button>
+                  <button 
+                    class="btn-book" 
+                    :class="{ 'disabled': !roomType.hasAvailableRooms }"
+                    @click="bookRoom(roomType)"
+                    :disabled="!roomType.hasAvailableRooms"
+                  >
+                    <i class="fas fa-calendar-check"></i>
+                    {{ roomType.hasAvailableRooms ? 'Đặt ngay' : 'Hết phòng' }}
+                  </button>
+                </div>
+              </div>
             </div>
-            
-            <div class="room-details">
-              <div class="room-specs">
-                <div class="spec-item">
-                  <i class="fas fa-user-friends"></i>
-                  <span>{{ roomType.capacity }} Người</span>
+
+            <!-- Thông tin bổ sung bên phải -->
+            <div class="room-highlights">
+              <div class="highlight-box features-amenities">
+                <div class="features-section">
+                  <h5><i class="fas fa-star"></i> Đặc điểm nổi bật</h5>
+                  <div class="feature-tags">
+                    <div class="feature-tag">
+                      <i class="fas fa-mountain"></i>
+                      View {{ roomType.view_type || 'Thành phố' }}
+                    </div>
+                    <div class="feature-tag">
+                      <i class="fas fa-expand"></i>
+                      {{ roomType.room_size }}m²
+                    </div>
+                    <div class="feature-tag">
+                      <i class="fas fa-users"></i>
+                      {{ roomType.capacity }} Khách
+                    </div>
+                  </div>
                 </div>
-                <div class="spec-item">
-                  <i class="fas fa-expand"></i>
-                  <span>{{ roomType.room_size }}m²</span>
-                </div>
-                <div class="spec-item" v-if="roomType.view_type">
-                  <i class="fas fa-city"></i>
-                  <span>{{ roomType.view_type }}</span>
+
+                <div class="amenities-section">
+                  <h5><i class="fas fa-concierge-bell"></i> Tiện nghi</h5>
+                  <div class="amenities-tags">
+                    <div v-for="(amenity, index) in roomType.amenities.slice(0,4)" 
+                         :key="index" 
+                         class="amenity-tag">
+                      <i :class="getAmenityIcon(amenity)"></i>
+                      {{ amenity }}
+                    </div>
+                  </div>
                 </div>
               </div>
-              
-              <div class="room-amenities">
-                <div class="amenity" v-for="(amenity, index) in roomType.amenities.slice(0,4)" 
-                     :key="index" :title="amenity">
-                  <i :class="getAmenityIcon(amenity)"></i>
+
+              <!-- Khuyến mãi -->
+              <div class="promo-box" v-if="roomType.hasAvailableRooms">
+                <div class="promo-content">
+                  <div class="promo-badge">
+                    <i class="fas fa-tag"></i>
+                    Tiết kiệm 20%
+                  </div>
+                  <div class="price-section">
+                    <div class="original-price">{{ formatPrice(roomType.base_price) }}₫</div>
+                    <div class="final-price">
+                      {{ formatPrice(roomType.base_price * 0.8) }}₫
+                      <span class="per-night">/đêm</span>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              
-              <div class="room-footer">
-                <div class="price-block">
-                  <span class="price">{{ formatPrice(roomType.base_price) }}₫</span>
-                  <span class="per-night">/đêm</span>
-                </div>
-                <button class="btn-book" @click="bookRoom(roomType)">Đặt phòng</button>
+                <button class="btn-book-promo" @click="bookRoom(roomType)">
+                  <i class="fas fa-calendar-check"></i>
+                  Đặt ngay với giá ưu đãi
+                </button>
               </div>
             </div>
           </div>
@@ -158,21 +221,23 @@
   }
   
   .room-card {
+    width: 300px;
     background: white;
-    border-radius: 20px;
+    border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     transition: all 0.4s ease;
+    margin: 1rem;
   }
   
   .room-card:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
   }
   
   .room-image {
     position: relative;
-    height: 400px;
+    height: 200px;
     overflow: hidden;
   }
   
@@ -183,17 +248,10 @@
     transition: transform 0.6s ease;
   }
   
-  .room-card:hover .room-image img {
-    transform: scale(1.1);
-  }
-  
   .image-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.3);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    background: linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.2));
     opacity: 0;
     transition: all 0.4s ease;
   }
@@ -202,42 +260,47 @@
     opacity: 1;
   }
   
-  .btn-details {
-    background: white;
-    color: #1e3a8a;
-    padding: 1rem 2rem;
-    border: none;
-    border-radius: 30px;
-    font-weight: 600;
-    transform: translateY(20px);
-    transition: all 0.4s ease;
-  }
-  
-  .room-card:hover .btn-details {
-    transform: translateY(0);
-  }
-  
-  .room-tag {
+  .overlay-content {
     position: absolute;
-    top: 1.5rem;
-    left: 1.5rem;
-    background: rgba(255, 255, 255, 0.95);
-    padding: 0.5rem 1rem;
-    border-radius: 20px;
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: #1e3a8a;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    color: white;
   }
   
-  .room-details {
-    padding: 2rem;
+  .room-name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-family: 'Playfair Display', serif;
+  }
+  
+  .room-status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background: rgba(22, 163, 74, 0.2);
+    color: #15803d;
+    border: 1px solid rgba(22, 163, 74, 0.3);
+  }
+  
+  .room-status-badge.sold-out {
+    background: rgba(220, 38, 38, 0.2);
+    color: #fecaca;
+    border-color: rgba(220, 38, 38, 0.3);
+  }
+  
+  .room-info {
+    padding: 1rem;
   }
   
   .room-specs {
     display: flex;
-    gap: 2rem;
-    margin-bottom: 1.5rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
   }
   
   .spec-item {
@@ -245,98 +308,76 @@
     align-items: center;
     gap: 0.5rem;
     color: #64748b;
-  }
-  
-  .spec-item i {
-    color: #1e3a8a;
-    font-size: 1.2rem;
-  }
-  
-  .room-amenities {
-    display: flex;
-    gap: 1rem;
-    padding: 1.5rem 0;
-    border-top: 1px solid #e2e8f0;
-    border-bottom: 1px solid #e2e8f0;
-  }
-  
-  .amenity {
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #f1f5f9;
-    border-radius: 10px;
-    color: #1e3a8a;
-    transition: all 0.3s ease;
-  }
-  
-  .amenity:hover {
-    background: #1e3a8a;
-    color: white;
-    transform: translateY(-3px);
-  }
-  
-  .room-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 1.5rem;
-  }
-  
-  .price-block {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-  }
-  
-  .price {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #1e3a8a;
-  }
-  
-  .per-night {
-    color: #64748b;
     font-size: 0.9rem;
   }
   
-  .btn-book {
-    background: linear-gradient(to right, #1e3a8a, #3b82f6);
-    color: white;
-    padding: 1rem 2rem;
+  .price-tag {
+    font-weight: 700;
+    color: #1e3a8a;
+    font-size: 1.1rem;
+  }
+  
+  .per-night {
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: normal;
+    margin-left: 2px;
+  }
+  
+  .action-buttons {
+    display: flex;
+    gap: 0.5rem;
+  }
+  
+  .btn-view, .btn-book {
+    flex: 1;
+    padding: 0.5rem;
     border: none;
-    border-radius: 30px;
-    font-weight: 600;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     transition: all 0.3s ease;
   }
   
-  .btn-book:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 20px rgba(30, 58, 138, 0.2);
+  .btn-view {
+    background: #f1f5f9;
+    color: #1e3a8a;
+  }
+  
+  .btn-view:hover {
+    background: #e2e8f0;
+  }
+  
+  .btn-book {
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color: white;
+  }
+  
+  .btn-book:hover:not(.disabled) {
+    background: linear-gradient(135deg, #1e40af, #2563eb);
+  }
+  
+  .btn-book.disabled {
+    background: #e2e8f0;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+  
+  .no-rooms .room-image img {
+    filter: grayscale(30%);
   }
   
   @media (max-width: 768px) {
-    .category-title {
-      font-size: 2rem;
-      text-align: center;
+    .room-card {
+      width: 280px;
     }
     
-    .category-title::after {
-      left: 50%;
-      transform: translateX(-50%);
-    }
-  
-    .room-specs {
-      flex-direction: column;
-      gap: 1rem;
-    }
-  
-    .room-footer {
-      flex-direction: column;
-      gap: 1rem;
-      text-align: center;
+    .room-image {
+      height: 180px;
     }
   }
 
@@ -622,8 +663,306 @@
   }
 
   .room-status {
-    font-size: 0.875rem;
-    color: #10b981;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    margin-left: 1rem;
+  }
+
+  .room-status.available {
+    background-color: #dcfce7;
+    color: #16a34a;
+  }
+
+  .room-status.full {
+    background-color: #fee2e2;
+    color: #dc2626;
+  }
+
+  .rooms-list {
+    margin: 1.5rem 0;
+    padding: 1.5rem;
+    background: #f8fafc;
+    border-radius: 8px;
+  }
+
+  .rooms-list h5 {
+    margin-bottom: 1rem;
+    color: #1e3a8a;
+    font-size: 1.1rem;
+  }
+
+  .rooms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .room-item {
+    padding: 0.75rem;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    transition: all 0.3s ease;
+  }
+
+  .room-item.available {
+    background: #dcfce7;
+    border: 1px solid #86efac;
+  }
+
+  .room-item.occupied {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+  }
+
+  .room-number {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .room-status {
+    font-size: 0.8rem;
+  }
+
+  .available .room-status {
+    color: #16a34a;
+  }
+
+  .occupied .room-status {
+    color: #dc2626;
+  }
+
+  .room-count {
+    font-size: 0.9rem;
+    color: #64748b;
+    font-weight: normal;
+    margin-left: 0.5rem;
+  }
+
+  @media (max-width: 768px) {
+    .rooms-grid {
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    }
+    
+    .room-item {
+      padding: 0.5rem;
+    }
+  }
+
+  /* Thêm các styles mới */
+  .room-status-tag {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    backdrop-filter: blur(8px);
+    z-index: 2;
+    transition: all 0.3s ease;
+  }
+
+  .room-status-tag:not(.sold-out) {
+    background: rgba(22, 163, 74, 0.15);
+    color: #15803d;
+    border: 1px solid rgba(22, 163, 74, 0.3);
+  }
+
+  .room-status-tag.sold-out {
+    background: rgba(220, 38, 38, 0.15);
+    color: #dc2626;
+    border: 1px solid rgba(220, 38, 38, 0.3);
+  }
+
+  .no-rooms .room-image::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.1);
+    z-index: 1;
+  }
+
+  .btn-book {
+    background: linear-gradient(to right, #1e3a8a, #3b82f6);
+    color: white;
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .btn-book.disabled {
+    background: linear-gradient(to right, #94a3b8, #cbd5e1);
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  .btn-book:not(.disabled):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(30, 58, 138, 0.2);
+  }
+
+  .no-rooms .room-image img {
+    filter: grayscale(30%);
+  }
+
+  .no-rooms .price {
+    color: #94a3b8;
+  }
+
+  @media (max-width: 768px) {
+    .room-status-tag {
+      top: 15px;
+      right: 15px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+  }
+
+  .room-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) minmax(300px, 1fr);
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .main-card {
+    height: fit-content;
+  }
+
+  .room-highlights {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    height: 100%;
+  }
+
+  .highlight-box {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  }
+
+  .features-amenities {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    flex: 1;
+  }
+
+  .features-section h5,
+  .amenities-section h5 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #1e3a8a;
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+  }
+
+  .feature-tags, .amenities-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .feature-tag, .amenity-tag {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: #f8fafc;
+    border-radius: 20px;
+    font-size: 0.9rem;
+  }
+
+  .promo-box {
+    background: linear-gradient(135deg, #1e3a8a05, #3b82f610);
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 1px solid #e2e8f0;
+  }
+
+  .promo-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .promo-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: #fef3c7;
+    color: #92400e;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .price-section {
+    text-align: right;
+  }
+
+  .original-price {
+    text-decoration: line-through;
+    color: #94a3b8;
+    font-size: 0.9rem;
+  }
+
+  .final-price {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1e3a8a;
+  }
+
+  .per-night {
+    font-size: 0.9rem;
+    font-weight: normal;
+    color: #64748b;
+  }
+
+  .btn-book-promo {
+    width: 100%;
+    padding: 0.75rem;
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+  }
+
+  @media (max-width: 1024px) {
+    .room-highlights {
+      flex-direction: row;
+      gap: 1rem;
+    }
+    
+    .features-amenities,
+    .promo-box {
+      flex: 1;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .room-highlights {
+      flex-direction: column;
+    }
   }
   </style>
 
