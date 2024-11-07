@@ -59,6 +59,7 @@ exports.updateBookingStatus = async (req, res) => {
       .json({ message: "Error updating booking status", error: error.message });
   }
 };
+
 exports.cancelBooking = async (req, res) => {
   const { booking_id } = req.params;
   try {

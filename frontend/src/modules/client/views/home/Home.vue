@@ -103,13 +103,11 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(
-    to right,
-    rgba(0, 0, 0, 0.1) 0%,
-    rgba(0, 0, 0, 0.2) 30%,
-    rgba(0, 0, 0, 0.5) 60%,
-    rgba(0, 0, 0, 0.7) 100%
-  );
+  background: linear-gradient(to right,
+      rgba(0, 0, 0, 0.1) 0%,
+      rgba(0, 0, 0, 0.2) 30%,
+      rgba(0, 0, 0, 0.5) 60%,
+      rgba(0, 0, 0, 0.7) 100%);
   backdrop-filter: blur(0px);
 }
 
@@ -153,11 +151,10 @@
   transform: translateX(-50%);
   width: 100px;
   height: 2px;
-  background: linear-gradient(90deg, 
-    transparent,
-    rgba(255,255,255,0.8),
-    transparent
-  );
+  background: linear-gradient(90deg,
+      transparent,
+      rgba(255, 255, 255, 0.8),
+      transparent);
 }
 
 .hero-subtitle {
@@ -198,6 +195,7 @@
     opacity: 0;
     transform: translateY(30px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -221,27 +219,28 @@
   backdrop-filter: blur(10px);
 }
 
-.search-item {
-  label {
-    display: block;
-    margin-bottom: 8px;
-    color: #333;
-    font-weight: 500;
-    i {
-      margin-right: 8px;
-      color: #1e3799;
-    }
-  }
+.search-item label {
+  display: block;
+  margin-bottom: 8px;
+  color: #333;
+  font-weight: 500;
 }
 
-.form-control, .form-select {
+.search-item label i {
+  margin-right: 8px;
+  color: #1e3799;
+}
+
+.form-control,
+.form-select {
   height: 50px;
   border-radius: 8px;
   border: 1px solid #e0e0e0;
   transition: all 0.3s ease;
 }
 
-.form-control:focus, .form-select:focus {
+.form-control:focus,
+.form-select:focus {
   border-color: #1e3799;
   box-shadow: 0 0 0 3px rgba(30, 55, 153, 0.1);
 }
@@ -302,6 +301,7 @@
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -313,6 +313,7 @@
     opacity: 0;
     transform: translateY(-30px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -324,6 +325,7 @@
     opacity: 0;
     transform: translateX(30px);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -334,30 +336,30 @@
   .main-title {
     font-size: 3.2rem;
   }
-  
+
   .hero-subtitle {
     font-size: 1.4rem;
     letter-spacing: 1px;
   }
-  
+
   .search-container {
     position: relative;
     transform: none;
     margin-top: -50px;
   }
-  
+
   .search-box {
     padding: 20px;
   }
-  
+
   .features-section {
     padding: 60px 0;
   }
-  
+
   .hero-content {
     transform: translateY(-60px);
   }
-  
+
   .welcome-text {
     transform: none;
   }
@@ -367,7 +369,7 @@
   .main-title {
     font-size: 4rem;
   }
-  
+
   .hero-subtitle {
     font-size: 1.6rem;
   }
@@ -391,7 +393,7 @@ export default {
     scrollToSearch() {
       const searchElement = document.getElementById('search-container');
       if (searchElement) {
-        searchElement.scrollIntoView({ 
+        searchElement.scrollIntoView({
           behavior: 'smooth',
           block: 'center'
         });

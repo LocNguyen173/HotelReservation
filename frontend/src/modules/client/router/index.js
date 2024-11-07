@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import Home from '../views/Home.vue';
+import Home from '../views/home/Home.vue';
 import RoomList from '../views/rooms/RoomList.vue';
 import RoomDetail from '../views/rooms/RoomDetail.vue';
 import BookingHistory from '../views/bookings/BookingHistory.vue';

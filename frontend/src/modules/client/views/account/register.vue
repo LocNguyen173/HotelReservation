@@ -95,7 +95,7 @@
 </template>
 
 <script>
-import axiosInstance from '../../utils/axios';
+import axiosInstance from '@/shared/utils/axios';
 
 export default {
   name: 'Register',
