@@ -13,8 +13,6 @@ router.get(
   passport.authenticate("google", { session: false }),
   (req, res) => {
     try {
-      console.log("User data from Google:", req.user);
-
       if (!req.user) {
         throw new Error("Không có thông tin người dùng");
       }
@@ -34,14 +32,57 @@ router.get(
         }
       );
 
-      const redirectUrl = `${process.env.FRONTEND_URL}/auth/callback?token=${token}`;
-      console.log("Redirecting to:", redirectUrl);
-      res.redirect(redirectUrl);
+      // Trả về HTML với script để gửi message về window chính
+      res.send(`
+        <html>
+          <body>
+            <script>
+              window.opener.postMessage(
+                { 
+                  type: 'google-auth-success',
+                  token: '${token}'
+                }, 
+                '${process.env.FRONTEND_URL}'
+              );
+              window.close();
+            </script>
+          </body>
+        </html>
+      `);
     } catch (error) {
       console.error("Error in Google callback:", error);
-      res.redirect(`${process.env.FRONTEND_URL}/login?error=auth_failed`);
+      res.send(`
+        <script>
+          window.opener.postMessage(
+            { 
+              type: 'google-auth-error',
+              error: 'Đăng nhập thất bại'
+            }, 
+            '${process.env.FRONTEND_URL}'
+          );
+          window.close();
+        </script>
+      `);
     }
   }
 );
+
+// Thêm route logout
+router.get('/google/logout', async (req, res) => {
+  try {
+    // Xóa session
+    if (req.logout) {
+      req.logout();
+    }
+    
+    // Xóa token khỏi response
+    res.clearCookie('token');
+    
+    res.json({ message: 'Đã đăng xuất thành công' });
+  } catch (error) {
+    console.error('Lỗi đăng xuất:', error);
+    res.status(500).json({ message: 'Có lỗi xảy ra khi đăng xuất' });
+  }
+});
 
 module.exports = router;

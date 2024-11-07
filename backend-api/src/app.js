@@ -22,6 +22,14 @@ const cors = require('cors');
 // Thêm vào sau dòng 12
 app.use(cors());
 
+// Thêm vào sau các middleware khác
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Credentials', true);
+  res.header('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  next();
+});
+
 // Import routes
 
 const userRoutes = require("./routes/account/user-route");

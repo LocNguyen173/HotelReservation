@@ -63,7 +63,7 @@
                   </li>
                   <li><hr class="dropdown-divider"></li>
                   <li>
-                    <a class="dropdown-item text-danger" href="#" @click.prevent="logout">
+                    <a class="dropdown-item text-danger" href="#" @click.prevent="handleLogout">
                       <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
                     </a>
                   </li>
@@ -287,6 +287,8 @@
 </style>
 
 <script>
+import axiosInstance from '@/shared/utils/axios';
+
 export default {
   name: 'Header',
   data() {
@@ -330,14 +332,78 @@ export default {
         navbar.classList.remove('scrolled');
       }
     },
-    logout() {
-      localStorage.removeItem('token');
-      localStorage.removeItem('userFullName');
-      localStorage.removeItem('userAvatar');
-      this.isLoggedIn = false;
-      this.userName = 'Khách hàng';
-      this.userAvatar = '/images/avt/avt.png';
-      this.$router.push('/login');
+    async handleLogout() {
+      try {
+        // Xóa token và thông tin user khỏi localStorage trước
+        localStorage.removeItem('token');
+        localStorage.removeItem('userFullName');
+        localStorage.removeItem('userAvatar');
+
+        // Cập nhật state
+        this.isLoggedIn = false;
+        this.userName = 'Khách hàng';
+        this.userAvatar = '/images/avt/avt.png';
+
+        try {
+          // Gọi API logout
+          await axiosInstance.get('/api/auth/google/logout');
+          
+          // Revoke Google token nếu có
+          const googleUser = gapi?.auth2?.getAuthInstance()?.currentUser?.get();
+          if (googleUser) {
+            await googleUser.disconnect();
+          }
+        } catch (error) {
+          console.error('Lỗi khi gọi API logout:', error);
+        }
+
+        // Load Google API nếu chưa load
+        if (!window.gapi) {
+          await new Promise((resolve) => {
+            const script = document.createElement('script');
+            script.src = 'https://apis.google.com/js/platform.js';
+            script.onload = resolve;
+            document.head.appendChild(script);
+          });
+        }
+
+        // Initialize Google Auth
+        await new Promise((resolve) => {
+          window.gapi.load('auth2', async () => {
+            if (!window.gapi.auth2.getAuthInstance()) {
+              await window.gapi.auth2.init({
+                client_id: process.env.VUE_APP_GOOGLE_CLIENT_ID
+              });
+            }
+            resolve();
+          });
+        });
+
+        // Sign out from Google
+        const auth2 = window.gapi.auth2.getAuthInstance();
+        if (auth2) {
+          await auth2.signOut();
+        }
+
+        // Chuyển về trang chủ
+        this.$router.push('/');
+        alert('Đã đăng xuất thành công');
+
+      } catch (error) {
+        console.error('Lỗi đăng xuất:', error);
+        
+        // Đảm bảo user vẫn được đăng xuất locally
+        localStorage.removeItem('token');
+        localStorage.removeItem('userFullName');
+        localStorage.removeItem('userAvatar');
+        
+        this.isLoggedIn = false;
+        this.userName = 'Khách hàng';
+        this.userAvatar = '/images/avt/avt.png';
+        
+        this.$router.push('/');
+        alert('Đã đăng xuất');
+      }
     }
   }
 };

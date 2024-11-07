@@ -94,8 +94,10 @@ export default {
           // dùng event bus để truyền dữ liệu giữa các component ( không reload lại trang )
           this.$emitter.emit('login-success', lastName);
           alert('Đăng nhập thành công! Chào mừng ' + lastName);
-
-          this.$router.push('/');
+          this.$router.push('/').then(() => {
+            window.location.reload();
+          });
+    
         }
       } catch (error) {
         console.error('Lỗi đăng nhập:', error);
@@ -103,8 +105,54 @@ export default {
       }
     },
     handleGoogleLogin() {
+      const width = 500;
+      const height = 600;
+      const left = (window.screen.width / 2) - (width / 2);
+      const top = (window.screen.height / 2) - (height / 2);
+
       const googleAuthUrl = 'http://localhost:3000/api/auth/google';
-      window.location.href = googleAuthUrl;
+      
+      // Mở popup window
+      const popup = window.open(
+        googleAuthUrl,
+        'GoogleLogin',
+        `width=${width},height=${height},left=${left},top=${top}`
+      );
+
+      // Lắng nghe message từ popup window
+      window.addEventListener('message', (event) => {
+        if (event.origin !== 'http://localhost:3000') return; // Đảm bảo nguồn message
+
+        if (event.data.type === 'google-auth-success') {
+          const { token } = event.data;
+          // Xử lý token và đăng nhập
+          this.handleGoogleAuthSuccess(token);
+          popup.close();
+        }
+      });
+    },
+    async handleGoogleAuthSuccess(token) {
+      try {
+        localStorage.setItem('token', token);
+        
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const tokenData = JSON.parse(window.atob(base64));
+        
+        const fullName = tokenData.full_name || 'Khách';
+        const lastName = fullName.split(' ').pop();
+        const avatarUrl = tokenData.avatar_url;
+        
+        localStorage.setItem('userFullName', lastName);
+        localStorage.setItem('userAvatar', avatarUrl);
+        this.$emitter.emit('login-success', { name: lastName, avatar: avatarUrl });
+        
+        alert('Đăng nhập Google thành công!');
+        this.$router.push('/');
+      } catch (error) {
+        console.error('Lỗi xử lý đăng nhập:', error);
+        alert('Đăng nhập thất bại: ' + error.message);
+      }
     }
   }
 }
