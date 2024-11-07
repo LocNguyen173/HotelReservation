@@ -127,25 +127,29 @@
             <!-- Thông tin và tiện nghi bên phải -->
             <div class="room-highlights">
               <!-- Phần tiện nghi -->
-              <div class="amenities-box">
-                <h5 class="highlight-title">
-                  <i class="fas fa-concierge-bell"></i>
-                  Tiện nghi phòng
-                </h5>
-                <div class="amenities-list">
-                  <div v-for="(amenities, groupName) in roomType.amenities" 
-                       :key="groupName" 
+              <div class="amenities-wrapper">
+                <div class="amenities-header">
+                  <i class="fas fa-gem"></i>
+                  <h4>Tiện nghi phòng</h4>
+                </div>
+                
+                <!-- Hiển thị tiện nghi theo nhóm -->
+                <div class="amenities-content">
+                  <div v-for="(amenities, category) in roomType.amenities" 
+                       :key="category" 
                        class="amenity-group">
                     <div class="group-header">
-                      <i :class="getGroupIcon(groupName)"></i>
-                      <h6>{{ groupName }}</h6>
+                      <i :class="getGroupIcon(category)"></i>
+                      <span>{{ getGroupTitle(category) }}</span>
                     </div>
-                    <div class="amenity-items">
+                    
+                    <div class="amenities-container">
                       <div v-for="amenity in amenities" 
-                           :key="amenity.amenity_id" 
-                           class="amenity-item">
+                           :key="amenity.amenity_id"
+                           class="amenity-item"
+                           :title="getAmenityDescription(amenity.amenity_name)">
                         <i :class="getAmenityIcon(amenity.amenity_name)"></i>
-                        <span>{{ amenity.amenity_name }}</span>
+                        <span>{{ getAmenityTitle(amenity.amenity_name) }}</span>
                       </div>
                     </div>
                   </div>
@@ -960,113 +964,14 @@
   }
 
   .amenities-section {
-    padding: 2rem;
+    padding: 1rem;
     background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-  }
-
-  .section-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.5rem;
-    color: #1e293b;
-    margin-bottom: 1.5rem;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .section-title i {
-    color: #d4af37;
-  }
-
-  .amenities-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 1.5rem;
-  }
-
-  .amenity-group {
-    padding: 1.5rem;
-    background: #f8fafc;
-    border-radius: 10px;
-    transition: all 0.3s ease;
-  }
-
-  .amenity-group:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  }
-
-  .group-header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid #e2e8f0;
-  }
-
-  .group-header i {
-    color: #d4af37;
-    font-size: 1.25rem;
-  }
-
-  .group-header h6 {
-    font-size: 1.1rem;
-    color: #1e293b;
-    margin: 0;
-  }
-
-  .amenity-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 1rem;
-  }
-
-  .amenity-item {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem;
-    border-radius: 6px;
-    transition: all 0.2s ease;
-  }
-
-  .amenity-item:hover {
-    background: #fff;
-    transform: translateX(4px);
-  }
-
-  .amenity-item i {
-    color: #64748b;
-    width: 20px;
-  }
-
-  .amenity-item span {
-    font-size: 0.9rem;
-    color: #475569;
-  }
-
-  @media (max-width: 768px) {
-    .amenities-grid {
-      grid-template-columns: 1fr;
-    }
-    
-    .amenity-list {
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    }
-  }
-
-  .amenities-box {
-    background: white;
-    border-radius: 12px;
-    padding: 1.5rem;
+    border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   }
 
-  .highlight-title {
-    font-size: 1.2rem;
+  .amenities-title {
+    font-size: 1.1rem;
     color: #1e3a8a;
     margin-bottom: 1rem;
     display: flex;
@@ -1074,78 +979,445 @@
     gap: 0.5rem;
   }
 
-  .highlight-title i {
+  .amenities-title i {
     color: #d4af37;
   }
 
-  .amenities-list {
+  .amenities-row {
     display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  .amenity-group {
-    background: #f8fafc;
-    border-radius: 8px;
-    padding: 1rem;
-  }
-
-  .group-header {
-    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
     align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid #e2e8f0;
-  }
-
-  .group-header i {
-    color: #d4af37;
-    font-size: 1rem;
-  }
-
-  .group-header h6 {
-    font-size: 1rem;
-    color: #1e293b;
-    margin: 0;
-  }
-
-  .amenity-items {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 0.75rem;
   }
 
   .amenity-item {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.5rem;
+    padding: 0.625rem;
+    background: #f8fafc;
     border-radius: 6px;
-    transition: all 0.2s ease;
-  }
-
-  .amenity-item:hover {
-    background: white;
+    min-height: 40px;
   }
 
   .amenity-item i {
-    color: #64748b;
+    width: 20px;
+    text-align: center;
+    color: #d4af37;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .amenity-item span {
+    font-size: 0.875rem;
+    color: #334155;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: calc(100% - 28px);
+  }
+
+  @media (max-width: 768px) {
+    .amenities-row {
+      gap: 0.5rem;
+    }
+    
+    .amenity-item {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85rem;
+    }
+  }
+
+  .amenities-wrapper {
+    padding: 1rem;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  .amenities-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .amenities-header i {
+    color: #98d437;
+  }
+
+  .amenities-header h5 {
+    color: #1e3a8a;
+    font-size: 1.1rem;
+    margin: 0;
+  }
+
+  .amenities-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .amenity-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    transition: all 0.2s ease;
+    cursor: help;
+    white-space: nowrap;
+  }
+
+  .amenity-item:hover {
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    transform: translateY(-1px);
+  }
+
+  .amenity-item i {
+    color: #d4af37;
+    font-size: 0.9rem;
     width: 16px;
+    text-align: center;
   }
 
   .amenity-item span {
     font-size: 0.9rem;
-    color: #475569;
+    color: #1e293b;
   }
 
-  @media (max-width: 1024px) {
-    .room-grid {
+  @media (max-width: 768px) {
+    .amenity-item {
+      padding: 0.4rem 0.6rem;
+      font-size: 0.85rem;
+    }
+    
+    .amenity-item i {
+      font-size: 0.8rem;
+    }
+  }
+
+  .amenity-group {
+    margin-bottom: 1rem;
+  }
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    color: #1e3a8a;
+    font-weight: 500;
+  }
+
+  .group-header i {
+    color: #d4af37;
+    font-size: 0.9rem;
+  }
+
+  .amenities-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-left: 1.5rem;
+  }
+
+  .amenities-wrapper {
+    padding: 1.5rem;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .amenities-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+  }
+
+  .amenities-header i {
+    color: #d4af37;
+    font-size: 1.5rem;
+    filter: drop-shadow(0 2px 4px rgba(212, 175, 55, 0.2));
+  }
+
+  .amenities-header h4 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    font-family: 'Playfair Display', serif;
+    color: #1e3a8a;
+    letter-spacing: 0.5px;
+  }
+
+  .amenity-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.5rem 0.75rem;
+    background: linear-gradient(to right, rgba(30, 58, 138, 0.05), transparent);
+    border-radius: 8px;
+  }
+
+  .group-header i {
+    color: #1e3a8a;
+    font-size: 1.1rem;
+  }
+
+  .group-header span {
+    font-weight: 500;
+    color: #1e3a8a;
+    font-size: 1rem;
+  }
+
+  .amenities-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.75rem;
+    padding: 0 0.5rem;
+  }
+
+  .amenity-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: #f8fafc;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .amenity-item:hover {
+    background: #f1f5f9;
+    transform: translateY(-2px);
+  }
+
+  .amenity-item i {
+    color: #d4af37;
+    font-size: 1rem;
+    width: 20px;
+    text-align: center;
+  }
+
+  .amenity-item span {
+    font-size: 0.9rem;
+    color: #334155;
+  }
+
+  /* Mobile Responsive */
+  @media (max-width: 768px) {
+    .amenities-wrapper {
+      padding: 1rem;
+      margin: 0 -1rem;
+      border-radius: 0;
+      background: #fcfcfc;
+    }
+
+    .amenities-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .amenities-header i {
+      font-size: 1.25rem;
+    }
+
+    .amenities-header h4 {
+      font-size: 1.25rem;
+    }
+
+    .group-header {
+      background: linear-gradient(to right, #f8fafc, transparent);
+      padding: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .amenities-container {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+
+    .amenity-item {
+      padding: 0.625rem;
+      background: white;
+      border: 1px solid #e2e8f0;
+    }
+
+    .amenity-item i {
+      font-size: 0.9rem;
+    }
+
+    .amenity-item span {
+      font-size: 0.85rem;
+      line-height: 1.2;
+    }
+  }
+
+  /* Small Mobile */
+  @media (max-width: 380px) {
+    .amenities-container {
       grid-template-columns: 1fr;
     }
     
-    .amenity-items {
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    .amenity-item {
+      padding: 0.75rem;
+    }
+  }
+
+  /* Thêm style cho mobile layout */
+  @media (max-width: 768px) {
+    .room-grid {
+      display: flex;
+      flex-direction: column;
+      padding: 0 1rem;
+    }
+
+    .main-card {
+      order: 1;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .room-highlights {
+      order: 2;
+      margin-top: 1.5rem;
+      margin-left: 0;
+      margin-right: 0;
+    }
+
+    .amenities-wrapper {
+      padding: 0;
+      margin: 0;
+      background: #fff;
+      border: none;
+      border-radius: 0;
+    }
+
+    .amenities-header {
+      padding: 0;
+      margin-bottom: 1rem;
+    }
+
+    .amenity-group {
+      margin: 0 0 1rem 0;
+    }
+
+    .amenities-container {
+      padding: 0;
+      margin: 0;
+    }
+  }
+
+  /* Điều chỉnh thêm cho màn hình nhỏ */
+  @media (max-width: 480px) {
+    .room-grid {
+      padding: 0 0.75rem;
+    }
+  }
+
+  /* Style cho container chính */
+  .amenities-wrapper {
+    padding: 1rem;
+  }
+
+  /* Style cho từng nhóm tiện nghi */
+  .amenity-group {
+    margin-bottom: 1rem;
+  }
+
+  /* Style cho tiêu đề nhóm */
+  .group-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    color: #1e3a8a;
+    font-weight: 500;
+  }
+
+  /* Grid container cho các tiện nghi */
+  .amenities-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  /* Style cho từng item tiện nghi */
+  .amenity-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem;
+    background: #f8fafc;
+    border-radius: 6px;
+    min-height: 40px;
+  }
+
+  .amenity-item i {
+    width: 20px;
+    text-align: center;
+    color: #d4af37;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .amenity-item span {
+    font-size: 0.875rem;
+    color: #334155;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: calc(100% - 28px);
+  }
+
+  /* Mobile Responsive */
+  @media (max-width: 768px) {
+    .amenity-item {
+      padding: 0.5rem;
+      min-height: 36px;
+    }
+
+    .amenity-item span {
+      font-size: 0.8rem;
+      max-width: 100px; /* Giới hạn chiều rộng tối đa */
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Điều chỉnh cho các tên dịch vụ dài */
+    .amenity-item[title*="Nhà bếp"] span,
+    .amenity-item[title*="Khu vực ăn uống"] span,
+    .amenity-item[title*="Góc vui chơi"] span,
+    .amenity-item[title*="Nhiều phòng tắm"] span,
+    .amenity-item[title*="Hệ thống rạp phim"] span,
+    .amenity-item[title*="Tủ bảo quản"] span,
+    .amenity-item[title*="Bồn sục"] span,
+    .amenity-item[title*="Phòng tập"] span,
+    .amenity-item[title*="Phòng xông hơi"] span,
+    .amenity-item[title*="Tầm nhìn"] span,
+    .amenity-item[title*="Dịch vụ"] span {
+      max-width: 80px;
+    }
+  }
+
+  /* Điều chỉnh thêm cho màn hình nhỏ hơn */
+  @media (max-width: 380px) {
+    .amenity-item span {
+      max-width: 70px;
     }
   }
   </style>
@@ -1240,6 +1512,81 @@
         if (roomType.hasAvailableRooms) {
           console.log('Book room:', roomType);
         }
+      },
+
+      getGroupTitle(groupName) {
+        const titles = {
+          'Tiện nghi cơ bản': 'Tiện nghi thiết yếu',
+          'Tiện nghi cao cấp': 'Dịch vụ cao cấp',
+          'Tiện nghi gia đình': 'Tiện ích gia đình',
+          'Tiện nghi đặc biệt': 'Dịch vụ đặc quyền',
+          'Khác': 'Tiện ích khác'
+        };
+        return titles[groupName] || groupName;
+      },
+
+      getAmenityTitle(name) {
+        const titles = {
+          'Wifi': 'Internet không dây',
+          'TV': 'TV thường',
+          'Air Conditioning': 'Điều hòa',
+          'Basic Toiletries': 'Đồ dùng phòng tắm cơ bản',
+          'Work Desk': 'Bàn làm việc',
+          'Mini Fridge': 'Tủ lạnh mini',
+          'Smart TV': 'TV thông minh 4K',
+          'Premium AC': 'Điều hòa cao cấp',
+          'Mini Bar': 'Quầy bar mini',
+          'Bathtub': 'Bồn tắm',
+          'Premium Toiletries': 'Đồ dùng phòng tắm cao cấp',
+          'Coffee Machine': 'Máy pha cà phê',
+          'Safe Box': 'Két an toàn',
+          'Balcony': 'Ban công',
+          'Kitchen': 'Bếp đầy đủ tiện nghi',
+          'Dining Area': 'Khu vực ăn uống',
+          'Kids Corner': 'Góc vui chơi trẻ em',
+          'Washing Machine': 'Máy giặt riêng',
+          'Multiple Bathrooms': 'Nhiều phòng tắm',
+          'Home Theater': 'Rạp chiếu phim mini',
+          'Wine Cellar': 'Tủ rượu cao cấp',
+          'Jacuzzi': 'Bồn sục massage',
+          'Private Gym': 'Phòng tập riêng',
+          'Sauna Room': 'Phòng xông hơi',
+          'Panoramic View': 'View đẹp',
+          'Butler Service': 'Dịch vụ phòng 24/7'
+        };
+        return titles[name] || name;
+      },
+
+      getAmenityDescription(name) {
+        const descriptions = {
+          'Wifi': 'Wifi miễn phí tốc độ cơ bản',
+          'TV': 'TV LED 43" với các kênh giải trí',
+          'Air Conditioning': 'Điều hòa tiêu chuẩn',
+          'Basic Toiletries': 'Bộ đồ dùng phòng tắm cơ bản',
+          'Work Desk': 'Bàn làm việc tiện nghi',
+          'Mini Fridge': 'Tủ lạnh mini đựng đồ uống',
+          'Smart TV': 'Smart TV 55" 4K với Netflix',
+          'Premium AC': 'Điều hòa 2 chiều inverter',
+          'Mini Bar': 'Quầy bar mini với đồ uống cao cấp',
+          'Bathtub': 'Bồn tắm sang trọng',
+          'Premium Toiletries': 'Bộ mỹ phẩm cao cấp',
+          'Coffee Machine': 'Máy pha cà phê tự động',
+          'Safe Box': 'Két sắt điện tử',
+          'Balcony': 'Ban công riêng view đẹp',
+          'Kitchen': 'Nhà bếp đầy đủ thiết bị với lò vi sóng và bếp từ',
+          'Dining Area': 'Khu vực ăn uống sang trọng cho 6 người',
+          'Kids Corner': 'Góc vui chơi an toàn cho trẻ em với đồ chơi giáo dục',
+          'Washing Machine': 'Máy giặt sấy tự động cao cấp',
+          'Multiple Bathrooms': 'Nhiều phòng tắm riêng biệt với sen vòi cao cấp',
+          'Home Theater': 'Hệ thống rạp phim tại gia với âm thanh vòm',
+          'Wine Cellar': 'Tủ bảo quản rượu vang chuyên nghiệp',
+          'Jacuzzi': 'Bồn sục massage cao cấp với chế độ thủy lực',
+          'Private Gym': 'Phòng tập với thiết b thể dục hiện đại',
+          'Sauna Room': 'Phòng xông hơi khô và ướt cao cấp',
+          'Panoramic View': 'Tầm nhìn toàn cảnh thành phố từ cửa sổ panorama',
+          'Butler Service': 'Dịch vụ quản gia 24/7 theo yêu cầu'
+        };
+        return descriptions[name] || '';
       }
     }
   }
