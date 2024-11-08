@@ -13,19 +13,19 @@ const router = createRouter({
 console.log('Router Configuration:', router.options.routes)
 
 // Navigation guards
-router.beforeEach((to, from, next) => {
-  if (to.path.startsWith('/admin')) {
-    const adminToken = localStorage.getItem('adminToken')
-    if (!adminToken && to.path !== '/admin/login') {
-      next('/admin/login')
-    } else {
-      next()
-    }
-  } else if (to.meta.requiresAuth && !localStorage.getItem('token')) {
-    next('/login')
-  } else {
-    next()
-  }
-})
+// router.beforeEach((to, from, next) => {
+//   if (to.path.startsWith('/admin')) {
+//     const adminToken = localStorage.getItem('adminToken')
+//     if (!adminToken && to.path !== '/admin/login') {
+//       next('/admin/login')
+//     } else {
+//       next()
+//     }
+//   } else if (to.meta.requiresAuth && !localStorage.getItem('token')) {
+//     next('/login')
+//   } else {
+//     next()
+//   }
+// })
 
 export default router
