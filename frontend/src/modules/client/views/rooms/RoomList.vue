@@ -131,7 +131,7 @@
               <div class="action-buttons">
                 <button
                   class="btn-view"
-                  @click="viewRoomDetails(roomType)"
+                  @click="viewRoomTypeDetail(roomType)"
                 >
                   <i class="fas fa-info-circle"></i>
                   Chi tiết
@@ -1771,12 +1771,41 @@ export default {
     },
 
     viewRoomDetails(roomType) {
-      console.log('View details for:', roomType);
+      this.$router.push({
+        name: 'RoomTypeDetail',
+        params: { 
+          type_id: roomType.room_type_id 
+        }
+      });
     },
 
-    bookRoom(roomType) {
-      if (roomType.hasAvailableRooms) {
-        console.log('Book room:', roomType);
+    async bookRoom(roomType) {
+      if (!roomType.hasAvailableRooms) {
+        return;
+      }
+
+      try {
+        // Mở modal đặt phòng
+        this.$modal.show('booking-modal', {
+          roomType,
+          onSubmit: async (bookingData) => {
+            const response = await axiosInstance.post('/api/customer/bookings', {
+              room_type_id: roomType.room_type_id,
+              check_in_date: bookingData.checkInDate,
+              check_out_date: bookingData.checkOutDate,
+              number_of_guests: bookingData.guests,
+              services: bookingData.selectedServices
+            });
+
+            if (response.data) {
+              this.$toast.success('Đặt phòng thành công!');
+              this.$router.push(`/bookings/${response.data.booking_id}`);
+            }
+          }
+        });
+      } catch (error) {
+        console.error('Error booking room:', error);
+        this.$toast.error('Có lỗi xảy ra khi đặt phòng');
       }
     },
 
@@ -1906,6 +1935,20 @@ export default {
         }
 
         this.lastScrollY = currentScrollY;
+      }
+    },
+
+    viewRoomTypeDetail(roomType) {
+      if (!roomType || !roomType.room_type_id) {
+        console.error('Invalid room type data');
+        return;
+      }
+
+      try {
+        this.$router.push(`/rooms/types/${roomType.room_type_id}`);
+      } catch (error) {
+        console.error('Navigation error:', error);
+        this.$toast.error('Có lỗi xảy ra khi chuyển trang');
       }
     }
   },

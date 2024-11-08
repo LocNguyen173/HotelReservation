@@ -1,6 +1,5 @@
 import ClientLayout from '../components/layout/ClientLayout.vue';
 
-
 const clientRoutes = [
   {
     path: '/',
@@ -15,6 +14,11 @@ const clientRoutes = [
         path: 'rooms',
         name: 'RoomList',
         component: () => import('../views/rooms/RoomList.vue')
+      },
+      {
+        path: 'rooms/types/:type_id',
+        name: 'RoomTypeDetail',
+        component: () => import('../views/rooms/RoomTypeDetail.vue')
       },
       {
         path: 'rooms/:id',
