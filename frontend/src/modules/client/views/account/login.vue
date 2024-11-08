@@ -7,22 +7,42 @@
           <p>Chào mừng quý khách trở lại với Sheraton Hotel</p>
         </div>
 
-        <form @submit.prevent="handleLogin" class="auth-form">
+        <form
+          @submit.prevent="handleLogin"
+          class="auth-form"
+        >
           <div class="form-group">
             <label><i class="fas fa-phone"></i> Số điện thoại</label>
-            <input type="tel" v-model="phone" class="form-control" placeholder="Số điện thoại của bạn" required>
+            <input
+              type="tel"
+              v-model="phone"
+              class="form-control"
+              placeholder="Số điện thoại của bạn"
+              required
+            />
           </div>
 
           <div class="form-group">
             <label><i class="fas fa-lock"></i> Mật khẩu</label>
             <div class="password-input">
-              <input :type="showPassword ? 'text' : 'password'" v-model="password" class="form-control"
-                placeholder="Mật khẩu của bạn" required>
-              <i :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'" @click="showPassword = !showPassword"></i>
+              <input
+                :type="showPassword ? 'text' : 'password'"
+                v-model="password"
+                class="form-control"
+                placeholder="Mật khẩu của bạn"
+                required
+              />
+              <i
+                :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"
+                @click="showPassword = !showPassword"
+              ></i>
             </div>
           </div>
 
-          <button type="submit" class="btn-submit">
+          <button
+            type="submit"
+            class="btn-submit"
+          >
             <i class="fas fa-sign-in-alt"></i> Đăng nhập
           </button>
         </form>
@@ -32,7 +52,10 @@
             <span>Hoặc đăng nhập với</span>
           </div>
           <div class="social-buttons">
-            <button class="btn-social google" @click.prevent="handleGoogleLogin">
+            <button
+              class="btn-social google"
+              @click.prevent="handleGoogleLogin"
+            >
               <i class="fab fa-google"></i>
             </button>
             <button class="btn-social facebook">
@@ -42,7 +65,8 @@
         </div>
 
         <div class="auth-footer">
-          <p>Chưa có tài khoản?
+          <p>
+            Chưa có tài khoản?
             <router-link to="/register">Đăng ký ngay</router-link>
           </p>
         </div>
@@ -62,7 +86,7 @@ export default {
       password: '',
       showPassword: false,
       error: null
-    }
+    };
   },
   methods: {
     validatePhoneNumber(phone) {
@@ -81,7 +105,7 @@ export default {
           return;
         }
 
-        const response = await axiosInstance.post('/users/login', {
+        const response = await axiosInstance.post('/api/users/login', {
           phone_number: this.phone,
           password: this.password
         });
@@ -97,7 +121,6 @@ export default {
           this.$router.push('/').then(() => {
             window.location.reload();
           });
-    
         }
       } catch (error) {
         console.error('Lỗi đăng nhập:', error);
@@ -107,11 +130,11 @@ export default {
     handleGoogleLogin() {
       const width = 500;
       const height = 600;
-      const left = (window.screen.width / 2) - (width / 2);
-      const top = (window.screen.height / 2) - (height / 2);
+      const left = window.screen.width / 2 - width / 2;
+      const top = window.screen.height / 2 - height / 2;
 
       const googleAuthUrl = 'http://localhost:3000/api/auth/google';
-      
+
       // Mở popup window
       const popup = window.open(
         googleAuthUrl,
@@ -134,19 +157,19 @@ export default {
     async handleGoogleAuthSuccess(token) {
       try {
         localStorage.setItem('token', token);
-        
+
         const base64Url = token.split('.')[1];
         const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
         const tokenData = JSON.parse(window.atob(base64));
-        
+
         const fullName = tokenData.full_name || 'Khách';
         const lastName = fullName.split(' ').pop();
         const avatarUrl = tokenData.avatar_url;
-        
+
         localStorage.setItem('userFullName', lastName);
         localStorage.setItem('userAvatar', avatarUrl);
         this.$emitter.emit('login-success', { name: lastName, avatar: avatarUrl });
-        
+
         alert('Đăng nhập Google thành công!');
         this.$router.push('/');
       } catch (error) {
@@ -155,13 +178,14 @@ export default {
       }
     }
   }
-}
+};
 </script>
 
 <style scoped>
 .auth-container {
   min-height: 100vh;
-  background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
     url('/images/sheraton.png') center/cover no-repeat fixed;
   display: flex;
   align-items: center;
@@ -302,7 +326,7 @@ export default {
 
 .divider::before,
 .divider::after {
-  content: "";
+  content: '';
   flex: 1;
   border-bottom: 1px solid #ddd;
 }
@@ -338,11 +362,11 @@ export default {
 }
 
 .google {
-  background: #DB4437;
+  background: #db4437;
 }
 
 .facebook {
-  background: #4267B2;
+  background: #4267b2;
 }
 
 .auth-footer {

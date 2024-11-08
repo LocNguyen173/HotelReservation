@@ -9,7 +9,10 @@
             <div class="welcome-text">
               <h1 class="main-title">Sheraton Hotel</h1>
               <p class="hero-subtitle">Trải nghiệm sự thoải mái và sang trọng</p>
-              <router-link to="/rooms" class="btn btn-book">
+              <router-link
+                to="/rooms"
+                class="btn btn-book"
+              >
                 Đặt phòng ngay <i class="fas fa-arrow-right ms-2"></i>
               </router-link>
             </div>
@@ -19,20 +22,29 @@
     </section>
 
     <!-- Search Box -->
-    <div id="search-container" class="search-container">
+    <div
+      id="search-container"
+      class="search-container"
+    >
       <div class="container">
         <div class="search-box">
           <div class="row g-4">
             <div class="col-md-3">
               <div class="search-item">
                 <label><i class="far fa-calendar-alt"></i> Check In</label>
-                <input type="date" class="form-control">
+                <input
+                  type="date"
+                  class="form-control"
+                />
               </div>
             </div>
             <div class="col-md-3">
               <div class="search-item">
                 <label><i class="far fa-calendar-alt"></i> Check Out</label>
-                <input type="date" class="form-control">
+                <input
+                  type="date"
+                  class="form-control"
+                />
               </div>
             </div>
             <div class="col-md-3">
@@ -103,11 +115,13 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(to right,
-      rgba(0, 0, 0, 0.1) 0%,
-      rgba(0, 0, 0, 0.2) 30%,
-      rgba(0, 0, 0, 0.5) 60%,
-      rgba(0, 0, 0, 0.7) 100%);
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.1) 0%,
+    rgba(0, 0, 0, 0.2) 30%,
+    rgba(0, 0, 0, 0.5) 60%,
+    rgba(0, 0, 0, 0.7) 100%
+  );
   backdrop-filter: blur(0px);
 }
 
@@ -151,10 +165,7 @@
   transform: translateX(-50%);
   width: 100px;
   height: 2px;
-  background: linear-gradient(90deg,
-      transparent,
-      rgba(255, 255, 255, 0.8),
-      transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
 }
 
 .hero-subtitle {
@@ -400,5 +411,5 @@ export default {
       }
     }
   }
-}
+};
 </script>

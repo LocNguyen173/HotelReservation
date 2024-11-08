@@ -1,20 +1,22 @@
 <template>
-    <div class="client-layout" @click="testClick">
-      <Header />
-      <main>
-        <router-view></router-view>
-      </main>
-      <Footer />
-    </div>
-  </template>
-  
-  <script>
+  <div
+    class="client-layout"
+    @click="testClick"
+  >
+    <Header />
+    <main>
+      <router-view></router-view>
+    </main>
+    <Footer />
+  </div>
+</template>
 
-import Header from './Header.vue'
-import Footer from './Footer.vue'
+<script>
+import Header from './Header.vue';
+import Footer from './Footer.vue';
 
-console.log('Header import:', !!Header)
-console.log('Footer import:', !!Footer)
+console.log('Header import:', !!Header);
+console.log('Footer import:', !!Footer);
 
 export default {
   name: 'ClientLayout',
@@ -22,23 +24,23 @@ export default {
     Header,
     Footer
   }
-}
+};
 </script>
-  
-  <style scoped>
-  .client-layout {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-  
+
+<style scoped>
+.client-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+@media (max-width: 768px) {
   main {
-    flex: 1;
+    padding-top: 60px;
   }
-  
-  @media (max-width: 768px) {
-    main {
-      padding-top: 60px;
-    }
-  }
-  </style>
+}
+</style>

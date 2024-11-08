@@ -1,69 +1,122 @@
 <template>
   <nav class="navbar navbar-expand-lg fixed-top custom-navbar">
     <div class="container">
-      <router-link class="navbar-brand" to="/">
+      <router-link
+        class="navbar-brand"
+        to="/"
+      >
         <div class="brand-container">
           <span class="logo-text">SHERATON</span>
         </div>
       </router-link>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarNav"
+      >
         <span class="navbar-toggler-icon"></span>
       </button>
-      <div class="collapse navbar-collapse" id="navbarNav">
+      <div
+        class="collapse navbar-collapse"
+        id="navbarNav"
+      >
         <ul class="navbar-nav ms-auto align-items-center">
           <li class="nav-item">
-            <router-link class="nav-link" to="/" active-class="active">
+            <router-link
+              class="nav-link"
+              to="/"
+              active-class="active"
+            >
               <i class="fas fa-home"></i> Trang chủ
             </router-link>
           </li>
           <li class="nav-item">
-            <router-link class="nav-link" to="/rooms" active-class="active">
+            <router-link
+              class="nav-link"
+              to="/rooms"
+              active-class="active"
+            >
               <i class="fas fa-bed"></i> Phòng
             </router-link>
           </li>
           <li class="nav-item">
-            <router-link class="nav-link" to="/services" active-class="active">
+            <router-link
+              class="nav-link"
+              to="/services"
+              active-class="active"
+            >
               <i class="fas fa-concierge-bell"></i> Dịch vụ
             </router-link>
           </li>
           <li class="nav-item">
-            <router-link class="nav-link" to="/contact" active-class="active">
+            <router-link
+              class="nav-link"
+              to="/contact"
+              active-class="active"
+            >
               <i class="fas fa-phone"></i> Liên hệ
             </router-link>
           </li>
           <li class="nav-item ms-lg-3">
-            <router-link class="btn btn-book-nav" to="/booking">
+            <router-link
+              class="btn btn-book-nav"
+              to="/booking"
+            >
               Đặt phòng
             </router-link>
           </li>
           <li class="nav-item ms-lg-3 auth-buttons">
             <div class="d-flex align-items-center">
-              <router-link v-if="!isLoggedIn" to="/login" class="btn btn-login me-2">
+              <router-link
+                v-if="!isLoggedIn"
+                to="/login"
+                class="btn btn-login me-2"
+              >
                 <i class="fas fa-user me-2"></i>Đăng nhập
               </router-link>
-              
+
               <!-- User dropdown khi đã đăng nhập -->
-              <div v-else class="user-dropdown">
-                <button class="btn btn-user dropdown-toggle" data-bs-toggle="dropdown">
+              <div
+                v-else
+                class="user-dropdown"
+              >
+                <button
+                  class="btn btn-user dropdown-toggle"
+                  data-bs-toggle="dropdown"
+                >
                   <div class="user-avatar">
-                    <img :src="userAvatar" alt="User Avatar">
+                    <img
+                      :src="userAvatar"
+                      alt="User Avatar"
+                    />
                   </div>
                   <span class="user-name">Xin chào, {{ userName }}</span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
                   <li>
-                    <router-link class="dropdown-item" to="/profile">
+                    <router-link
+                      class="dropdown-item"
+                      to="/profile"
+                    >
                       <i class="fas fa-user-circle me-2"></i>Hồ sơ
                     </router-link>
                   </li>
                   <li>
-                    <router-link class="dropdown-item" to="/bookings">
+                    <router-link
+                      class="dropdown-item"
+                      to="/bookings"
+                    >
                       <i class="fas fa-receipt me-2"></i>Đơn đặt phòng
                     </router-link>
                   </li>
-                  <li><hr class="dropdown-divider"></li>
+                  <li><hr class="dropdown-divider" /></li>
                   <li>
-                    <a class="dropdown-item text-danger" href="#" @click.prevent="handleLogout">
+                    <a
+                      class="dropdown-item text-danger"
+                      href="#"
+                      @click.prevent="handleLogout"
+                    >
                       <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
                     </a>
                   </li>
@@ -120,7 +173,8 @@
   opacity: 0.8;
 }
 
-.nav-link:hover, .nav-link.active {
+.nav-link:hover,
+.nav-link.active {
   color: #1e3799 !important;
   transform: translateY(-1px);
 }
@@ -269,16 +323,16 @@
   .auth-buttons {
     margin-top: 10px;
   }
-  
+
   .btn-login {
     width: 100%;
     text-align: center;
   }
-  
+
   .user-dropdown {
     width: 100%;
   }
-  
+
   .btn-user {
     width: 100%;
     justify-content: center;
@@ -296,7 +350,7 @@ export default {
       isLoggedIn: false,
       userName: 'Khách hàng',
       userAvatar: '/images/avt/avt.png'
-    }
+    };
   },
   created() {
     this.checkAuthStatus();
@@ -347,7 +401,7 @@ export default {
         try {
           // Gọi API logout
           await axiosInstance.get('/api/auth/google/logout');
-          
+
           // Revoke Google token nếu có
           const googleUser = gapi?.auth2?.getAuthInstance()?.currentUser?.get();
           if (googleUser) {
@@ -388,19 +442,18 @@ export default {
         // Chuyển về trang chủ
         this.$router.push('/');
         alert('Đã đăng xuất thành công');
-
       } catch (error) {
         console.error('Lỗi đăng xuất:', error);
-        
+
         // Đảm bảo user vẫn được đăng xuất locally
         localStorage.removeItem('token');
         localStorage.removeItem('userFullName');
         localStorage.removeItem('userAvatar');
-        
+
         this.isLoggedIn = false;
         this.userName = 'Khách hàng';
         this.userAvatar = '/images/avt/avt.png';
-        
+
         this.$router.push('/');
         alert('Đã đăng xuất');
       }

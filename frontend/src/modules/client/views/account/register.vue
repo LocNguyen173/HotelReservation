@@ -7,65 +7,126 @@
           <p>Tạo tài khoản để trải nghiệm dịch vụ tốt nhất</p>
         </div>
 
-        <form @submit.prevent="handleRegister" class="auth-form">
+        <form
+          @submit.prevent="handleRegister"
+          class="auth-form"
+        >
           <div class="form-row">
             <div class="form-group">
               <label><i class="fas fa-user"></i> Họ</label>
-              <input type="text" v-model="firstName" class="form-control" placeholder="Họ của bạn" required>
+              <input
+                type="text"
+                v-model="firstName"
+                class="form-control"
+                placeholder="Họ của bạn"
+                required
+              />
             </div>
             <div class="form-group">
               <label><i class="fas fa-user"></i> Tên</label>
-              <input type="text" v-model="lastName" class="form-control" placeholder="Tên của bạn" required>
+              <input
+                type="text"
+                v-model="lastName"
+                class="form-control"
+                placeholder="Tên của bạn"
+                required
+              />
             </div>
           </div>
 
           <div class="form-group">
             <label><i class="fas fa-envelope"></i> Email</label>
-            <input type="email" v-model="email" class="form-control" placeholder="Email của bạn" required>
+            <input
+              type="email"
+              v-model="email"
+              class="form-control"
+              placeholder="Email của bạn"
+              required
+            />
           </div>
 
           <div class="form-group">
             <label><i class="fas fa-phone"></i> Số điện thoại</label>
-            <input type="tel" v-model="phone" class="form-control" placeholder="Số điện thoại của bạn" required>
+            <input
+              type="tel"
+              v-model="phone"
+              class="form-control"
+              placeholder="Số điện thoại của bạn"
+              required
+            />
           </div>
 
           <div class="form-group">
             <label><i class="fas fa-map-marker-alt"></i> Địa chỉ</label>
-            <input type="text" v-model="address" class="form-control" placeholder="Địa chỉ của bạn">
+            <input
+              type="text"
+              v-model="address"
+              class="form-control"
+              placeholder="Địa chỉ của bạn"
+            />
           </div>
 
           <div class="form-group">
             <label><i class="fas fa-lock"></i> Mật khẩu</label>
             <div class="password-input">
-              <input :type="showPassword ? 'text' : 'password'" v-model="password" class="form-control"
-                placeholder="Tạo mật khẩu" required>
-              <i :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'" @click="showPassword = !showPassword"></i>
+              <input
+                :type="showPassword ? 'text' : 'password'"
+                v-model="password"
+                class="form-control"
+                placeholder="Tạo mật khẩu"
+                required
+              />
+              <i
+                :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"
+                @click="showPassword = !showPassword"
+              ></i>
             </div>
           </div>
 
           <div class="form-group">
             <label><i class="fas fa-lock"></i> Xác nhận mật khẩu</label>
             <div class="password-input">
-              <input :type="showConfirmPassword ? 'text' : 'password'" v-model="confirmPassword" class="form-control"
-                placeholder="Xác nhận mật khẩu" required>
-              <i :class="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"
-                @click="showConfirmPassword = !showConfirmPassword"></i>
+              <input
+                :type="showConfirmPassword ? 'text' : 'password'"
+                v-model="confirmPassword"
+                class="form-control"
+                placeholder="Xác nhận mật khẩu"
+                required
+              />
+              <i
+                :class="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"
+                @click="showConfirmPassword = !showConfirmPassword"
+              ></i>
             </div>
           </div>
 
           <div class="form-check">
-            <input type="checkbox" v-model="agreeTerms" required>
+            <input
+              type="checkbox"
+              v-model="agreeTerms"
+              required
+            />
             <label>
               Tôi đồng ý với <a href="#">điều khoản</a> và <a href="#">chính sách bảo mật</a>
             </label>
           </div>
 
-          <div v-if="error" class="alert alert-danger">
+          <div
+            v-if="error"
+            class="alert alert-danger"
+          >
             {{ error }}
           </div>
 
-          <button type="submit" class="btn-submit" :disabled="loading">
-            <i class="fas fa-spinner fa-spin" v-if="loading"></i>
+          <button
+            type="submit"
+            class="btn-submit"
+            :disabled="loading"
+          >
+            <i
+              class="fas fa-spinner fa-spin"
+              v-if="loading"
+            ></i>
             <span v-else><i class="fas fa-user-plus"></i> Đăng ký</span>
           </button>
         </form>
@@ -75,7 +136,10 @@
             <span>Hoặc đăng ký với</span>
           </div>
           <div class="social-buttons">
-            <button class="btn-social google" @click.prevent="handleGoogleLogin">
+            <button
+              class="btn-social google"
+              @click.prevent="handleGoogleLogin"
+            >
               <i class="fab fa-google"></i>
             </button>
             <button class="btn-social facebook">
@@ -85,7 +149,8 @@
         </div>
 
         <div class="auth-footer">
-          <p>Đã có tài khoản?
+          <p>
+            Đã có tài khoản?
             <router-link to="/login">Đăng nhập</router-link>
           </p>
         </div>
@@ -113,7 +178,7 @@ export default {
       agreeTerms: false,
       loading: false,
       error: null
-    }
+    };
   },
   methods: {
     validatePhoneNumber(phone) {
@@ -170,7 +235,7 @@ export default {
           address: this.address || null
         };
 
-        const response = await axiosInstance.post('/users/create', userData);
+        const response = await axiosInstance.post('/api/users/create', userData);
 
         if (response.status === 201) {
           const lastName = userData.full_name.split(' ').pop(); // Lấy tên cuối cùng
@@ -193,11 +258,11 @@ export default {
     handleGoogleLogin() {
       const width = 500;
       const height = 600;
-      const left = (window.screen.width / 2) - (width / 2);
-      const top = (window.screen.height / 2) - (height / 2);
+      const left = window.screen.width / 2 - width / 2;
+      const top = window.screen.height / 2 - height / 2;
 
       const googleAuthUrl = 'http://localhost:3000/api/auth/google';
-      
+
       // Mở popup window
       const popup = window.open(
         googleAuthUrl,
@@ -223,19 +288,19 @@ export default {
     async handleGoogleAuthSuccess(token) {
       try {
         localStorage.setItem('token', token);
-        
+
         const base64Url = token.split('.')[1];
         const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
         const tokenData = JSON.parse(window.atob(base64));
-        
+
         const fullName = tokenData.full_name || 'Khách';
         const lastName = fullName.split(' ').pop();
         const avatarUrl = tokenData.avatar_url;
-        
+
         localStorage.setItem('userFullName', lastName);
         localStorage.setItem('userAvatar', avatarUrl);
         this.$emitter.emit('login-success', { name: lastName, avatar: avatarUrl });
-        
+
         alert('Đăng nhập Google thành công!');
         this.$router.push('/');
       } catch (error) {
@@ -244,13 +309,14 @@ export default {
       }
     }
   }
-}
+};
 </script>
 
 <style scoped>
 .auth-container {
   min-height: 100vh;
-  background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
     url('/images/sheraton.png') center/cover no-repeat fixed;
   display: flex;
   align-items: center;
@@ -361,11 +427,11 @@ export default {
 }
 
 .google {
-  background: #DB4437;
+  background: #db4437;
 }
 
 .facebook {
-  background: #4267B2;
+  background: #4267b2;
 }
 
 .social-login {
@@ -380,7 +446,7 @@ export default {
 
 .divider::before,
 .divider::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 50%;
   width: calc(50% - 70px);

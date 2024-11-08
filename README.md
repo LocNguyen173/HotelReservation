@@ -1,6 +1,6 @@
 # CT313H: WEB TECHNOLOGIES AND SERVICES
 
-## Project Name: Hotel Reservation 
+## Project Name: Hotel Reservation
 
 Semester 1, Academic year: 2024-2025
 
@@ -13,4 +13,3 @@ Semester 1, Academic year: 2024-2025
 **Student Name 2**: Nguyễn Tấn Lộc
 
 **Class Number**: M01
-
