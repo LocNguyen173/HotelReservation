@@ -3,9 +3,17 @@ import App from './App.vue';
 import router from './shared/router';
 import Toast from './shared/plugins/toast';
 import emitter from './shared/utils/eventBus';
+import { createVuetify } from 'vuetify'
+import 'vuetify/styles'
+import '@assets/main.css'
+import 'bootstrap/dist/css/bootstrap.min.css'
+import 'bootstrap-icons/font/bootstrap-icons.css'
+import 'bootstrap'
 
 const app = createApp(App);
+const vuetify = createVuetify()
 app.use(router);
 app.use(Toast);
+app.use(vuetify);
 app.config.globalProperties.$emitter = emitter;
 app.mount('#app');

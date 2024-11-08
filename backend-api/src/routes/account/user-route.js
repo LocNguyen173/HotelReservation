@@ -10,6 +10,6 @@ router.post('/create', userController.createUser);
 router.get('/', authMiddleware, userController.getAllUsers);
 
 // Route chỉ cho admin (nếu cần)
-// router.get('/admin', adminAuthMiddleware, userController.someAdminOnlyFunction);
+router.get('/admin/', adminAuthMiddleware, userController.getAllUsers);
 
 module.exports = router;

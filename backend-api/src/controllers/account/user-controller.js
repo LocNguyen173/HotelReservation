@@ -142,6 +142,7 @@ exports.login = async (req, res) => {
         user_id: user.user_id,
         role_id: user.role_id,
         role_name: user.role_name,
+        full_name: user.full_name,
       },
       process.env.JWT_SECRET,
       { expiresIn: "1d" }

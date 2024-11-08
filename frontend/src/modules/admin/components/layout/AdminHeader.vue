@@ -14,18 +14,18 @@
     <div class="header-right">
       <div class="header-icons">
         <!-- Biểu tượng người dùng -->
-        <div class="icon-item">
+        <div class="icon-item" data-tooltip="Thông tin tài khoản">
           <i class="fas fa-user"></i>
         </div>
         
-        <!-- Biểu tượng thông báo -->
-        <div class="icon-item notification-icon">
-          <i class="fas fa-bell"></i>
-          <span class="notification-badge" v-if="notificationCount">{{ notificationCount }}</span>
+        <!-- Biểu tượng giao diện tối -->
+        <div class="icon-item" 
+             :data-tooltip="isDarkMode ? 'Giao diện sáng' : 'Giao diện tối'"
+             @click="toggleDarkMode">
+          <i :class="['fas', isDarkMode ? 'fa-sun' : 'fa-moon']"></i>
         </div>
-        
         <!-- Nút đăng xuất -->
-        <div class="icon-item">
+        <div class="icon-item" data-tooltip="Đăng xuất">
           <i class="fas fa-sign-out-alt" @click="handleLogout"></i>
         </div>
       </div>
@@ -39,13 +39,28 @@ export default {
   data() {
     return {
       searchQuery: '',
-      notificationCount: 3
+      // notificationCount: 3,
+      isDarkMode: false
     }
   },
   methods: {
     handleLogout() {
       // Xử lý đăng xuất
       this.$router.push('/admin/login');
+    },
+    toggleDarkMode() {
+      this.isDarkMode = !this.isDarkMode;
+      document.documentElement.classList.toggle('dark-mode');
+      // Lưu trạng thái vào localStorage để giữ nguyên sau khi refresh
+      localStorage.setItem('darkMode', this.isDarkMode);
+    }
+  },
+  mounted() {
+    // Khôi phục trạng thái dark mode khi component được tạo
+    const savedDarkMode = localStorage.getItem('darkMode') === 'true';
+    this.isDarkMode = savedDarkMode;
+    if (savedDarkMode) {
+      document.documentElement.classList.add('dark-mode');
     }
   }
 }
@@ -182,5 +197,50 @@ export default {
   .search-box {
     max-width: 300px;
   }
+}
+
+.icon-item {
+  position: relative;
+}
+
+.icon-item[data-tooltip] {
+  position: relative;
+}
+
+.icon-item[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: -35px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  font-size: 12px;
+  border-radius: 4px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease-in-out;
+}
+
+.icon-item[data-tooltip]::before {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px;
+  border-style: solid;
+  border-color: transparent transparent rgba(0, 0, 0, 0.8) transparent;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease-in-out;
+}
+
+.icon-item[data-tooltip]:hover::after,
+.icon-item[data-tooltip]:hover::before {
+  opacity: 1;
+  visibility: visible;
 }
 </style>

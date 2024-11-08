@@ -15,7 +15,7 @@ router.route('/')
 
 router.route('/:room_id')
   .get(roomController.getRoomById)
-  .put(roomController.updateRoom)
+  .put(upload.array('images'), roomController.updateRoom)
   .delete(roomController.deleteRoom);
 
 // Route tìm kiếm phòng
@@ -25,7 +25,7 @@ router.get('/search', roomController.searchRooms);
 router.get('/availability', roomController.checkRoomAvailability);
 
 // Các route liên quan đến loại phòng và tiện nghi
-router.get('/types', roomController.getRoomTypes);
+router.get('/not-id/types', roomController.getRoomTypes);
 router.get('/amenities', roomController.getAmenities);
 
 // Các route liên quan đến bảo trì

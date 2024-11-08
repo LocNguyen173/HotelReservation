@@ -10,8 +10,8 @@
           <img :src="userAvatar" alt="Admin Avatar">
         </div>
         <div class="admin-details">
-          <h6>Admin</h6>
-          <small>Quản trị viên</small>
+          <h6>{{ roleName }}</h6>
+          <small>{{ fullName }}</small>
         </div>
       </div>
 
@@ -200,6 +200,14 @@ export default {
       isCollapsed: false,
       isMobile: false,
       userAvatar: '/images/avt/avt.png'
+    }
+  },
+  computed: {
+    fullName() {
+      return localStorage.getItem('full_name') || 'Admin User'
+    },
+    roleName() {
+      return localStorage.getItem('role_name') || 'Administrator'
     }
   },
   created() {
