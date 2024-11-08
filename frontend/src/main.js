@@ -1,6 +1,6 @@
 import { createApp } from 'vue';
 import App from './App.vue';
-import router from './modules/client/router';
+import router from './shared/router';
 import Toast from './shared/plugins/toast';
 import emitter from './shared/utils/eventBus';
 
