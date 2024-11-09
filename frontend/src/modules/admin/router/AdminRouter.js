@@ -5,7 +5,7 @@ import RoomManagement from '../views/rooms/RoomManagement.vue'
 
 const adminRoutes = [
   {
-    path: '/admin',
+    path: '/admin/',
     name: 'admin-home',
     component: AdminHome,
     meta: {

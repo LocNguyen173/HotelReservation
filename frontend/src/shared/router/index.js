@@ -29,7 +29,7 @@ console.log('Router Configuration:', router.options.routes)
 // })
 
 router.beforeEach((to, from, next) => {
-  const token = localStorage.getItem('admin_token')
+  const token = localStorage.getItem('token')
   const role = localStorage.getItem('role_name')
 
   if (to.matched.some(record => record.meta.requiresAuth)) {
