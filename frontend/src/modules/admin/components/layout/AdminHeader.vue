@@ -1,122 +1,246 @@
 <template>
-    <nav class="navbar navbar-expand-lg fixed-top custom-navbar">
-      <div class="container">
-        <router-link class="navbar-brand" to="/admin">
-          <div class="brand-container">
-            <span class="logo-text">SHERATON</span>
-          </div>
-        </router-link>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav ms-auto align-items-center">
-            <li class="nav-item">
-              <router-link class="nav-link" to="/admin" active-class="active">
-                <i class="fas fa-home"></i> Trang chủ
-              </router-link>
-            </li>
-            <li class="nav-item">
-              <router-link class="nav-link" to="/admin/rooms" active-class="active">
-                <i class="fas fa-bed"></i> Phòng
-              </router-link>
-            </li>
-            <li class="nav-item">
-              <router-link class="nav-link" to="/admin/room-types" active-class="active">
-                <i class="fas fa-door-open"></i> Loại phòng
-              </router-link>
-            </li>
-            <li class="nav-item">
-              <router-link class="nav-link" to="/admin/users" active-class="active">
-                <i class="fas fa-users"></i> Người dùng
-              </router-link>
-            </li>
-            <li class="nav-item">
-              <router-link class="nav-link" to="/admin/bookings" active-class="active">
-                <i class="fas fa-calendar-check"></i> Đặt phòng
-              </router-link>
-            </li>
-            <li class="nav-item ms-lg-3">
-              <div class="user-dropdown">
-                <button class="btn btn-user dropdown-toggle" data-bs-toggle="dropdown">
-                  <div class="user-avatar">
-                    <img :src="userAvatar" alt="Admin Avatar">
-                  </div>
-                  <span class="user-name">{{ userName }}</span>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                  <li>
-                    <router-link class="dropdown-item" to="/admin/profile">
-                      <i class="fas fa-user-circle me-2"></i>Hồ sơ
-                    </router-link>
-                  </li>
-                  <li><hr class="dropdown-divider"></li>
-                  <li>
-                    <a class="dropdown-item text-danger" href="#" @click.prevent="handleLogout">
-                      <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
-                    </a>
-                  </li>
-                </ul>
-              </div>
-            </li>
-          </ul>
+  <header class="admin-header">
+    <div class="mobile-menu-toggle" @click="$emit('toggle-mobile-menu')">
+      <i class="fas fa-bars"></i>
+    </div>
+
+    <div class="header-left">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Tìm kiếm..." v-model="searchQuery">
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="header-icons">
+        <!-- Biểu tượng người dùng -->
+        <div class="icon-item" data-tooltip="Thông tin tài khoản">
+          <i class="fas fa-user"></i>
+        </div>
+        
+        <!-- Biểu tượng giao diện tối -->
+        <div class="icon-item" 
+             :data-tooltip="isDarkMode ? 'Giao diện sáng' : 'Giao diện tối'"
+             @click="toggleDarkMode">
+          <i :class="['fas', isDarkMode ? 'fa-sun' : 'fa-moon']"></i>
+        </div>
+        <!-- Nút đăng xuất -->
+        <div class="icon-item" data-tooltip="Đăng xuất">
+          <i class="fas fa-sign-out-alt" @click="handleLogout"></i>
         </div>
       </div>
-    </nav>
-  </template>
-  
-  <script>
-  import axiosInstance from '@/shared/utils/axios';
-  
-  export default {
-    name: 'AdminHeader',
-    data() {
-      return {
-        userName: 'Admin',
-        userAvatar: '/images/avt/avt.png'
-      }
-    },
-    created() {
-      this.checkAuthStatus();
-    },
-    mounted() {
-      window.addEventListener('scroll', this.handleScroll);
-    },
-    beforeDestroy() {
-      window.removeEventListener('scroll', this.handleScroll);
-    },
-    methods: {
-      checkAuthStatus() {
-        const userFullName = localStorage.getItem('adminFullName');
-        const userAvatar = localStorage.getItem('adminAvatar');
-        if (userFullName) {
-          this.userName = userFullName;
-          this.userAvatar = userAvatar || '/images/avt/avt.png';
-        }
-      },
-      handleScroll() {
-        const navbar = document.querySelector('.custom-navbar');
-        if (window.scrollY > 50) {
-          navbar.classList.add('scrolled');
-        } else {
-          navbar.classList.remove('scrolled');
-        }
-      },
-      async handleLogout() {
-        try {
-          localStorage.removeItem('adminToken');
-          localStorage.removeItem('adminFullName');
-          localStorage.removeItem('adminAvatar');
-          
-          await axiosInstance.post('/api/admin/logout');
-          
-          this.$router.push('/admin/login');
-          alert('Đã đăng xuất thành công');
-        } catch (error) {
-          console.error('Lỗi đăng xuất:', error);
-          this.$router.push('/admin/login');
-        }
-      }
+    </div>
+  </header>
+</template>
+
+<script>
+export default {
+  name: 'AdminHeader',
+  data() {
+    return {
+      searchQuery: '',
+      // notificationCount: 3,
+      isDarkMode: false
     }
-  };
-  </script>
+  },
+  methods: {
+    handleLogout() {
+      // Xử lý đăng xuất
+      this.$router.push('/admin/login');
+    },
+    toggleDarkMode() {
+      this.isDarkMode = !this.isDarkMode;
+      document.documentElement.classList.toggle('dark-mode');
+      // Lưu trạng thái vào localStorage để giữ nguyên sau khi refresh
+      localStorage.setItem('darkMode', this.isDarkMode);
+    }
+  },
+  mounted() {
+    // Khôi phục trạng thái dark mode khi component được tạo
+    const savedDarkMode = localStorage.getItem('darkMode') === 'true';
+    this.isDarkMode = savedDarkMode;
+    if (savedDarkMode) {
+      document.documentElement.classList.add('dark-mode');
+    }
+  }
+}
+</script>
+
+<style scoped>
+.admin-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 250px;
+  height: 60px;
+  background: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  z-index: 1001;
+}
+
+.header-left {
+  flex: 1;
+}
+
+.search-box {
+  position: relative;
+  max-width: 400px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 8px 35px;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  font-size: 14px;
+  outline: none;
+}
+
+.search-box i {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #666;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.header-icons {
+  display: flex;
+  gap: 20px;
+}
+
+.icon-item {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.icon-item:hover {
+  background-color: #f5f5f5;
+}
+
+.icon-item i {
+  font-size: 18px;
+  color: #666;
+}
+
+.notification-icon {
+  position: relative;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: #ff4444;
+  color: white;
+  font-size: 12px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-menu-toggle {
+  display: none;
+  padding: 10px;
+  cursor: pointer;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .admin-header {
+    left: 0;
+  }
+  
+  .search-box {
+    max-width: 200px;
+  }
+  
+  .header-icons {
+    gap: 10px;
+  }
+  
+  .icon-item {
+    width: 35px;
+    height: 35px;
+  }
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .admin-header {
+    left: 0;
+  }
+  
+  .mobile-menu-toggle {
+    display: block;
+  }
+  
+  .search-box {
+    max-width: 300px;
+  }
+}
+
+.icon-item {
+  position: relative;
+}
+
+.icon-item[data-tooltip] {
+  position: relative;
+}
+
+.icon-item[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: -35px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  font-size: 12px;
+  border-radius: 4px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease-in-out;
+}
+
+.icon-item[data-tooltip]::before {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px;
+  border-style: solid;
+  border-color: transparent transparent rgba(0, 0, 0, 0.8) transparent;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease-in-out;
+}
+
+.icon-item[data-tooltip]:hover::after,
+.icon-item[data-tooltip]:hover::before {
+  opacity: 1;
+  visibility: visible;
+}
+</style>

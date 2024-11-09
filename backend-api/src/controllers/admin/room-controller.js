@@ -26,10 +26,20 @@ exports.getAllRooms = async (req, res) => {
         "Rooms.*",
         "RoomTypes.type_name",
         "RoomTypes.base_price",
-        "RoomTypes.capacity"
+        "RoomTypes.capacity",
+        db.raw("GROUP_CONCAT(DISTINCT RoomImages.image_url) as room_images")
       )
-      .leftJoin("RoomTypes", "Rooms.room_type_id", "RoomTypes.room_type_id");
-    res.status(200).json(rooms);
+      .leftJoin("RoomTypes", "Rooms.room_type_id", "RoomTypes.room_type_id")
+      .leftJoin("RoomImages", "Rooms.room_id", "RoomImages.room_id")
+      .groupBy("Rooms.room_id");
+
+    // Format lại dữ liệu để x lý ảnh
+    const formattedRooms = rooms.map(room => ({
+      ...room,
+      room_images: room.room_images ? room.room_images.split(',') : []
+    }));
+
+    res.status(200).json(formattedRooms);
   } catch (error) {
     console.error("Lỗi lấy phòng:", error);
     res
@@ -50,14 +60,14 @@ exports.createRoom = async (req, res) => {
   }
 
   try {
-    await db.transaction(async (trx) => {
+    const result = await db.transaction(async (trx) => {
       // Kiểm tra phòng đã tồn tại chưa
       const existingRoom = await trx("Rooms")
         .where({ room_number: room_number.toString() })
         .first();
 
       if (existingRoom) {
-        return res.status(400).json({ message: "Room already exists" });
+        throw new Error("Room already exists");
       }
 
       // Thêm phòng mới
@@ -68,13 +78,26 @@ exports.createRoom = async (req, res) => {
       });
 
       // Tải ảnh lên Firebase và lưu URL vào cơ sở dữ liệu
+      let roomImages = [];
       if (images && images.length > 0) {
-        const imageUrls = await Promise.all(images.map(uploadImageToFirebase));
-        const roomImages = imageUrls.map((image_url) => ({
-          room_id: newRoomId,
-          image_url,
-        }));
-        await trx("RoomImages").insert(roomImages);
+        try {
+          const imageUrls = await Promise.all(
+            images.map(async (image) => {
+              const imageUrl = await uploadImageToFirebase(image);
+              return {
+                room_id: newRoomId, // Đảm bảo room_id đúng cho mỗi ảnh
+                image_url: imageUrl,
+              };
+            })
+          );
+          
+          // Lưu tất cả các ảnh vào database
+          await trx("RoomImages").insert(imageUrls);
+          roomImages = imageUrls;
+        } catch (uploadError) {
+          // Nếu có lỗi khi upload ảnh, rollback transaction
+          throw new Error(`Error uploading images: ${uploadError.message}`);
+        }
       }
 
       // Lấy thông tin đầy đủ của phòng mới tạo
@@ -89,90 +112,180 @@ exports.createRoom = async (req, res) => {
         .where("Rooms.room_id", newRoomId)
         .first();
 
-      // Lấy ảnh của phòng
-      const roomImages = await trx("RoomImages")
-        .select("image_url")
-        .where("room_id", newRoomId);
-
+      // Thêm URLs của ảnh vào response
       newRoom.images = roomImages.map((img) => img.image_url);
 
-      res.status(201).json({
+      return {
         message: "Room created successfully",
         room: newRoom,
-      });
+      };
     });
+
+    res.status(201).json(result);
   } catch (error) {
     console.error("Error creating room:", error);
-    res
-      .status(500)
-      .json({ message: "Error creating room", error: error.message });
+    res.status(error.message === "Room already exists" ? 400 : 500)
+      .json({ message: error.message });
   }
 };
 
 //Lấy phòng theo id
 exports.getRoomById = async (req, res) => {
-  const { room_id } = req.params;
   try {
-    const room = await db("Rooms")
-      .select(
-        "Rooms.*",
-        "RoomTypes.type_name",
-        "RoomTypes.base_price",
-        "RoomTypes.capacity",
-        "RoomTypes.description"
-      )
-      .leftJoin("RoomTypes", "Rooms.room_type_id", "RoomTypes.room_type_id")
-      .where("Rooms.room_id", room_id)
+    // Debug để xem toàn bộ request
+    console.log('Request params:', req.params);
+    console.log('Request URL:', req.url);
+    
+    const roomId = parseInt(req.params.room_id);
+    console.log('Parsed room ID:', roomId);
+
+    if (!roomId || isNaN(roomId)) {
+      return res.status(400).json({ message: "Invalid Room ID" });
+    }
+
+    // Truy vấn thông tin phòng
+    const room = await db('Rooms')
+      .select([
+        'Rooms.room_id',
+        'Rooms.room_number',
+        'Rooms.room_type_id',
+        'Rooms.status',
+        'RoomTypes.type_name',
+        'RoomTypes.base_price',
+        'RoomTypes.capacity'
+      ])
+      .leftJoin('RoomTypes', 'Rooms.room_type_id', 'RoomTypes.room_type_id')
+      .where('Rooms.room_id', roomId)
       .first();
+
+    console.log('Found room:', room);
 
     if (!room) {
       return res.status(404).json({ message: "Room not found" });
     }
 
-    // Duyệt qua các tiện nghi của phòng
-    const amenities = await db("RoomTypeAmenities")
-      .select("Amenities.amenity_name", "Amenities.description")
-      .join("Amenities", "RoomTypeAmenities.amenity_id", "Amenities.amenity_id")
-      .where("RoomTypeAmenities.room_type_id", room.room_type_id);
+    // Lấy ảnh của phòng
+    const images = await db('RoomImages')
+      .select('image_url')
+      .where('room_id', roomId);
 
-    room.amenities = amenities;
+    // Lấy amenities của phòng thông qua room_type_id
+    const amenities = await db('RoomTypeAmenities')
+      .select([
+        'Amenities.amenity_id',
+        'Amenities.amenity_name',
+        'Amenities.description',
+        'Amenities.category'
+      ])
+      .join('Amenities', 'RoomTypeAmenities.amenity_id', 'Amenities.amenity_id')
+      .where('RoomTypeAmenities.room_type_id', room.room_type_id);
 
-    // Lấy hình ảnh của phòng
-    const images = await db("RoomImages")
-      .select("image_url")
-      .where("room_id", room_id);
+    // Kết hợp dữ liệu
+    const result = {
+      ...room,
+      room_images: images.map(img => img.image_url),
+      amenities: amenities
+    };
 
-    room.images = images.map((img) => img.image_url);
-
-    res.status(200).json(room);
+    res.json(result);
   } catch (error) {
     console.error("Error fetching room:", error);
-    res
-      .status(500)
-      .json({ message: "Error fetching room", error: error.message });
+    res.status(500).json({ 
+      message: "Error fetching room details", 
+      error: error.message 
+    });
   }
 };
 //Cập nhật phòng
 exports.updateRoom = async (req, res) => {
-  const { room_id } = req.params;
-  const { room_number, room_type_id, status } = req.body;
   try {
-    const updatedRoom = await db("Rooms").where("room_id", room_id).update({
-      room_number,
-      room_type_id,
-      status,
-    });
-    if (updatedRoom === 0) {
-      return res.status(404).json({ message: "Room not found" });
+    const { room_id } = req.params;
+    
+    // Log toàn bộ request để debug
+    console.log('Request body:', req.body);
+    console.log('Request files:', req.files);
+    console.log('Request params:', req.params);
+
+    const { room_number, room_type_id, status } = req.body;
+    const images = req.files;
+
+    // Kiểm tra dữ liệu đầu vào
+    if (!room_number || !room_type_id || !status) {
+      return res.status(400).json({ 
+        message: "Missing required fields",
+        received: req.body
+      });
     }
-    res
-      .status(200)
-      .json({ message: "Room updated successfully", room_id: room_id });
+
+    const result = await db.transaction(async (trx) => {
+      // Kiểm tra phòng tồn tại
+      const existingRoom = await trx("Rooms")
+        .where("room_id", room_id)
+        .first();
+
+      if (!existingRoom) {
+        throw new Error("Room not found");
+      }
+
+      // Cập nhật thông tin phòng
+      await trx("Rooms")
+        .where("room_id", room_id)
+        .update({
+          room_number: room_number.toString(),
+          room_type_id: parseInt(room_type_id),
+          status: status.toString()
+        });
+
+      // Xử lý ảnh nếu có
+      if (images && images.length > 0) {
+        const imageUrls = await Promise.all(
+          images.map(image => uploadImageToFirebase(image))
+        );
+
+        // Xóa ảnh cũ
+        await trx("RoomImages")
+          .where("room_id", room_id)
+          .del();
+
+        // Thêm ảnh mới
+        await trx("RoomImages").insert(
+          imageUrls.map(url => ({
+            room_id: parseInt(room_id),
+            image_url: url
+          }))
+        );
+      }
+
+      // Lấy thông tin cập nhật
+      const updatedRoom = await trx("Rooms")
+        .select(
+          "Rooms.*",
+          "RoomTypes.type_name",
+          "RoomTypes.base_price",
+          "RoomTypes.capacity"
+        )
+        .leftJoin("RoomTypes", "Rooms.room_type_id", "RoomTypes.room_type_id")
+        .where("Rooms.room_id", room_id)
+        .first();
+
+      const roomImages = await trx("RoomImages")
+        .select("image_url")
+        .where("room_id", room_id);
+
+      return {
+        message: "Room updated successfully",
+        room: {
+          ...updatedRoom,
+          room_images: roomImages.map(img => img.image_url)
+        }
+      };
+    });
+
+    res.status(200).json(result);
   } catch (error) {
     console.error("Error updating room:", error);
-    res
-      .status(500)
-      .json({ message: "Error updating room", error: error.message });
+    res.status(error.message === "Room not found" ? 404 : 500)
+      .json({ message: error.message });
   }
 };
 //Xóa phòng
@@ -248,6 +361,8 @@ exports.getAmenities = async (req, res) => {
       .json({ message: "Error fetching amenities", error: error.message });
   }
 };
+
+
 //Thêm log bảo trì
 exports.addMaintenanceLog = async (req, res) => {
   const { room_id } = req.params;
