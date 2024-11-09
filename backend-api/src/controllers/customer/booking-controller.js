@@ -41,63 +41,145 @@ exports.getCustomerBookings = async (req, res) => {
 
 // Tạo đặt phòng mới
 exports.createBooking = async (req, res) => {
-  const { room_id, check_in_date, check_out_date, number_of_guests } = req.body;
+  const { 
+    room_type_id, 
+    check_in_date, 
+    check_out_date, 
+    number_of_guests,
+    services // Array of {service_id, quantity}
+  } = req.body;
   const user_id = req.user.user_id;
 
   try {
-    const room = await db("Rooms")
-      .join("RoomTypes", "Rooms.room_type_id", "RoomTypes.room_type_id")
-      .where("Rooms.room_id", room_id)
+    // Kiểm tra loại phòng và tìm phòng trống
+    const roomType = await db("RoomTypes")
+      .where("room_type_id", room_type_id)
       .first();
 
-    if (!room) {
-      return res.status(404).json({ message: "Không tìm thấy phòng" });
+    if (!roomType) {
+      return res.status(404).json({ message: "Không tìm thấy loại phòng" });
     }
 
     // Kiểm tra số lượng khách
-    if (number_of_guests > room.capacity) {
-      return res
-        .status(400)
-        .json({ message: "Số lượng khách vượt quá sức chứa của phòng" });
+    if (number_of_guests > roomType.capacity) {
+      return res.status(400).json({ 
+        message: "Số lượng khách vượt quá sức chứa của phòng" 
+      });
     }
 
+    // Tìm phòng trống thuộc loại phòng này
+    const availableRoom = await db("Rooms")
+      .where({
+        room_type_id: room_type_id,
+        status: 'Available'
+      })
+      .first();
+
+    if (!availableRoom) {
+      return res.status(400).json({ message: "Không còn phòng trống thuộc loại phòng này" });
+    }
+
+    // Kiểm tra phòng có được đặt trong thời gian này không
     const isRoomAvailable = await checkRoomAvailability(
-      room_id,
-      check_in_date,
+      availableRoom.room_id,
+      check_in_date, 
       check_out_date
     );
+
     if (!isRoomAvailable) {
-      return res
-        .status(400)
-        .json({ message: "Phòng không có sẵn trong khoảng thời gian này" });
+      return res.status(400).json({ 
+        message: "Phòng không có sẵn trong khoảng thời gian này" 
+      });
     }
 
+    // Tính tổng tiền phòng
     const nights = Math.ceil(
-      (new Date(check_out_date) - new Date(check_in_date)) /
-        (1000 * 60 * 60 * 24)
+      (new Date(check_out_date) - new Date(check_in_date)) / (1000 * 60 * 60 * 24)
     );
-    const total_price = nights * room.base_price;
+    let total_price = nights * roomType.base_price;
 
-    const [bookingId] = await db("Bookings").insert({
-      user_id,
-      room_id,
-      check_in_date,
-      check_out_date,
-      total_price,
-      booking_status: "Confirmed",
-    });
+    // Tính tổng tiền dịch vụ và lưu chi tiết dịch vụ
+    let serviceDetails = [];
+    if (services && services.length > 0) {
+      const serviceIds = services.map(s => s.service_id);
+      const serviceData = await db("Services")
+        .whereIn("service_id", serviceIds);
+      
+      for (const service of services) {
+        const serviceInfo = serviceData.find(s => s.service_id === service.service_id);
+        if (serviceInfo) {
+          const serviceTotal = serviceInfo.price * service.quantity;
+          total_price += serviceTotal;
+          serviceDetails.push({
+            service_id: service.service_id,
+            quantity: service.quantity,
+            price: serviceInfo.price,
+            total: serviceTotal
+          });
+        }
+      }
+    }
 
-    res.status(201).json({
-      message: "Đặt phòng thành công",
-      booking_id: bookingId,
-      total_price,
-      number_of_guests, // Trả về số lượng khách trong response để client có thể lưu trữ nếu cần
-    });
+    // Tạo booking trong transaction
+    const trx = await db.transaction();
+    try {
+      // Tạo booking
+      const [bookingId] = await trx("Bookings").insert({
+        user_id,
+        room_id: availableRoom.room_id,
+        check_in_date,
+        check_out_date,
+        total_price,
+        booking_status: "Pending",
+        number_of_guests,
+        created_at: new Date()
+      });
+
+      // Thêm các dịch vụ đã đặt
+      if (serviceDetails.length > 0) {
+        await trx("BookingServices").insert(
+          serviceDetails.map(service => ({
+            booking_id: bookingId,
+            service_id: service.service_id,
+            quantity: service.quantity,
+            price: service.price
+          }))
+        );
+      }
+
+      // Cập nhật trạng thái phòng
+      await trx("Rooms")
+        .where("room_id", availableRoom.room_id)
+        .update({ status: "Occupied" });
+
+      await trx.commit();
+
+      // Trả về thông tin chi tiết
+      res.status(201).json({
+        message: "Đặt phòng thành công",
+        booking_id: bookingId,
+        room_number: availableRoom.room_number,
+        check_in_date,
+        check_out_date,
+        number_of_guests,
+        price_details: {
+          room_price: nights * roomType.base_price,
+          services: serviceDetails,
+          total_price
+        }
+      });
+
+    } catch (error) {
+      await trx.rollback();
+      throw error;
+    }
+
   } catch (error) {
     console.error("Lỗi khi tạo đặt phòng:", error);
-    res
-      .status(500)
-      .json({ message: "Lỗi khi tạo đặt phòng", error: error.message });
+    res.status(500).json({ 
+      message: "Lỗi khi tạo đặt phòng", 
+      error: error.message 
+    });
   }
 };
 
@@ -152,16 +234,20 @@ exports.getBookingDetails = async (req, res) => {
   const user_id = req.user.user_id;
 
   try {
+    // Lấy thông tin booking và phòng
     const booking = await db("Bookings")
       .join("Rooms", "Bookings.room_id", "Rooms.room_id")
-      .join("Hotels", "Rooms.hotel_id", "Hotels.hotel_id")
-      .where({ "Bookings.booking_id": booking_id, "Bookings.user_id": user_id })
+      .join("RoomTypes", "Rooms.room_type_id", "RoomTypes.room_type_id")
+      .where({ 
+        "Bookings.booking_id": booking_id, 
+        "Bookings.user_id": user_id 
+      })
       .select(
         "Bookings.*",
         "Rooms.room_number",
-        "Rooms.room_type",
-        "Hotels.name as hotel_name",
-        "Hotels.address"
+        "RoomTypes.type_name",
+        "RoomTypes.base_price",
+        "RoomTypes.capacity"
       )
       .first();
 
@@ -169,22 +255,34 @@ exports.getBookingDetails = async (req, res) => {
       return res.status(404).json({ message: "Không tìm thấy đặt phòng" });
     }
 
+    // Lấy thông tin dịch vụ đã đặt
+    const services = await db("BookingServices")
+      .join("Services", "BookingServices.service_id", "Services.service_id")
+      .where("booking_id", booking_id)
+      .select(
+        "Services.service_name",
+        "BookingServices.quantity",
+        "BookingServices.price",
+        db.raw("BookingServices.quantity * BookingServices.price as total")
+      );
+
     // Lấy hình ảnh của phòng
     const images = await db("RoomImages")
-      .select("image_url")
-      .where("room_id", booking.room_id);
+      .where("room_id", booking.room_id)
+      .select("image_url");
 
-    booking.room_images = images.map((img) => img.image_url);
+    res.status(200).json({
+      ...booking,
+      services,
+      room_images: images.map(img => img.image_url)
+    });
 
-    res.status(200).json(booking);
   } catch (error) {
     console.error("Lỗi khi lấy chi tiết đặt phòng:", error);
-    res
-      .status(500)
-      .json({
-        message: "Lỗi khi lấy chi tiết đặt phòng",
-        error: error.message,
-      });
+    res.status(500).json({
+      message: "Lỗi khi lấy chi tiết đặt phòng",
+      error: error.message
+    });
   }
 };
 // Hàm phụ trợ để kiểm tra tính khả dụng của phòng

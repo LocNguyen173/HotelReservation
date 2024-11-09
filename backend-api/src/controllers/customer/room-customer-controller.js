@@ -151,3 +151,98 @@ exports.getRoomsByTypes = async (req, res) => {
     res.status(500).json({ message: "Error fetching rooms", error: error.message });
   }
 };
+
+// Thêm method mới để lấy chi tiết loại phòng
+exports.getRoomTypeDetail = async (req, res) => {
+  const { id } = req.params;
+  try {
+    // Lấy thông tin cơ bản của loại phòng
+    const roomType = await knex("RoomTypes")
+      .select(
+        "RoomTypes.*",
+        knex.raw(`
+          GROUP_CONCAT(
+            DISTINCT CONCAT(
+              Amenities.amenity_id, ':',
+              Amenities.amenity_name, ':',
+              COALESCE(Amenities.description, ''), ':',
+              Amenities.category
+            )
+          ) as amenities
+        `),
+        knex.raw("GROUP_CONCAT(DISTINCT RoomImages.image_url) as images")
+      )
+      .leftJoin("RoomTypeAmenities", "RoomTypes.room_type_id", "RoomTypeAmenities.room_type_id")
+      .leftJoin("Amenities", "RoomTypeAmenities.amenity_id", "Amenities.amenity_id")
+      .leftJoin("Rooms", "RoomTypes.room_type_id", "Rooms.room_type_id")
+      .leftJoin("RoomImages", "Rooms.room_id", "RoomImages.room_id")
+      .where("RoomTypes.room_type_id", id)
+      .groupBy("RoomTypes.room_type_id")
+      .first();
+
+    if (!roomType) {
+      return res.status(404).json({ message: "Không tìm thấy loại phòng" });
+    }
+
+    // Kiểm tra phòng còn trống
+    const availableRooms = await knex("Rooms")
+      .where({
+        room_type_id: id,
+        status: 'Available'
+      })
+      .count('* as count')
+      .first();
+
+    // Lấy đánh giá của loại phòng
+    const reviews = await knex("Reviews")
+      .select(
+        "Reviews.*",
+        "Users.full_name",
+        "Users.avatar_url"
+      )
+      .join("Bookings", "Reviews.booking_id", "Bookings.booking_id")
+      .join("Rooms", "Bookings.room_id", "Rooms.room_id")
+      .join("Users", "Bookings.user_id", "Users.user_id")
+      .where("Rooms.room_type_id", id)
+      .orderBy("Reviews.review_date", "desc");
+
+    // Format lại dữ liệu tiện nghi
+    let groupedAmenities = {};
+    if (roomType.amenities) {
+      const amenitiesArray = roomType.amenities.split(',').map(amenity => {
+        const [id, name, desc, category] = amenity.split(':');
+        return {
+          amenity_id: parseInt(id),
+          amenity_name: name,
+          description: desc,
+          category: category || 'Khác'
+        };
+      });
+
+      groupedAmenities = amenitiesArray.reduce((acc, amenity) => {
+        if (!acc[amenity.category]) {
+          acc[amenity.category] = [];
+        }
+        acc[amenity.category].push(amenity);
+        return acc;
+      }, {});
+    }
+
+    // Trả về dữ liệu đã format
+    res.json({
+      ...roomType,
+      amenities: groupedAmenities,
+      images: roomType.images ? roomType.images.split(',') : [],
+      hasAvailableRooms: availableRooms.count > 0,
+      availableRoomsCount: availableRooms.count,
+      reviews: reviews
+    });
+
+  } catch (error) {
+    console.error("Error:", error);
+    res.status(500).json({ 
+      message: "Lỗi khi lấy thông tin chi tiết phòng", 
+      error: error.message 
+    });
+  }
+};
