@@ -79,11 +79,14 @@
               <!-- User dropdown khi đã đăng nhập -->
               <div
                 v-else
-                class="user-dropdown"
+                class="user-dropdown dropdown"
               >
                 <button
                   class="btn btn-user dropdown-toggle"
+                  type="button"
+                  id="userDropdown"
                   data-bs-toggle="dropdown"
+                  aria-expanded="false"
                 >
                   <div class="user-avatar">
                     <img
@@ -93,7 +96,7 @@
                   </div>
                   <span class="user-name">Xin chào, {{ userName }}</span>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end">
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
                   <li>
                     <router-link
                       class="dropdown-item"
