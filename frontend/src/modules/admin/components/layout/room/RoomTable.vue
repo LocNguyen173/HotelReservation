@@ -4,19 +4,27 @@
     <!-- Phần tìm kiếm và lọc -->
     <div class="d-flex justify-content-between align-items-center mb-3">
       <div class="search-filter d-flex gap-2">
-        <input 
-          type="text" 
-          class="form-control" 
-          v-model="searchQuery"
-          placeholder="Tìm kiếm phòng..."
-          @input="handleSearch"
-        >
-        <select class="form-select" v-model="selectedType" @change="handleSearch">
-          <option value="">Tất cả loại phòng</option>
-          <option v-for="type in roomTypes" :key="type.room_type_id" :value="type.room_type_id">
-            {{ type.type_name }}
-          </option>
-        </select>
+        <div class="search-wrapper">
+          <SearchLayout 
+            placeholder="Tìm kiếm số phòng..."
+            @search="handleSearchInput"
+          />
+        </div>
+        <div class="select-wrapper">
+          <select class="form-select" v-model="selectedType" @change="handleSearch">
+            <option value="">Tất cả loại phòng</option>
+            <option v-for="type in roomTypes" :key="type.room_type_id" :value="type.room_type_id">
+              {{ type.type_name }}
+            </option>
+          </select>
+        </div>
+        <div class="sort-wrapper">
+          <select class="form-select" v-model="sortOrder" @change="handleSort">
+            <option value="">Sắp xếp số phòng</option>
+            <option value="asc">Tăng dần</option>
+            <option value="desc">Giảm dần</option>
+          </select>
+        </div>
       </div>
       <records-per-page v-model="itemsPerPage" />
     </div>
@@ -219,13 +227,15 @@
 
 <script>
 import { Modal } from 'bootstrap'
-import roomApi from '../../api/room.api'
-import Pagination from './Pagination.vue'
-import RecordsPerPage from './RecordsPerPage.vue'
+import roomApi from '../../../api/room.api'
+import Pagination from '../../shared/Pagination.vue'
+import RecordsPerPage from '../../shared/RecordsPerPage.vue'
+import SearchLayout from '../../shared/SearchLayout.vue'
 
 export default {
   name: 'RoomTable',
   components: {
+    SearchLayout,
     Pagination,
     RecordsPerPage
   },
@@ -252,16 +262,28 @@ export default {
         room_images: []
       },
       newImages: [],
-      updating: false
+      updating: false,
+      sortOrder: '',
     }
   },
   computed: {
     filteredRooms() {
-      return this.rooms.filter(room => {
+      let rooms = this.rooms.filter(room => {
         const matchesSearch = room.room_number.toLowerCase().includes(this.searchQuery.toLowerCase())
         const matchesType = !this.selectedType || room.room_type_id === parseInt(this.selectedType)
         return matchesSearch && matchesType
       })
+
+      // Sắp xếp nếu có chọn sortOrder
+      if (this.sortOrder) {
+        rooms.sort((a, b) => {
+          const numA = parseInt(a.room_number)
+          const numB = parseInt(b.room_number)
+          return this.sortOrder === 'asc' ? numA - numB : numB - numA
+        })
+      }
+
+      return rooms
     },
     paginatedRooms() {
       const start = (this.currentPage - 1) * this.itemsPerPage
@@ -411,6 +433,14 @@ export default {
     handleImageChange(event) {
       this.newImages = Array.from(event.target.files);
     },
+    handleSearchInput(query) {
+      this.searchQuery = query;
+      this.handleSearch();
+    },
+    handleSort() {
+      // Trigger lại việc hiển thị danh sách
+      this.currentPage = 1
+    }
   },
   async mounted() {
     this.modal = new Modal(this.$refs.detailModal)
@@ -430,7 +460,21 @@ export default {
 }
 
 .search-filter {
-  max-width: 500px;
+  max-width: 850px;
+  align-items: center;
+}
+
+.search-wrapper {
+  flex: 2; /* Chiếm 3 phần */
+}
+
+.select-wrapper, .sort-wrapper {
+  flex: 2; /* Mỗi select chiếm 1 phần */
+  min-width: 150px;
+}
+
+.form-select {
+  width: 100%;
 }
 
 .room-detail-image {

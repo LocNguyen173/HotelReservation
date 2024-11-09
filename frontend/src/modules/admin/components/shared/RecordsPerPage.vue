@@ -11,7 +11,7 @@
         {{ option }}
       </option>
     </select>
-    <span class="ms-2">kết quả mỗi trang</span>
+    <span class="ms-2">kết quả</span>
   </div>
 </template>
 

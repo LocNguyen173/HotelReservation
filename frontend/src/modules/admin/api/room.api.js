@@ -81,7 +81,7 @@ const roomApi = {
 
   // Lấy danh sách loại phòng
   getRoomTypes: () => {
-    return axiosInstance.get('/api/admin/rooms/not-id/types');
+    return axiosInstance.get('/api/admin/rooms/not-id/room-types');
   },
 
   // Lấy danh sách tiện nghi

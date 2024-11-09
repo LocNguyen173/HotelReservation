@@ -20,9 +20,9 @@
   </template>
 
 <script>
-import AdminLayout from '../../components/layout/AdminLayout.vue'
-import RoomTable from '../../components/layout/RoomTable.vue'
-import AddRoomForm from '../../components/room/AddRoomForm.vue'
+import AdminLayout from '../../components/shared/AdminLayout.vue'
+import RoomTable from '../../components/layout/room/RoomTable.vue'
+import AddRoomForm from '../../components/layout/room/AddRoomForm.vue'
 
 export default {
   name: 'RoomManagement',

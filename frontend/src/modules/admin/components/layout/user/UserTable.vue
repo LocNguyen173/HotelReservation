@@ -1,10 +1,18 @@
 <template>
   <div class="user-table">
-    <!-- Thêm RecordsPerPage component -->
-    <div class="d-flex justify-content-end mb-3">
-      <records-per-page
-        v-model="itemsPerPage"
-      />
+    <!-- Điều chỉnh layout để search và records per page nằm cùng hàng -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="flex-grow-1 me-3">
+        <search-layout
+          placeholder="Tìm kiếm theo tên, email hoặc số điện thoại..."
+          @search="handleSearch"
+        />
+      </div>
+      <div>
+        <records-per-page
+          v-model="itemsPerPage"
+        />
+      </div>
     </div>
 
     <!-- Bảng Bootstrap -->
@@ -95,19 +103,23 @@
 
 <script>
 import { Modal } from 'bootstrap'
-import { userApi } from '../../api/user.api'
-import Pagination from './Pagination.vue'
-import RecordsPerPage from './RecordsPerPage.vue'
+import { userApi } from '../../../api/user.api'
+import Pagination from '../../shared/Pagination.vue'
+import RecordsPerPage from '../../shared/RecordsPerPage.vue'
+import SearchLayout from '../../shared/SearchLayout.vue'
 
 export default {
   name: 'UserTable',
   components: {
     Pagination,
-    RecordsPerPage
+    RecordsPerPage,
+    SearchLayout
   },
   data() {
     return {
       users: [],
+      filteredUsers: [],
+      searchQuery: '',
       selectedUser: null,
       currentPage: 1,
       itemsPerPage: 10,
@@ -120,13 +132,31 @@ export default {
     paginatedUsers() {
       const start = (this.currentPage - 1) * this.itemsPerPage
       const end = start + this.itemsPerPage
-      return this.users.slice(start, end)
+      return this.filteredUsers.slice(start, end)
     },
     totalPages() {
-      return Math.ceil(this.users.length / this.itemsPerPage)
+      return Math.ceil(this.filteredUsers.length / this.itemsPerPage)
     }
   },
   methods: {
+    handleSearch(query) {
+      this.searchQuery = query
+      this.currentPage = 1
+      this.filterUsers()
+    },
+    filterUsers() {
+      if (!this.searchQuery) {
+        this.filteredUsers = [...this.users]
+        return
+      }
+      
+      const searchLower = this.searchQuery.toLowerCase()
+      this.filteredUsers = this.users.filter(user => 
+        user.full_name?.toLowerCase().includes(searchLower) ||
+        user.email?.toLowerCase().includes(searchLower) ||
+        user.phone_number?.toLowerCase().includes(searchLower)
+      )
+    },
     viewDetails(user) {
       this.selectedUser = user
       this.modal.show()
@@ -142,6 +172,7 @@ export default {
         this.loading = true
         const response = await userApi.getUsers()
         this.users = response.data
+        this.filteredUsers = [...this.users]
       } catch (error) {
         this.error = 'Không thể tải danh sách người dùng'
         if (error.response?.status === 401) {
@@ -155,7 +186,14 @@ export default {
   },
   async mounted() {
     this.modal = new Modal(this.$refs.detailModal)
-    await this.fetchUsers() // Gọi API khi component được mount
+    await this.fetchUsers()
   }
 }
 </script>
+
+<style scoped>
+/* Thêm style để đảm bảo search container không có margin */
+:deep(.search-container) {
+  margin: 0;
+}
+</style>

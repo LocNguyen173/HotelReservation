@@ -337,15 +337,342 @@ exports.searchRooms = async (req, res) => {
 };
 
 //Lấy loại phòng
+// API đơn giản để lấy tất cả room types
 exports.getRoomTypes = async (req, res) => {
   try {
     const roomTypes = await db("RoomTypes").select("*");
     res.status(200).json(roomTypes);
   } catch (error) {
-    console.error("Error fetching room types:", error);
-    res
-      .status(500)
-      .json({ message: "Error fetching room types", error: error.message });
+    console.error("Lỗi khi lấy thông tin loại phòng:", error);
+    res.status(500).json({ 
+      message: "Lỗi khi lấy thông tin loại phòng", 
+      error: error.message 
+    });
+  }
+};
+
+// API lấy chi tiết room type theo id
+exports.getRoomTypeById = async (req, res) => {
+  try {
+    const { room_type_id } = req.params;
+
+    // Lấy thông tin loại phòng và các tiện nghi đi kèm
+    const roomType = await db("RoomTypes")
+      .select(
+        "RoomTypes.*",
+        db.raw("GROUP_CONCAT(DISTINCT Amenities.amenity_id) as amenity_ids"),
+        db.raw("GROUP_CONCAT(DISTINCT Amenities.amenity_name) as amenity_names"),
+        db.raw("GROUP_CONCAT(DISTINCT Amenities.description) as amenity_descriptions"),
+        db.raw("GROUP_CONCAT(DISTINCT Amenities.category) as amenity_categories")
+      )
+      .leftJoin("RoomTypeAmenities", "RoomTypes.room_type_id", "RoomTypeAmenities.room_type_id")
+      .leftJoin("Amenities", "RoomTypeAmenities.amenity_id", "Amenities.amenity_id")
+      .where("RoomTypes.room_type_id", room_type_id)
+      .groupBy("RoomTypes.room_type_id")
+      .first();
+
+    if (!roomType) {
+      return res.status(404).json({
+        message: "Không tìm thấy loại phòng"
+      });
+    }
+
+    // Format lại dữ liệu để dễ sử dụng
+    const formattedRoomType = {
+      ...roomType,
+      amenities: roomType.amenity_ids ? 
+        roomType.amenity_ids.split(',').map((id, index) => ({
+          amenity_id: parseInt(id),
+          amenity_name: roomType.amenity_names.split(',')[index],
+          description: roomType.amenity_descriptions.split(',')[index],
+          category: roomType.amenity_categories.split(',')[index]
+        })) : []
+    };
+
+    // Loại bỏ các trường không cần thiết
+    delete formattedRoomType.amenity_ids;
+    delete formattedRoomType.amenity_names;
+    delete formattedRoomType.amenity_descriptions;
+    delete formattedRoomType.amenity_categories;
+
+    res.status(200).json(formattedRoomType);
+  } catch (error) {
+    console.error("Lỗi khi lấy thông tin chi tiết loại phòng:", error);
+    res.status(500).json({ 
+      message: "Lỗi khi lấy thông tin chi tiết loại phòng", 
+      error: error.message 
+    });
+  }
+};
+
+exports.createRoomType = async (req, res) => {
+  try {
+    const { type_name, description, base_price, capacity, amenities } = req.body;
+
+    // Kiểm tra dữ liệu đầu vào
+    if (!type_name || !base_price || !capacity) {
+      return res.status(400).json({
+        message: "Thiếu thông tin bắt buộc",
+        required: ["type_name", "base_price", "capacity"]
+      });
+    }
+
+    const result = await db.transaction(async (trx) => {
+      // Kiểm tra xem type_name đã tồn tại chưa
+      const existingType = await trx("RoomTypes")
+        .where("type_name", type_name)
+        .first();
+
+      if (existingType) {
+        throw new Error("Tên loại phòng đã tồn tại");
+      }
+
+      // Thêm loại phòng mới
+      const [newRoomTypeId] = await trx("RoomTypes").insert({
+        type_name,
+        description,
+        base_price: parseFloat(base_price),
+        capacity: parseInt(capacity)
+      });
+
+      // Thêm các liên kết tiện nghi nếu có
+      if (Array.isArray(amenities) && amenities.length > 0) {
+        const amenityRecords = amenities.map(amenity_id => ({
+          room_type_id: newRoomTypeId,
+          amenity_id: parseInt(amenity_id)
+        }));
+
+        await trx("RoomTypeAmenities").insert(amenityRecords);
+      }
+
+      // Lấy thông tin đầy đủ của loại phòng vừa tạo
+      const newRoomType = await trx("RoomTypes")
+        .select(
+          "RoomTypes.*",
+          db.raw("GROUP_CONCAT(DISTINCT Amenities.amenity_id) as amenity_ids"),
+          db.raw("GROUP_CONCAT(DISTINCT Amenities.amenity_name) as amenity_names"),
+          db.raw("GROUP_CONCAT(DISTINCT Amenities.description) as amenity_descriptions"),
+          db.raw("GROUP_CONCAT(DISTINCT Amenities.category) as amenity_categories")
+        )
+        .leftJoin("RoomTypeAmenities", "RoomTypes.room_type_id", "RoomTypeAmenities.room_type_id")
+        .leftJoin("Amenities", "RoomTypeAmenities.amenity_id", "Amenities.amenity_id")
+        .where("RoomTypes.room_type_id", newRoomTypeId)
+        .groupBy("RoomTypes.room_type_id")
+        .first();
+
+      // Format lại dữ liệu trả về
+      const formattedRoomType = {
+        ...newRoomType,
+        amenities: newRoomType.amenity_ids ? 
+          newRoomType.amenity_ids.split(',').map((id, index) => ({
+            amenity_id: parseInt(id),
+            amenity_name: newRoomType.amenity_names.split(',')[index],
+            description: newRoomType.amenity_descriptions.split(',')[index],
+            category: newRoomType.amenity_categories.split(',')[index]
+          })) : []
+      };
+
+      // Xóa các trường không cần thiết
+      delete formattedRoomType.amenity_ids;
+      delete formattedRoomType.amenity_names;
+      delete formattedRoomType.amenity_descriptions;
+      delete formattedRoomType.amenity_categories;
+
+      return formattedRoomType;
+    });
+
+    res.status(201).json({
+      message: "Tạo loại phòng mới thành công",
+      roomType: result
+    });
+
+  } catch (error) {
+    console.error("Lỗi khi tạo loại phòng:", error);
+    res.status(error.message === "Tên loại phòng đã tồn tại" ? 400 : 500)
+      .json({
+        message: "Lỗi khi tạo loại phòng",
+        error: error.message
+      });
+  }
+};
+
+exports.updateRoomType = async (req, res) => {
+  try {
+    const { room_type_id } = req.params;
+    const { type_name, description, base_price, capacity, amenities } = req.body;
+
+    // Kiểm tra dữ liệu đầu vào
+    if (!type_name || !base_price || !capacity) {
+      return res.status(400).json({
+        message: "Thiếu thông tin bắt buộc",
+        required: ["type_name", "base_price", "capacity"]
+      });
+    }
+
+    const result = await db.transaction(async (trx) => {
+      // Kiểm tra loại phòng tồn tại
+      const existingRoomType = await trx("RoomTypes")
+        .where("room_type_id", room_type_id)
+        .first();
+
+      if (!existingRoomType) {
+        throw new Error("Không tìm thấy loại phòng");
+      }
+
+      // Cập nhật thông tin loại phòng
+      await trx("RoomTypes")
+        .where("room_type_id", room_type_id)
+        .update({
+          type_name,
+          description,
+          base_price: parseFloat(base_price),
+          capacity: parseInt(capacity)
+        });
+
+      // Cập nhật danh sách tiện nghi
+      if (Array.isArray(amenities)) {
+        // Xóa tất cả các liên kết tiện nghi cũ
+        await trx("RoomTypeAmenities")
+          .where("room_type_id", room_type_id)
+          .del();
+
+        // Thêm các liên kết tiện nghi mới
+        if (amenities.length > 0) {
+          const amenityRecords = amenities.map(amenity_id => ({
+            room_type_id: parseInt(room_type_id),
+            amenity_id: parseInt(amenity_id)
+          }));
+
+          await trx("RoomTypeAmenities").insert(amenityRecords);
+        }
+      }
+
+      // Lấy thông tin đã cập nhật
+      const updatedRoomType = await trx("RoomTypes")
+        .select(
+          "RoomTypes.*",
+          db.raw("GROUP_CONCAT(DISTINCT Amenities.amenity_id) as amenity_ids"),
+          db.raw("GROUP_CONCAT(DISTINCT Amenities.amenity_name) as amenity_names"),
+          db.raw("GROUP_CONCAT(DISTINCT Amenities.description) as amenity_descriptions"),
+          db.raw("GROUP_CONCAT(DISTINCT Amenities.category) as amenity_categories")
+        )
+        .leftJoin("RoomTypeAmenities", "RoomTypes.room_type_id", "RoomTypeAmenities.room_type_id")
+        .leftJoin("Amenities", "RoomTypeAmenities.amenity_id", "Amenities.amenity_id")
+        .where("RoomTypes.room_type_id", room_type_id)
+        .groupBy("RoomTypes.room_type_id")
+        .first();
+
+      // Format lại dữ liệu trả về
+      const formattedRoomType = {
+        ...updatedRoomType,
+        amenities: updatedRoomType.amenity_ids ? 
+          updatedRoomType.amenity_ids.split(',').map((id, index) => ({
+            amenity_id: parseInt(id),
+            amenity_name: updatedRoomType.amenity_names.split(',')[index],
+            description: updatedRoomType.amenity_descriptions.split(',')[index],
+            category: updatedRoomType.amenity_categories.split(',')[index]
+          })) : []
+      };
+
+      // Xóa các trường không cần thiết
+      delete formattedRoomType.amenity_ids;
+      delete formattedRoomType.amenity_names;
+      delete formattedRoomType.amenity_descriptions;
+      delete formattedRoomType.amenity_categories;
+
+      return formattedRoomType;
+    });
+
+    res.status(200).json({
+      message: "Cập nhật loại phòng thành công",
+      roomType: result
+    });
+
+  } catch (error) {
+    console.error("Lỗi khi cập nhật loại phòng:", error);
+    res.status(error.message === "Không tìm thấy loại phòng" ? 404 : 500)
+      .json({
+        message: "Lỗi khi cập nhật loại phòng",
+        error: error.message
+      });
+  }
+};
+
+exports.deleteRoomType = async (req, res) => {
+  try {
+    const { room_type_id } = req.params;
+
+    const result = await db.transaction(async (trx) => {
+      // Kiểm tra xem loại phòng có tồn tại không
+      const existingType = await trx("RoomTypes")
+        .where("room_type_id", room_type_id)
+        .first();
+
+      if (!existingType) {
+        throw new Error("Không tìm thấy loại phòng");
+      }
+
+      // Kiểm tra xem có phòng nào đang sử dụng loại phòng này không
+      const relatedRooms = await trx("Rooms")
+        .where("room_type_id", room_type_id)
+        .select("room_id", "room_number", "status");
+
+      // Nếu có phòng đang được sử dụng (Occupied), không cho phép xóa
+      const occupiedRooms = relatedRooms.filter(room => room.status === 'Occupied');
+      if (occupiedRooms.length > 0) {
+        throw new Error("Không thể xóa loại phòng vì có phòng đang được sử dụng");
+      }
+
+      // Xóa theo thứ tự để tránh vi phạm ràng buộc khóa ngoại
+      
+      // 1. Xóa các liên kết tiện nghi
+      await trx("RoomTypeAmenities")
+        .where("room_type_id", room_type_id)
+        .del();
+
+      // 2. Xóa các ảnh của phòng thuộc loại phòng này
+      await trx("RoomImages")
+        .whereIn("room_id", relatedRooms.map(room => room.room_id))
+        .del();
+
+      // 3. Xóa các phòng thuộc loại phòng này
+      await trx("Rooms")
+        .where("room_type_id", room_type_id)
+        .del();
+
+      // 4. Cuối cùng xóa loại phòng
+      await trx("RoomTypes")
+        .where("room_type_id", room_type_id)
+        .del();
+
+      return {
+        deletedRoomType: existingType,
+        affectedRooms: relatedRooms
+      };
+    });
+
+    res.status(200).json({
+      message: "Xóa loại phòng thành công",
+      details: {
+        roomType: result.deletedRoomType,
+        affectedRooms: result.affectedRooms
+      }
+    });
+
+  } catch (error) {
+    console.error("Lỗi khi xóa loại phòng:", error);
+    
+    let statusCode = 500;
+    if (error.message === "Không tìm thấy loại phòng") {
+      statusCode = 404;
+    } else if (error.message === "Không thể xóa loại phòng vì có phòng đang được sử dụng") {
+      statusCode = 400;
+    }
+
+    res.status(statusCode).json({
+      message: "Lỗi khi xóa loại phòng",
+      error: error.message
+    });
   }
 };
 

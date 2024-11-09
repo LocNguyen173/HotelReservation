@@ -74,7 +74,7 @@
   
   <script>
   import { Modal } from 'bootstrap'
-  import roomApi from '../../api/room.api'
+  import roomApi from '../../../api/room.api'
   
   export default {
     name: 'AddRoomForm',

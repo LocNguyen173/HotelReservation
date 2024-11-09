@@ -3,7 +3,7 @@
     <AdminLayout>
       <div class="dashboard-content">
         <div class="welcome-section">
-          <h1>Chào mừng đến với Trang Quản trị</h1>
+          <h1>Chào mừng đến với Trang Quản Trị</h1>
           <p>Quản lý khách sạn Sheraton</p>
         </div>
 
@@ -58,7 +58,7 @@
 </template>
 
 <script>
-import AdminLayout from '../../components/layout/AdminLayout.vue'
+import AdminLayout from '../../components/shared/AdminLayout.vue'
 
 export default {
   name: 'AdminHome',
@@ -71,7 +71,7 @@ export default {
 <style scoped>
 .admin-home {
   min-height: 100vh;
-  background-color: #f8f9fa;
+  background: linear-gradient(135deg, #1e3799 0%, #0c2461 100%);
 }
 
 .content-wrapper {
@@ -87,6 +87,8 @@ export default {
   color: #1e3799;
   font-size: 2.5rem;
   margin-bottom: 1rem;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+  animation: fadeIn 1s ease-in;
 }
 
 .welcome-section p {
@@ -105,22 +107,33 @@ export default {
   background: white;
   padding: 20px;
   border-radius: 10px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
   display: flex;
   align-items: center;
   gap: 20px;
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
 }
 
 .stat-icon {
+  background: linear-gradient(45deg, #1e3799, #4a69bd);
   width: 60px;
   height: 60px;
-  background: #1e3799;
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
   font-size: 24px;
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover .stat-icon {
+  transform: scale(1.1);
 }
 
 .stat-info h3 {
@@ -155,6 +168,32 @@ export default {
     width: 50px;
     height: 50px;
     font-size: 20px;
+  }
+}
+
+.dashboard-content {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 15px;
+  padding: 30px;
+  margin: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.dashboard-content:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 </style>

@@ -25,7 +25,13 @@ router.get('/search', roomController.searchRooms);
 router.get('/availability', roomController.checkRoomAvailability);
 
 // Các route liên quan đến loại phòng và tiện nghi
-router.get('/not-id/types', roomController.getRoomTypes);
+router.get('/not-id/room-types', roomController.getRoomTypes);
+router.route('/room-types/:room_type_id')
+  .get(roomController.getRoomTypeById)
+  .post(roomController.createRoomType)
+  .put(roomController.updateRoomType)
+  .delete(roomController.deleteRoomType);
+
 router.get('/amenities', roomController.getAmenities);
 
 // Các route liên quan đến bảo trì
