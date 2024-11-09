@@ -3,10 +3,7 @@
     <!-- Banner Section - Đặt ngay sau header và trước search-filter-section -->
     <section class="room-banner">
       <div class="banner-bg">
-        <img
-          src="/images/room/469206177.jpg"
-          alt="Room Banner"
-        />
+        <img src="/images/room/469206177.jpg" alt="Room Banner" />
         <div class="overlay"></div>
       </div>
       <div class="container">
@@ -19,11 +16,7 @@
     </section>
 
     <!-- Search & Filter Section -->
-    <div
-      class="filter-section"
-      ref="filterSection"
-      :class="{ sticky: isFilterSticky }"
-    >
+    <div class="filter-section" ref="filterSection" :class="{ sticky: isFilterSticky }">
       <div class="container">
         <div class="filters">
           <div class="filter-group">
@@ -72,34 +65,21 @@
     <!-- Room Categories -->
     <div class="container">
       <!-- Standard Room -->
-      <section
-        class="room-category"
-        v-for="roomType in roomTypes"
-        :key="roomType.room_type_id"
-      >
+      <section class="room-category" v-for="roomType in roomTypes" :key="roomType.room_type_id">
         <h4 class="category-title">
           {{ roomType.type_name }}
         </h4>
 
         <div class="room-grid">
           <!-- Card chính bên trái -->
-          <div
-            class="room-card main-card"
-            :class="{ 'no-rooms': !roomType.hasAvailableRooms }"
-          >
+          <div class="room-card main-card" :class="{ 'no-rooms': !roomType.hasAvailableRooms }">
             <!-- Phần hình ảnh -->
             <div class="room-image-wrapper">
-              <img
-                :src="roomType.images[0] || '/images/room/default.jpg'"
-                :alt="roomType.type_name"
-              />
+              <img :src="roomType.images[0] || '/images/room/default.jpg'" :alt="roomType.type_name" />
               <div class="image-overlay">
                 <div class="overlay-content">
                   <h3 class="room-name">{{ roomType.type_name }}</h3>
-                  <div
-                    class="room-status-badge"
-                    :class="{ 'sold-out': !roomType.hasAvailableRooms }"
-                  >
+                  <div class="room-status-badge" :class="{ 'sold-out': !roomType.hasAvailableRooms }">
                     {{ roomType.hasAvailableRooms ? 'Còn phòng' : 'Hết phòng' }}
                   </div>
                 </div>
@@ -109,17 +89,11 @@
             <!-- Thông tin phòng -->
             <div class="room-info-wrapper">
               <div class="room-specs">
-                <div
-                  class="spec-item"
-                  title="Số người"
-                >
+                <div class="spec-item" title="Số người">
                   <i class="fas fa-user-friends"></i>
                   <span>{{ roomType.capacity }} khách</span>
                 </div>
-                <div
-                  class="spec-item"
-                  title="Diện tích"
-                >
+                <div class="spec-item" title="Diện tích">
                   <i class="fas fa-expand"></i>
                   <span>{{ roomType.room_size }}m²</span>
                 </div>
@@ -129,19 +103,12 @@
               </div>
 
               <div class="action-buttons">
-                <button
-                  class="btn-view"
-                  @click="viewRoomTypeDetail(roomType)"
-                >
+                <button class="btn-view" @click="viewRoomTypeDetail(roomType)">
                   <i class="fas fa-info-circle"></i>
                   Chi tiết
                 </button>
-                <button
-                  class="btn-book"
-                  :class="{ disabled: !roomType.hasAvailableRooms }"
-                  @click="bookRoom(roomType)"
-                  :disabled="!roomType.hasAvailableRooms"
-                >
+                <button class="btn-book" :class="{ disabled: !roomType.hasAvailableRooms }" @click="bookRoom(roomType)"
+                  :disabled="!roomType.hasAvailableRooms">
                   <i class="fas fa-calendar-check"></i>
                   {{ roomType.hasAvailableRooms ? 'Đặt ngay' : 'Hết phòng' }}
                 </button>
@@ -155,23 +122,15 @@
             <div class="amenities-wrapper">
               <div class="amenities-content">
                 <!-- Các nhóm tiện nghi -->
-                <div
-                  v-for="(amenities, category) in roomType.amenities"
-                  :key="category"
-                  class="amenity-group"
-                >
+                <div v-for="(amenities, category) in roomType.amenities" :key="category" class="amenity-group">
                   <div class="group-header">
                     <i :class="getGroupIcon(category)"></i>
                     <span>{{ getGroupTitle(category) }}</span>
                   </div>
 
                   <div class="amenities-container">
-                    <div
-                      v-for="amenity in amenities"
-                      :key="amenity.amenity_id"
-                      class="amenity-item"
-                      :title="getAmenityDescription(amenity.amenity_name)"
-                    >
+                    <div v-for="amenity in amenities" :key="amenity.amenity_id" class="amenity-item"
+                      :title="getAmenityDescription(amenity.amenity_name)">
                       <i :class="getAmenityIcon(amenity.amenity_name)"></i>
                       <span>{{ getAmenityTitle(amenity.amenity_name) }}</span>
                     </div>
@@ -181,10 +140,7 @@
             </div>
 
             <!-- Phần giá và đặt phòng -->
-            <div
-              class="promo-box"
-              v-if="roomType.hasAvailableRooms"
-            >
+            <div class="promo-box" v-if="roomType.hasAvailableRooms">
               <div class="promo-content">
                 <div class="promo-badge">
                   <i class="fas fa-tag"></i>
@@ -198,10 +154,7 @@
                   </div>
                 </div>
               </div>
-              <button
-                class="btn-book-promo"
-                @click="bookRoom(roomType)"
-              >
+              <button class="btn-book-promo" @click="bookRoom(roomType)">
                 <i class="fas fa-calendar-check"></i>
                 Đặt ngay với giá ưu đãi
               </button>
@@ -432,12 +385,14 @@
 
 .filter-section.sticky {
   position: fixed;
-  top: -100%; /* Bắt đầu từ ngoài màn hình */
+  top: -100%;
+  /* Bắt đầu từ ngoài màn hình */
   left: 0;
   right: 0;
   background: white;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  transform: translateY(2px); /* Di chuyển xuống (80px header + 65px margin) */
+  transform: translateY(2px);
+  /* Di chuyển xuống (80px header + 65px margin) */
 }
 
 /* Xóa animation slideDown cũ */
@@ -445,6 +400,7 @@
   from {
     transform: translateY(-100%);
   }
+
   to {
     transform: translateY(145px);
   }
@@ -455,6 +411,7 @@
   from {
     transform: translateY(145px);
   }
+
   to {
     transform: translateY(-100%);
   }
@@ -462,7 +419,8 @@
 
 /* Thêm padding cho content bên dưới để tránh che mất nội dung */
 .room-category {
-  padding-top: 120px; /* Tăng padding-top lên */
+  padding-top: 120px;
+  /* Tăng padding-top lên */
   margin-top: -90px;
 }
 
@@ -479,7 +437,8 @@
   }
 
   .room-category {
-    padding-top: 90px; /* Giảm padding cho mobile */
+    padding-top: 90px;
+    /* Giảm padding cho mobile */
     margin-top: -70px;
   }
 }
@@ -661,7 +620,8 @@
 
 /* Thêm padding cho content bên dưới để tránh che mất nội dung */
 .room-category {
-  padding-top: 120px; /* Tăng padding-top lên */
+  padding-top: 120px;
+  /* Tăng padding-top lên */
   margin-top: -90px;
 }
 
@@ -678,7 +638,8 @@
   }
 
   .room-category {
-    padding-top: 90px; /* Giảm padding cho mobile */
+    padding-top: 90px;
+    /* Giảm padding cho mobile */
     margin-top: -70px;
   }
 }
@@ -1455,7 +1416,8 @@
 
   .amenity-item span {
     font-size: 0.8rem;
-    max-width: 90px; /* Giới hạn chiều rộng tối đa */
+    max-width: 90px;
+    /* Giới hạn chiều rộng tối đa */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1494,7 +1456,8 @@
 }
 
 .amenities-container.is-collapsed {
-  max-height: 180px; /* Hiển thị khoảng 4 items */
+  max-height: 180px;
+  /* Hiển thị khoảng 4 items */
 }
 
 /* Style cho nút xem thêm */
@@ -1547,7 +1510,8 @@
 }
 
 .amenities-content.is-collapsed {
-  max-height: 400px; /* Chiều cao tương đương với thẻ phòng bên trái */
+  max-height: 400px;
+  /* Chiều cao tương đương với thẻ phòng bên trái */
   mask-image: linear-gradient(to bottom, black 90%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, black 90%, transparent 100%);
 }
@@ -1605,6 +1569,7 @@
     transform: translateY(-100%);
     opacity: 0;
   }
+
   to {
     transform: translateY(0);
     opacity: 1;
@@ -1612,21 +1577,23 @@
 }
 
 /* Thêm padding cho content bên dưới để tránh nhảy layout */
-.filter-section.sticky + .container {
+.filter-section.sticky+.container {
   padding-top: 90px;
 }
 
 /* Mobile styles */
 @media (max-width: 768px) {
   .filter-section.sticky {
-    top: 60px; /* Header thường thấp hơn trên mobile */
+    top: 60px;
+    /* Header thường thấp hơn trên mobile */
   }
 }
 
 /* Xóa các style sticky cũ cho mobile */
 @media (max-width: 768px) {
   .filter-section {
-    position: relative !important; /* Đảm bảo luôn relative trên mobile */
+    position: relative !important;
+    /* Đảm bảo luôn relative trên mobile */
     top: auto !important;
     padding: 1rem 0;
     box-shadow: none;
@@ -1640,7 +1607,7 @@
   }
 
   /* Xóa padding bù trừ không cần thiết trên mobile */
-  .filter-section.sticky + .container {
+  .filter-section.sticky+.container {
     padding-top: 0 !important;
   }
 
@@ -1773,8 +1740,8 @@ export default {
     viewRoomDetails(roomType) {
       this.$router.push({
         name: 'RoomTypeDetail',
-        params: { 
-          type_id: roomType.room_type_id 
+        params: {
+          type_id: roomType.room_type_id
         }
       });
     },

@@ -12,8 +12,10 @@
       <button
         class="navbar-toggler"
         type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#navbarNav"
+        @click="toggleNavbar"
+        aria-controls="navbarNav"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
       >
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -352,7 +354,8 @@ export default {
     return {
       isLoggedIn: false,
       userName: 'Khách hàng',
-      userAvatar: '/images/avt/avt.png'
+      userAvatar: '/images/avt/avt.png',
+      navbarCollapsed: true
     };
   },
   created() {
@@ -365,10 +368,18 @@ export default {
   },
   mounted() {
     window.addEventListener('scroll', this.handleScroll);
+    const navLinks = document.querySelectorAll('.nav-link');
+    navLinks.forEach(link => {
+      link.addEventListener('click', this.closeNavbar);
+    });
   },
   beforeDestroy() {
     this.$emitter.off('login-success');
     window.removeEventListener('scroll', this.handleScroll);
+    const navLinks = document.querySelectorAll('.nav-link');
+    navLinks.forEach(link => {
+      link.removeEventListener('click', this.closeNavbar);
+    });
   },
   methods: {
     checkAuthStatus() {
@@ -459,6 +470,18 @@ export default {
 
         this.$router.push('/');
         alert('Đã đăng xuất');
+      }
+    },
+    toggleNavbar() {
+      const navbarCollapse = document.getElementById('navbarNav');
+      const bsCollapse = new bootstrap.Collapse(navbarCollapse);
+      bsCollapse.toggle();
+    },
+    closeNavbar() {
+      const navbarCollapse = document.getElementById('navbarNav');
+      const bsCollapse = bootstrap.Collapse.getInstance(navbarCollapse);
+      if (bsCollapse) {
+        bsCollapse.hide();
       }
     }
   }
