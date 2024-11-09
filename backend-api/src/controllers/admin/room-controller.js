@@ -356,19 +356,9 @@ exports.getRoomTypeById = async (req, res) => {
   try {
     const { room_type_id } = req.params;
 
-    // Lấy thông tin loại phòng và các tiện nghi đi kèm
+    // Lấy thông tin cơ bản của loại phòng
     const roomType = await db("RoomTypes")
-      .select(
-        "RoomTypes.*",
-        db.raw("GROUP_CONCAT(DISTINCT Amenities.amenity_id) as amenity_ids"),
-        db.raw("GROUP_CONCAT(DISTINCT Amenities.amenity_name) as amenity_names"),
-        db.raw("GROUP_CONCAT(DISTINCT Amenities.description) as amenity_descriptions"),
-        db.raw("GROUP_CONCAT(DISTINCT Amenities.category) as amenity_categories")
-      )
-      .leftJoin("RoomTypeAmenities", "RoomTypes.room_type_id", "RoomTypeAmenities.room_type_id")
-      .leftJoin("Amenities", "RoomTypeAmenities.amenity_id", "Amenities.amenity_id")
       .where("RoomTypes.room_type_id", room_type_id)
-      .groupBy("RoomTypes.room_type_id")
       .first();
 
     if (!roomType) {
@@ -377,23 +367,23 @@ exports.getRoomTypeById = async (req, res) => {
       });
     }
 
-    // Format lại dữ liệu để dễ sử dụng
+    // Lấy danh sách tiện nghi
+    const amenities = await db("RoomTypeAmenities")
+      .select(
+        "Amenities.amenity_id",
+        "Amenities.amenity_name",
+        "Amenities.description",
+        "Amenities.category"
+      )
+      .join("Amenities", "RoomTypeAmenities.amenity_id", "Amenities.amenity_id")
+      .where("RoomTypeAmenities.room_type_id", room_type_id)
+      .orderBy(["Amenities.category", "Amenities.amenity_id"]);
+
+    // Gộp dữ liệu
     const formattedRoomType = {
       ...roomType,
-      amenities: roomType.amenity_ids ? 
-        roomType.amenity_ids.split(',').map((id, index) => ({
-          amenity_id: parseInt(id),
-          amenity_name: roomType.amenity_names.split(',')[index],
-          description: roomType.amenity_descriptions.split(',')[index],
-          category: roomType.amenity_categories.split(',')[index]
-        })) : []
+      amenities: amenities
     };
-
-    // Loại bỏ các trường không cần thiết
-    delete formattedRoomType.amenity_ids;
-    delete formattedRoomType.amenity_names;
-    delete formattedRoomType.amenity_descriptions;
-    delete formattedRoomType.amenity_categories;
 
     res.status(200).json(formattedRoomType);
   } catch (error) {
@@ -679,13 +669,17 @@ exports.deleteRoomType = async (req, res) => {
 //Lấy tiện nghi
 exports.getAmenities = async (req, res) => {
   try {
-    const amenities = await db("Amenities").select("*");
+    const amenities = await db("Amenities")
+      .select("*")
+      .orderBy(["category", "amenity_id"]);
+      
     res.status(200).json(amenities);
   } catch (error) {
     console.error("Error fetching amenities:", error);
-    res
-      .status(500)
-      .json({ message: "Error fetching amenities", error: error.message });
+    res.status(500).json({ 
+      message: "Error fetching amenities", 
+      error: error.message 
+    });
   }
 };
 

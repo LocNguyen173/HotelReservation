@@ -2,7 +2,7 @@ import AdminHome from '../views/dashboard/AdminHome.vue'
 import UserManagement from '../views/users/UserManagement.vue'
 import AdminLogin from '../views/dashboard/AdminLogin.vue'
 import RoomManagement from '../views/rooms/RoomManagement.vue'
-
+import RoomTypeManagement from '../views/rooms/RoomTypeManagement.vue'
 const adminRoutes = [
   {
     path: '/admin/',
@@ -38,12 +38,17 @@ const adminRoutes = [
       requiresAuth: true,
       isAdmin: true
     }
+  },
+  {
+    path: '/admin/room-types',
+    name: 'admin-room-types',
+    component: RoomTypeManagement,
+    meta: {
+      requiresAuth: true,
+      isAdmin: true
+    }
   }
-  // Các route khác có thể thêm sau như:
-  // /admin/rooms
-  // /admin/room-types
-  // /admin/users
-  // /admin/bookings
+  
 ]
 
 

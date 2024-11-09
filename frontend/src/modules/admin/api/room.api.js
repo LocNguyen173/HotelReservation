@@ -84,9 +84,29 @@ const roomApi = {
     return axiosInstance.get('/api/admin/rooms/not-id/room-types');
   },
 
+  // Lấy chi tiết loại phòng theo id
+  getRoomTypeById: (roomTypeId) => {
+    return axiosInstance.get(`/api/admin/rooms/room-types/${roomTypeId}`);
+  },
+
+  // Tạo loại phòng mới
+  createRoomType: (roomTypeData) => {
+    return axiosInstance.post('/api/admin/rooms/not-id/room-types', roomTypeData);
+  },
+
+  // Cập nhật loại phòng
+  updateRoomType: (roomTypeId, roomTypeData) => {
+    return axiosInstance.put(`/api/admin/rooms/room-types/${roomTypeId}`, roomTypeData);
+  },
+
+  // Xóa loại phòng
+  deleteRoomType: (roomTypeId) => {
+    return axiosInstance.delete(`/api/admin/rooms/room-types/${roomTypeId}`);
+  },
+
   // Lấy danh sách tiện nghi
   getAmenities: () => {
-    return axiosInstance.get('/api/admin/rooms/amenities');
+    return axiosInstance.get('/api/admin/rooms/not-id/amenities');
   },
 
   // Lấy lịch sử bảo trì của phòng
