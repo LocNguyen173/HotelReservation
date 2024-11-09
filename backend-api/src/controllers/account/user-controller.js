@@ -1,6 +1,24 @@
 const db = require("../../db/knex");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const {
+  getStorage,
+  ref,
+  uploadBytes,
+  getDownloadURL,
+} = require("firebase/storage");
+const { app } = require("../../config/firebaseConfig");
+
+// Khởi tạo Firebase Storage
+const storage = getStorage(app);
+
+// Hàm để tải ảnh lên Firebase Storage
+async function uploadImageToFirebase(file) {
+  const filename = `${Date.now()}_${file.originalname}`;
+  const storageRef = ref(storage, `user_avatars/${filename}`);
+  await uploadBytes(storageRef, file.buffer);
+  return getDownloadURL(storageRef);
+}
 
 // Lấy tất cả người dùng
 exports.getAllUsers = async (req, res) => {
@@ -101,6 +119,162 @@ exports.createUser = async (req, res) => {
     res
       .status(500)
       .json({ message: "Lỗi khi tạo người dùng", error: error.message });
+  }
+};
+
+// Lấy thông tin người dùng theo ID
+exports.getUserById = async (req, res) => {
+  try {
+    const userId = req.params.id;
+    
+    const user = await db("Users")
+      .select(
+        "user_id",
+        "phone_number",
+        "email",
+        "full_name",
+        "role_id",
+        "created_at",
+        "is_active",
+        "address",
+        "avatar_url"
+      )
+      .where("user_id", userId)
+      .first();
+
+    if (!user) {
+      return res.status(404).json({ message: "Không tìm thấy người dùng" });
+    }
+
+    // Thêm ảnh mặc định nếu avatar_url trống
+    if (!user.avatar_url) {
+      user.avatar_url = "@/assets/images/default-avatar.png"; // Thay thế bằng URL ảnh mặc định của bạn
+    }
+
+    return res.status(200).json(user);
+  } catch (error) {
+    console.error("Lỗi khi lấy thông tin người dùng:", error);
+    return res.status(500).json({
+      message: "Lỗi khi lấy thông tin người dùng",
+      error: error.message,
+    });
+  }
+};
+
+// Cập nhật thông tin người dùng theo ID
+exports.updateUserById = async (req, res) => {
+  try {
+    const userId = req.params.id;
+    const { phone_number, email, full_name, address, password, avatar_url } = req.body;
+
+    // Kiểm tra user có tồn tại không
+    const existingUser = await db("Users").where("user_id", userId).first();
+    if (!existingUser) {
+      return res.status(404).json({ message: "Không tìm thấy người dùng" });
+    }
+
+    // Tạo object chứa các trường cần update
+    const updateData = {};
+
+    // Kiểm tra và thêm các trường được phép cập nhật
+    if (phone_number) {
+      // Kiểm tra số điện thoại đã tồn tại chưa (trừ user hiện tại)
+      const phoneExists = await db("Users")
+        .where("phone_number", phone_number)
+        .whereNot("user_id", userId)
+        .first();
+      if (phoneExists) {
+        return res.status(400).json({ message: "Số điện thoại đã tồn tại" });
+      }
+      updateData.phone_number = phone_number;
+    }
+
+    if (email) {
+      // Kiểm tra email đã tồn tại chưa (trừ user hiện tại)
+      const emailExists = await db("Users")
+        .where("email", email)
+        .whereNot("user_id", userId)
+        .first();
+      if (emailExists) {
+        return res.status(400).json({ message: "Email đã tồn tại" });
+      }
+      updateData.email = email;
+    }
+
+    if (full_name) updateData.full_name = full_name;
+    if (address) updateData.address = address;
+    if (avatar_url) updateData.avatar_url = avatar_url;
+
+    // Nếu có cập nhật mật khẩu
+    if (password) {
+      const hashedPassword = await bcrypt.hash(password, 10);
+      updateData.password_hash = hashedPassword;
+    }
+
+    // Thực hiện cập nhật
+    await db("Users").where("user_id", userId).update(updateData);
+
+    // Lấy thông tin user sau khi cập nhật
+    const updatedUser = await db("Users")
+      .select(
+        "user_id",
+        "phone_number",
+        "email",
+        "full_name",
+        "address",
+        "avatar_url"
+      )
+      .where("user_id", userId)
+      .first();
+
+    return res.status(200).json({
+      message: "Cập nhật thông tin người dùng thành công",
+      user: updatedUser
+    });
+
+  } catch (error) {
+    console.error("Lỗi khi cập nhật thông tin người dùng:", error);
+    return res.status(500).json({
+      message: "Lỗi khi cập nhật thông tin người dùng",
+      error: error.message
+    });
+  }
+};
+
+// Xóa người dùng theo ID (hard delete)
+exports.deleteUserById = async (req, res) => {
+  try {
+    const userId = req.params.id;
+
+    // Kiểm tra user có tồn tại không
+    const existingUser = await db("Users")
+      .where("user_id", userId)
+      .first();
+
+    if (!existingUser) {
+      return res.status(404).json({ message: "Không tìm thấy người dùng" });
+    }
+
+    // Thực hiện xóa hoàn toàn user khỏi database
+    const deletedCount = await db("Users")
+      .where("user_id", userId)
+      .del();
+
+    if (deletedCount === 0) {
+      return res.status(400).json({ message: "Không thể xóa người dùng" });
+    }
+
+    return res.status(200).json({
+      message: "Xóa người dùng thành công",
+      user_id: userId
+    });
+
+  } catch (error) {
+    console.error("Lỗi khi xóa người dùng:", error);
+    return res.status(500).json({
+      message: "Lỗi khi xóa người dùng",
+      error: error.message
+    });
   }
 };
 

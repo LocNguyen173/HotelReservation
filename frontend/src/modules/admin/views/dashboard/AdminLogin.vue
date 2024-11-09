@@ -91,7 +91,7 @@ export default {
           password: password.value
         })
 
-        const { token, role_name, full_name } = response.data
+        const { token, user_id, role_name, full_name } = response.data
 
         // Kiểm tra xem có phải admin không
         if (role_name !== 'Admin') {
@@ -101,6 +101,7 @@ export default {
 
         // Lưu token
         localStorage.setItem('token', token)
+        localStorage.setItem('user_id', user_id)
         localStorage.setItem('role_name', role_name)
         localStorage.setItem('full_name', full_name)
         
