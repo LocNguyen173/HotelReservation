@@ -4,7 +4,7 @@ const bookingApi = {
   // Lấy tất cả bookings
   getAllBookings: async ({ page = 1, perPage = 10, search = '' }) => {
     try {
-      console.log('API Request:', `/api/bookings?page=${page}&perPage=${perPage}&search=${search}`);
+      console.log('API Request params:', { page, perPage, search });
       const response = await axiosInstance.get('/api/bookings', {
         params: {
           page,
@@ -13,12 +13,13 @@ const bookingApi = {
         }
       });
       console.log('Raw API Response:', response);
-      return response.data;
+      console.log('API Response data:', response.data);
+      return response.data.bookings || [];
     } catch (error) {
       console.error('API Error Details:', error.response?.data);
       throw error;
     }
-},
+  },
 
   // Lấy chi tiết một booking
   getBookingDetails: async (bookingId) => {

@@ -1,224 +1,202 @@
 <template>
-  <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <h5 class="mb-0">Danh sách đặt phòng</h5>
-      <div class="d-flex align-items-center">
-        <div class="search-box me-3">
-          <input 
-            type="text" 
-            class="form-control"
-            v-model="search"
-            placeholder="Tìm kiếm..."
-          >
-        </div>
-      </div>
+  <div class="bookings-table">
+    <div class="table-controls d-flex justify-content-between align-items-center">
+      <SearchLayout 
+        placeholder="Tìm kiếm đặt phòng..." 
+        @search="handleSearch"
+      />
+      <RecordsPerPage v-model="perPage" />
     </div>
 
-    <div class="card-body">
-      <div class="table-responsive">
-        <table class="table table-hover">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Tên khách hàng</th>
-              <th>Số điện thoại</th>
-              <th>Số phòng</th>
-              <th>Giá (VNĐ)</th>
-              <th>Trạng thái</th>
-              <th>Thao tác</th>
-            </tr>
-          </thead>
-          <tbody v-if="!loading">
-            <tr v-for="booking in filteredBookings" :key="booking.booking_id">
-              <td>{{ booking.booking_id }}</td>
-              <td>{{ booking.full_name }}</td>
-              <td>{{ booking.phone_number }}</td>
-              <td>{{ booking.room_number }}</td>
-              <td>{{ formatPrice(booking.total_price) }}</td>
-              <td>
-                <span 
-                  class="badge" 
-                  :class="getStatusBadgeClass(booking.booking_status)"
-                >
-                  {{ booking.booking_status }}
-                </span>
-              </td>
-              <td>
-                <button 
-                  class="btn btn-sm btn-info me-2" 
-                  title="Xem chi tiết"
-                  @click="viewDetails(booking.booking_id)"
-                >
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>Tên khách hàng</th>
+            <th>Số điện thoại</th>
+            <th>Số phòng</th>
+            <th>Giá (VNĐ)</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(booking, index) in paginatedBookings" :key="booking.booking_id">
+            <td>{{ calculateIndex(index) }}</td>
+            <td>{{ booking.full_name }}</td>
+            <td>{{ booking.phone_number }}</td>
+            <td>{{ booking.room_number }}</td>
+            <td>{{ formatPrice(booking.total_price) }}</td>
+            <td>
+              <span 
+                class="badge" 
+                :class="getStatusBadgeClass(booking.booking_status)"
+              >
+                {{ booking.booking_status }}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn btn-info btn-sm me-2" @click="viewDetails(booking.booking_id)">
                   <i class="fas fa-eye"></i>
                 </button>
-                <button 
-                  class="btn btn-sm btn-primary" 
-                  title="Chỉnh sửa"
-                  @click="editBooking(booking.booking_id)"
-                >
-                  <i class="fas fa-pencil-alt"></i>
+                <button class="btn btn-warning btn-sm" @click="editBooking(booking.booking_id)">
+                  <i class="fas fa-edit"></i>
                 </button>
-              </td>
-            </tr>
-          </tbody>
-          <tbody v-else>
-            <tr>
-              <td colspan="7" class="text-center">
-                <div class="spinner-border text-primary" role="status">
-                  <span class="visually-hidden">Đang tải...</span>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              </div>
+            </td>
+          </tr>
+          <tr v-if="!paginatedBookings.length">
+            <td colspan="7" class="text-center">Không có dữ liệu</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
+
+    <Pagination 
+      :current-page="currentPage"
+      :total-pages="totalPages"
+      @update:current-page="handlePageChange"
+    />
   </div>
 </template>
 
 <script>
-import bookingApi from '@/modules/admin/api/booking.api';
+import RecordsPerPage from '@/modules/admin/components/shared/RecordsPerPage.vue'
+import SearchLayout from '@/modules/admin/components/shared/SearchLayout.vue'
+import Pagination from '@/modules/admin/components/shared/Pagination.vue'
+import bookingApi from '../../../api/booking.api'
 
 export default {
   name: 'BookingsTable',
-  
-  props: {
-    loading: {
-      type: Boolean,
-      default: false
-    },
-    currentPage: {
-      type: Number,
-      required: true
-    },
-    itemsPerPage: {
-      type: Number,
-      required: true
-    },
-    searchQuery: {
-      type: String,
-      default: ''
-    }
+  components: {
+    RecordsPerPage,
+    SearchLayout,
+    Pagination
   },
-
   data() {
     return {
-      search: '',
       bookings: [],
-    };
-  },
-
-  computed: {
-    filteredBookings() {
-      if (!Array.isArray(this.bookings)) {
-        return [];
-      }
-      return this.bookings.filter(booking => {
-        const searchTerm = this.search.toLowerCase();
-        return (
-          booking.booking_id.toString().includes(searchTerm) ||
-          booking.full_name.toLowerCase().includes(searchTerm) ||
-          booking.phone_number.includes(searchTerm) ||
-          booking.room_number.toString().includes(searchTerm)
-        );
-      });
+      perPage: 10,
+      currentPage: 1,
+      searchQuery: '',
+      loading: false,
+      totalPages: 0,
+      totalBookings: 0
     }
   },
-
-  methods: {
-    async fetchBookings({ page, perPage, search }) {
-      try {
-        console.log('Calling API with params:', { page, perPage, search });
-        const response = await bookingApi.getAllBookings({
-          page,
-          perPage,
-          search
-        });
-        console.log('API Response:', response);
-        
-        // Lấy dữ liệu bookings từ response
-        const bookingsData = response.bookings || [];
-        console.log('Bookings data:', bookingsData);
-        console.log('Total pages:', response.totalPages);
-        
-        this.bookings = Array.isArray(bookingsData) ? bookingsData : [];
-        this.$emit('update:total-pages', response.totalPages || 0);
-      } catch (error) {
-        console.error('API Error:', error);
-        console.error('Error response:', error.response);
-        this.bookings = [];
-        throw error;
-      }
+  computed: {
+    filteredBookings() {
+      console.log('Computing filteredBookings:', this.bookings);
+      return this.bookings;
     },
-
+    paginatedBookings() {
+      console.log('Computing paginatedBookings:', this.filteredBookings);
+      return this.bookings;
+    }
+  },
+  methods: {
+    calculateIndex(index) {
+      return (this.currentPage - 1) * this.perPage + index + 1
+    },
+    formatPrice(price) {
+      return new Intl.NumberFormat('vi-VN', {
+        style: 'currency',
+        currency: 'VND'
+      }).format(price)
+    },
     getStatusBadgeClass(status) {
       const classes = {
         'Pending': 'bg-warning',
         'Confirmed': 'bg-success',
         'Cancelled': 'bg-danger',
         'Completed': 'bg-info'
-      };
-      return classes[status] || 'bg-secondary';
+      }
+      return classes[status] || 'bg-secondary'
     },
-
-    formatPrice(price) {
-      return new Intl.NumberFormat('vi-VN').format(price);
+    handleSearch(query) {
+      this.searchQuery = query
+      this.currentPage = 1
     },
-
+    handlePageChange(page) {
+      this.currentPage = page
+    },
     viewDetails(bookingId) {
-      this.$router.push(`/admin/bookings/${bookingId}`);
+      this.$router.push(`/admin/bookings/${bookingId}`)
     },
-
     editBooking(bookingId) {
-      this.$router.push(`/admin/bookings/${bookingId}/edit`);
+      this.$router.push(`/admin/bookings/${bookingId}/edit`)
     },
-  },
-
-  created() {
-    this.fetchBookings({
-      page: this.currentPage,
-      perPage: this.itemsPerPage,
-      search: this.searchQuery
-    });
-  },
-
-  watch: {
-    currentPage() {
-      this.fetchBookings({
-        page: this.currentPage,
-        perPage: this.itemsPerPage,
-        search: this.searchQuery
-      });
-    },
-    itemsPerPage() {
-      this.fetchBookings({
-        page: 1, // Reset về trang 1 khi thay đổi số lượng item
-        perPage: this.itemsPerPage,
-        search: this.searchQuery
-      });
-    },
-    searchQuery() {
-      this.search = this.searchQuery; // Đồng bộ với local search
-      this.fetchBookings({
-        page: 1,
-        perPage: this.itemsPerPage,
-        search: this.searchQuery
-      });
+    async fetchData() {
+      try {
+        console.log('fetchData called with:', {
+          page: this.currentPage,
+          perPage: this.perPage,
+          search: this.searchQuery
+        });
+        
+        this.loading = true;
+        const response = await bookingApi.getAllBookings({
+          page: this.currentPage,
+          perPage: this.perPage,
+          search: this.searchQuery
+        });
+        
+        console.log('Component received response:', response);
+        
+        this.bookings = response || [];
+        console.log('Updated bookings state:', this.bookings);
+        
+      } catch (error) {
+        console.error('Component error:', error);
+        this.$toast?.error('Không thể tải danh sách đặt phòng');
+        this.bookings = [];
+      } finally {
+        this.loading = false;
+      }
     }
   },
-};
+  created() {
+    this.fetchData()
+  },
+  watch: {
+    currentPage() {
+      this.fetchData()
+    },
+    perPage() {
+      this.currentPage = 1
+      this.fetchData()
+    }
+  }
+}
 </script>
 
 <style scoped>
-.search-box {
-  width: 300px;
+.bookings-table {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.table-controls {
+  margin-bottom: 1rem;
+}
+
+.action-buttons {
+  white-space: nowrap;
+}
+
+.action-buttons button {
+  padding: 0.25rem 0.5rem;
+}
+
+.action-buttons i {
+  font-size: 14px;
 }
 
 .badge {
   padding: 0.5em 0.8em;
-}
-
-.btn i {
-  font-size: 0.875rem;
 }
 </style>

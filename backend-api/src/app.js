@@ -33,6 +33,7 @@ const userRoutes = require("./routes/account/user-route");
 const bookingRoutes = require("./routes/customer/booking-route");
 const roomCustomerRoutes = require("./routes/customer/room-customer-route");
 const bookingAdminRoutes = require("./routes/admin/booking-route");
+const statRoutes = require("./routes/admin/stat-route");
 
 // admin
 const adminRoomRoutes = require("./routes/admin/room-route");
@@ -51,6 +52,8 @@ app.use("/api/users", userRoutes);
 app.use("/api/bookings", bookingRoutes);
 //Route de khach hang chon phong
 app.use("/api/customer", roomCustomerRoutes);
+
+app.use("/api/admin/dashboard-stats", statRoutes);
 
 app.use('/api/auth', googleAuthRoutes);
 

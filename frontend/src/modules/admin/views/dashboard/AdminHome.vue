@@ -8,43 +8,31 @@
         </div>
 
         <div class="stats-cards">
-          <div class="stat-card">
-            <div class="stat-icon">
-              <i class="fas fa-bed"></i>
-            </div>
+          <div class="stat-card" @click="$router.push('/admin/rooms')" style="cursor: pointer">
             <div class="stat-info">
-              <h3>50</h3>
+              <h3>{{ stats.totalRooms }}</h3>
               <p>Tổng số phòng</p>
             </div>
           </div>
 
-          <div class="stat-card">
-            <div class="stat-icon">
-              <i class="fas fa-calendar-check"></i>
-            </div>
+          <div class="stat-card" @click="$router.push('/admin/bookings')" style="cursor: pointer">
             <div class="stat-info">
-              <h3>30</h3>
+              <h3>{{ stats.todayBookings }}</h3>
               <p>Đặt phòng hôm nay</p>
             </div>
           </div>
 
-          <div class="stat-card">
-            <div class="stat-icon">
-              <i class="fas fa-users"></i>
-            </div>
+          <div class="stat-card" @click="$router.push('/admin/users')" style="cursor: pointer">
             <div class="stat-info">
-              <h3>120</h3>
-              <p>Khách hàng</p>
+              <h3>{{ stats.totalCustomers }}</h3>
+              <p>Tổng khách hàng</p>
             </div>
           </div>
 
           <div class="stat-card">
-            <div class="stat-icon">
-              <i class="fas fa-money-bill-wave"></i>
-            </div>
             <div class="stat-info">
-              <h3>15.5M</h3>
-              <p>Doanh thu tháng</p>
+              <h3>{{ formatCurrency(stats.lastMonthRevenue) }}</h3>
+              <p>Doanh thu tháng trước</p>
             </div>
           </div>
         </div>
@@ -59,11 +47,46 @@
 
 <script>
 import AdminLayout from '../../components/shared/AdminLayout.vue'
+import { ref, onMounted } from 'vue'
 
 export default {
   name: 'AdminHome',
   components: {
     AdminLayout
+  },
+  setup() {
+    const stats = ref({
+      totalRooms: 0,
+      todayBookings: 0,
+      totalCustomers: 0,
+      lastMonthRevenue: 0
+    })
+
+    const formatCurrency = (value) => {
+      return new Intl.NumberFormat('vi-VN', {
+        style: 'currency',
+        currency: 'VND'
+      }).format(value)
+    }
+
+    const fetchDashboardStats = async () => {
+      try {
+        const response = await fetch('/api/admin/dashboard-stats')
+        const data = await response.json()
+        stats.value = data
+      } catch (error) {
+        console.error('Lỗi khi tải dữ liệu:', error)
+      }
+    }
+
+    onMounted(() => {
+      fetchDashboardStats()
+    })
+
+    return {
+      stats,
+      formatCurrency
+    }
   }
 }
 </script>

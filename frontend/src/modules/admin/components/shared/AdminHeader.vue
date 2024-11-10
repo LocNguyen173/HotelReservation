@@ -5,10 +5,11 @@
     </div>
 
     <div class="header-left">
-      <div class="search-box">
-        <i class="fas fa-search"></i>
-        <input type="text" placeholder="Tìm kiếm..." v-model="searchQuery">
+      <div class="hotel-name">
+        <span class="hotel-text neon-text" style="font-size: 24px; font-weight: 700; color: #2196F3;">Sheraton</span>
+        <span class="highlight neon-text" style="font-size: 24px; font-weight: 700; color: #FFC107;">Hotel</span>
       </div>
+  
     </div>
 
     <div class="header-right">
@@ -243,4 +244,35 @@ export default {
   opacity: 1;
   visibility: visible;
 }
+
+/* .neon-text {
+  position: relative;
+  overflow: hidden;
+}
+.neon-text::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.8),
+    transparent
+  );
+  animation: neon-slide 3s infinite;
+}
+@keyframes neon-slide {
+  0% {
+    left: -100%;
+  }
+  50% {
+    left: 100%;
+  }
+  100% {
+    left: 100%;
+  }
+} */
 </style>
