@@ -4,7 +4,13 @@ const knex = require("../../db/knex");
 exports.getAllBookings = async (req, res) => {
   try {
     const bookings = await knex("Bookings")
-      .select("Bookings.*", "Users.full_name", "Rooms.room_number")
+      .select(
+        "Bookings.*",
+        "Users.full_name",
+        "Users.phone_number",
+        "Rooms.room_number",
+        "Rooms.status as room_status"
+      )
       .leftJoin("Users", "Bookings.user_id", "Users.user_id")
       .leftJoin("Rooms", "Bookings.room_id", "Rooms.room_id");
     res.status(200).json(bookings);
@@ -15,11 +21,12 @@ exports.getAllBookings = async (req, res) => {
       .json({ message: "Error fetching bookings", error: error.message });
   }
 };
+
 exports.getBookingDetails = async (req, res) => {
   const { booking_id } = req.params;
   try {
     const booking = await knex("Bookings")
-      .select("Bookings.*", "Users.full_name", "Rooms.room_number")
+      .select("Bookings.*", "Users.full_name", "Rooms.room_number", "Users.phone_number", "Rooms.status as room_status")
       .leftJoin("Users", "Bookings.user_id", "Users.user_id")
       .leftJoin("Rooms", "Bookings.room_id", "Rooms.room_id")
       .where("Bookings.booking_id", booking_id)

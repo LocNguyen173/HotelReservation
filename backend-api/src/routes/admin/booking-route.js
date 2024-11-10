@@ -3,7 +3,7 @@ const router = express.Router();
 const bookingController = require('../../controllers/admin/booking-controller');
 
 // Route để admin xem tất cả các đặt phòng
-router.get('/admin/bookings', bookingController.getAllBookings);
+router.get('/', bookingController.getAllBookings);
 
 // Route để admin xem chi tiết đặt phòng
 router.get('/admin/bookings/:booking_id', bookingController.getBookingDetails);
