@@ -73,6 +73,9 @@ import { Modal } from 'bootstrap'
 
 export default {
   name: 'AddRoomTypeForm',
+  components: {
+    AmenitySelector
+  },
   data() {
     return {
       formData: {
@@ -135,6 +138,7 @@ export default {
     },
     show() {
       this.modal.show()
+      this.fetchAmenities()
     },
     hide() {
       this.modal.hide()

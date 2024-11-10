@@ -147,9 +147,9 @@ exports.getUserById = async (req, res) => {
     }
 
     // Thêm ảnh mặc định nếu avatar_url trống
-    if (!user.avatar_url) {
-      user.avatar_url = "@/assets/images/default-avatar.png"; // Thay thế bằng URL ảnh mặc định của bạn
-    }
+    // if (!user.avatar_url) {
+    //   user.avatar_url = "@/shared/assets/images/default-avatar.png"; // Thay thế bằng URL ảnh mặc định của bạn
+    // }
 
     return res.status(200).json(user);
   } catch (error) {
@@ -165,7 +165,8 @@ exports.getUserById = async (req, res) => {
 exports.updateUserById = async (req, res) => {
   try {
     const userId = req.params.id;
-    const { phone_number, email, full_name, address, password, avatar_url } = req.body;
+    const { phone_number, email, full_name, address, password } = req.body;
+    // const avatar_url = req.file ? await uploadImageToFirebase(req.file) : null;
 
     // Kiểm tra user có tồn tại không
     const existingUser = await db("Users").where("user_id", userId).first();
@@ -203,7 +204,10 @@ exports.updateUserById = async (req, res) => {
 
     if (full_name) updateData.full_name = full_name;
     if (address) updateData.address = address;
-    if (avatar_url) updateData.avatar_url = avatar_url;
+    if (req.file) {
+      const avatarUrl = await uploadImageToFirebase(req.file);
+      updateData.avatar_url = avatarUrl;
+    }
 
     // Nếu có cập nhật mật khẩu
     if (password) {
@@ -236,6 +240,33 @@ exports.updateUserById = async (req, res) => {
     console.error("Lỗi khi cập nhật thông tin người dùng:", error);
     return res.status(500).json({
       message: "Lỗi khi cập nhật thông tin người dùng",
+      error: error.message
+    });
+  }
+};
+
+exports.updateUserAvatar = async (req, res) => {
+  try {
+    const userId = req.params.id;
+    
+    if (!req.file) {
+      return res.status(400).json({ message: "Không tìm thấy file ảnh" });
+    }
+
+    const avatarUrl = await uploadImageToFirebase(req.file);
+    
+    await db("Users")
+      .where("user_id", userId)
+      .update({ avatar_url: avatarUrl });
+
+    return res.status(200).json({
+      message: "Cập nhật avatar thành công",
+      avatar_url: avatarUrl
+    });
+  } catch (error) {
+    console.error("Lỗi khi cập nhật avatar:", error);
+    return res.status(500).json({
+      message: "Lỗi khi cập nhật avatar",
       error: error.message
     });
   }

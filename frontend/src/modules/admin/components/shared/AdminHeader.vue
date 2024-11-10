@@ -14,9 +14,9 @@
     <div class="header-right">
       <div class="header-icons">
         <!-- Biểu tượng người dùng -->
-        <div class="icon-item" data-tooltip="Thông tin tài khoản">
+        <router-link to="/admin/edit-profile" class="icon-item" data-tooltip="Thông tin tài khoản" style="text-decoration: none">
           <i class="fas fa-user"></i>
-        </div>
+        </router-link>
         
         <!-- Biểu tượng giao diện tối -->
         <div class="icon-item" 

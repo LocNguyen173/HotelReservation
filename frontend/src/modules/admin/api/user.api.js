@@ -9,8 +9,20 @@ export const userApi = {
     return axiosInstance.post('/api/users/create', userData)
   },
 
-  updateUser(userId, userData) {
-    return axiosInstance.put(`/api/users/${userId}`, userData)
+  getUserById(userId) {
+    return axiosInstance.get(`/api/users/${userId}`)
+  },
+
+  updateAvatar(userId, formData) {
+    return axiosInstance.put(`/api/users/${userId}/avatar`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    })
+  },
+  
+  updateUser(userId, data) {
+    return axiosInstance.put(`/api/users/${userId}`, data)
   },
 
   deleteUser(userId) {

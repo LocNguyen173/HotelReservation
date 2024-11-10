@@ -3,6 +3,8 @@ import UserManagement from '../views/users/UserManagement.vue'
 import AdminLogin from '../views/dashboard/AdminLogin.vue'
 import RoomManagement from '../views/rooms/RoomManagement.vue'
 import RoomTypeManagement from '../views/rooms/RoomTypeManagement.vue'
+import AdminEditProfile from '../views/users/AdminEditProfile.vue'
+
 const adminRoutes = [
   {
     path: '/admin/',
@@ -43,6 +45,15 @@ const adminRoutes = [
     path: '/admin/room-types',
     name: 'admin-room-types',
     component: RoomTypeManagement,
+    meta: {
+      requiresAuth: true,
+      isAdmin: true
+    }
+  },
+  {
+    path: '/admin/edit-profile',
+    name: 'admin-edit-profile',
+    component: AdminEditProfile,
     meta: {
       requiresAuth: true,
       isAdmin: true
