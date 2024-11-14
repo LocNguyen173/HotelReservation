@@ -1,22 +1,34 @@
 import axiosInstance from '@/shared/utils/axios';
 
 const bookingApi = {
-  // Lấy tất cả bookings
   getAllBookings: async ({ page = 1, perPage = 10, search = '' }) => {
     try {
-      console.log('API Request params:', { page, perPage, search });
-      const response = await axiosInstance.get('/api/bookings', {
+      console.log('Calling API with params:', { page, perPage, search });
+      
+      const response = await axiosInstance.get('/api/admin/bookings', {
         params: {
           page,
           perPage,
           search
         }
       });
-      console.log('Raw API Response:', response);
-      console.log('API Response data:', response.data);
-      return response.data.bookings || [];
+      
+      console.log('Raw API response:', response.data);
+      
+      if (!response.data) {
+        throw new Error('No data received from API');
+      }
+
+      return {
+        bookings: response.data.bookings || [],
+        totalPages: response.data.totalPages || 0,
+        totalBookings: response.data.totalBookings || 0,
+        currentPage: response.data.currentPage || 1
+      };
+      
     } catch (error) {
-      console.error('API Error Details:', error.response?.data);
+      console.error('API Error:', error);
+      console.error('Error Response:', error.response?.data);
       throw error;
     }
   },

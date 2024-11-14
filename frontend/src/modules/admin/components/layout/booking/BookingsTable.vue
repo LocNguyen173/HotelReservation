@@ -87,18 +87,13 @@ export default {
     }
   },
   computed: {
-    filteredBookings() {
-      console.log('Computing filteredBookings:', this.bookings);
-      return this.bookings;
-    },
     paginatedBookings() {
-      console.log('Computing paginatedBookings:', this.filteredBookings);
       return this.bookings;
     }
   },
   methods: {
     calculateIndex(index) {
-      return (this.currentPage - 1) * this.perPage + index + 1
+      return (this.currentPage - 1) * this.perPage + index + 1;
     },
     formatPrice(price) {
       return new Intl.NumberFormat('vi-VN', {
@@ -130,23 +125,31 @@ export default {
     },
     async fetchData() {
       try {
-        console.log('fetchData called with:', {
+        this.loading = true;
+        console.log('Fetching data with params:', {
           page: this.currentPage,
           perPage: this.perPage,
           search: this.searchQuery
         });
-        
-        this.loading = true;
+
         const response = await bookingApi.getAllBookings({
           page: this.currentPage,
           perPage: this.perPage,
           search: this.searchQuery
         });
         
-        console.log('Component received response:', response);
-        
-        this.bookings = response || [];
-        console.log('Updated bookings state:', this.bookings);
+        console.log('API Response:', response); // Debug log
+
+        if (response && Array.isArray(response.bookings)) {
+          this.bookings = response.bookings;
+          this.totalPages = response.totalPages || 0;
+          this.totalBookings = response.totalBookings || 0;
+        } else {
+          console.error('Invalid response structure:', response);
+          this.bookings = [];
+          this.totalPages = 0;
+          this.totalBookings = 0;
+        }
         
       } catch (error) {
         console.error('Component error:', error);

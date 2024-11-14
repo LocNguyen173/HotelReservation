@@ -43,7 +43,7 @@ const googleAuthRoutes = require('./routes/auth/google-route');
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // Use routes
-app.use('/api', bookingAdminRoutes);
+app.use("/api", bookingAdminRoutes);
 
 app.use("/api/admin/rooms", adminRoomRoutes);
 

@@ -4,26 +4,33 @@ const knex = require("../../db/knex");
 exports.getAllBookings = async (req, res) => {
   try {
     const { page = 1, perPage = 10, search = '' } = req.query;
-    console.log('Controller received params:', { page, perPage, search });
+    console.log('\n=== API CALL DETAILS ===');
+    console.log('1. Request Parameters:', { page, perPage, search });
     
-    const query = knex("Bookings")
+    let query = knex("Bookings")
       .select(
         "Bookings.*",
-        "Users.full_name",
+        "Users.full_name", 
         "Users.phone_number",
         "Rooms.room_number",
         "Rooms.status as room_status"
       )
       .leftJoin("Users", "Bookings.user_id", "Users.user_id")
       .leftJoin("Rooms", "Bookings.room_id", "Rooms.room_id");
-    
-    console.log('SQL Query:', query.toString());
+
+    // In ra câu SQL query
+    console.log('\n2. Generated SQL Query:');
+    console.log(query.toString());
     
     const bookings = await query;
-    console.log('Raw DB results:', bookings);
     
-    if (!bookings) {
-      console.log('No bookings found in DB');
+    // In ra kết quả từ database
+    console.log('\n3. Raw Database Results:');
+    console.log('Total records found:', bookings.length);
+    console.log('First record sample:', bookings[0]);
+    
+    if (!bookings || bookings.length === 0) {
+      console.log('\n4. No Data Found');
       return res.status(200).json({
         bookings: [],
         currentPage: parseInt(page),
@@ -36,25 +43,33 @@ exports.getAllBookings = async (req, res) => {
     const totalPages = Math.ceil(totalBookings / perPage);
     const paginatedBookings = bookings.slice((page - 1) * perPage, page * perPage);
 
-    console.log('Sending response:', {
-      bookingsCount: paginatedBookings.length,
-      totalBookings,
-      totalPages,
-      firstBooking: paginatedBookings[0]
-    });
-
-    res.status(200).json({
+    const response = {
       bookings: paginatedBookings,
       currentPage: parseInt(page),
       totalPages,
       totalBookings
-    });
+    };
+
+    // In ra response cuối cùng
+    console.log('\n4. Final Response Structure:');
+    console.log('- Total Bookings:', totalBookings);
+    console.log('- Total Pages:', totalPages);
+    console.log('- Current Page:', page);
+    console.log('- Records in current page:', paginatedBookings.length);
+    console.log('\n=== END API CALL ===\n');
+
+    res.status(200).json(response);
+    
   } catch (error) {
+    console.error("\n=== API ERROR ===");
     console.error("Error details:", error);
-    console.error("Error stack:", error.stack);
-    res
-      .status(500)
-      .json({ message: "Error fetching bookings", error: error.message });
+    console.error("Stack trace:", error.stack);
+    console.error("=== END ERROR ===\n");
+    
+    res.status(500).json({ 
+      message: "Error fetching bookings", 
+      error: error.message 
+    });
   }
 };
 
