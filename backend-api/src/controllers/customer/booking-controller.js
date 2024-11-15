@@ -50,7 +50,7 @@ exports.createBooking = async (req, res) => {
       check_out_date,
       number_of_guests,
       guest_info,
-      services = [] // Mảng các dịch vụ được chọn
+      services = [] 
     } = req.body;
 
     // Validate dữ liệu đầu vào
@@ -89,14 +89,23 @@ exports.createBooking = async (req, res) => {
       throw new Error('Không có phòng trống cho thời gian này');
     }
 
+    // Lọc bỏ service có id = 0 và chuyển đổi sang số
+    const validServices = services.filter(service => service.service_id > 0)
+                                .map(service => ({
+                                  ...service,
+                                  service_id: Number(service.service_id)
+                                }));
+
     // Tính tổng tiền dịch vụ
     let totalServicePrice = 0;
-    if (services.length > 0) {
-      const serviceDetails = await trx('Services')
-        .whereIn('service_id', services.map(s => s.service_id))
+    let serviceDetails = [];
+    
+    if (validServices.length > 0) {
+      serviceDetails = await trx('Services')
+        .whereIn('service_id', validServices.map(s => s.service_id))
         .select('service_id', 'price');
       
-      totalServicePrice = services.reduce((total, service) => {
+      totalServicePrice = validServices.reduce((total, service) => {
         const serviceDetail = serviceDetails.find(s => s.service_id === service.service_id);
         return total + (serviceDetail?.price || 0) * service.quantity;
       }, 0);
@@ -128,12 +137,11 @@ exports.createBooking = async (req, res) => {
     });
 
     // Lưu các dịch vụ đã chọn
-    if (services.length > 0) {
-      const bookingServices = services.map(service => ({
+    if (validServices.length > 0) {
+      const bookingServices = validServices.map(service => ({
         booking_id: bookingId,
         service_id: service.service_id,
-        quantity: service.quantity,
-        price: serviceDetails.find(s => s.service_id === service.service_id)?.price || 0
+        quantity: service.quantity
       }));
       
       await trx('BookingServices').insert(bookingServices);
