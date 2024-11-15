@@ -45,6 +45,12 @@ const clientRoutes = [
         path: 'auth/callback',
         name: 'GoogleCallback',
         component: () => import('../views/auth/GoogleCallback.vue')
+      },
+      {
+        path:'/bookings/:id',
+        name: 'BookingDetails',
+        component: () => import('../views/bookings/BookingHistory.vue'),
+        meta: { requiresAuth: true }
       }
     ]
   }

@@ -63,7 +63,7 @@
           <li class="nav-item ms-lg-3">
             <router-link
               class="btn btn-book-nav"
-              to="/booking"
+              to="/bookings"
             >
               Đặt phòng
             </router-link>

@@ -19,7 +19,20 @@ import 'sweetalert2/dist/sweetalert2.min.css';
 const app = createApp(App);
 const vuetify = createVuetify()
 app.use(router);
-app.use(Toast);
+app.use(Toast, {
+  position: "top-right",
+  timeout: 3000,
+  closeOnClick: true,
+  pauseOnFocusLoss: true,
+  pauseOnHover: true,
+  draggable: true,
+  draggablePercent: 0.6,
+  showCloseButtonOnHover: false,
+  hideProgressBar: true,
+  closeButton: "button",
+  icon: true,
+  rtl: false
+});
 app.use(vuetify);
 app.directive('click-outside', clickOutside);
 app.config.globalProperties.$emitter = emitter;
