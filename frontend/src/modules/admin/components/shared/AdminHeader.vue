@@ -45,9 +45,26 @@ export default {
     }
   },
   methods: {
-    handleLogout() {
-      // Xử lý đăng xuất
-      this.$router.push('/admin/login');
+    async handleLogout() {
+      try {
+        // 1. Xóa token và thông tin admin từ localStorage
+        localStorage.removeItem('token');
+        localStorage.removeItem('userFullName');
+        localStorage.removeItem('userAvatar');
+        localStorage.removeItem('darkMode');
+
+        // 2. Emit event để các component khác cập nhật
+        this.$emitter.emit('admin-logged-out');
+
+        // 3. Chuyển về trang login
+        await this.$router.push('/admin/login');
+
+      } catch (error) {
+        console.error('Lỗi đăng xuất:', error);
+        // Đảm bảo xóa token ngay cả khi có lỗi
+        localStorage.clear();
+        this.$router.push('/admin/login');
+      }
     },
     toggleDarkMode() {
       this.isDarkMode = !this.isDarkMode;
