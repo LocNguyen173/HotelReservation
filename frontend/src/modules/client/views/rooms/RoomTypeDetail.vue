@@ -106,7 +106,7 @@
               <div class="current-price">
                 <div class="price-tag">
                   {{ formatPrice(roomType.base_price) }}
-                  <span class="per-night">/ đêm</span>
+                  <span class="per-night">/Đêm</span>
                 </div>
               </div>
               <div class="discount-badge" v-if="hasDiscount">
@@ -1281,6 +1281,7 @@ import axios from 'axios';
 import BookingModal from '@/components/booking/BookingModal.vue'
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css';
+import Swal from 'sweetalert2';
 
 export default {
   name: 'RoomTypeDetail',
@@ -1492,11 +1493,34 @@ export default {
         this.isLoading = true;
         
         // Kiểm tra availability trước
-        if (!await this.checkAvailability()) {
-          this.$toast.error('Phòng đã hết trong thời gian bạn chọn');
+        const response = await axios.get(`/api/customer/room-types/${this.roomType.room_type_id}/availability`, {
+          params: {
+            check_in: this.checkInDate,
+            check_out: this.checkOutDate
+          }
+        });
+
+        if (!response.data.available) {
+          await Swal.fire({
+            title: 'Không có phòng trống!',
+            html: `
+              <div class="text-left">
+                <p>Rất tiếc, tất cả các phòng loại "${this.roomType.type_name}" đã được đặt trong khoảng thời gian bạn chọn.</p>
+                <p class="mt-2">Vui lòng:</p>
+                <ul class="text-left">
+                  <li>Chọn ngày khác</li>
+                  <li>Hoặc xem các loại phòng khác</li>
+                </ul>
+              </div>
+            `,
+            icon: 'warning',
+            confirmButtonText: 'Đã hiểu',
+            confirmButtonColor: '#2E7D32'
+          });
           return;
         }
-        
+
+        // Nếu có phòng trống, tiếp tục đặt phòng
         const bookingData = {
           room_type_id: this.roomType.room_type_id,
           check_in_date: this.checkInDate,
@@ -1520,12 +1544,20 @@ export default {
           };
         }
 
-        const response = await axios.post('/api/bookings', bookingData);
+        const bookingResponse = await axios.post('/api/bookings', bookingData);
 
-        if (response.data) {
-          this.$toast.success('Đặt phòng thành công!');
-          this.$router.push(`/bookings/${response.data.booking_id}`);
+        if (bookingResponse.data) {
+          await Swal.fire({
+            title: 'Đặt phòng thành công!',
+            text: 'Cảm ơn bạn đã đặt phòng. Chúng tôi sẽ xử lý yêu cầu của bạn sớm nhất.',
+            icon: 'success',
+            confirmButtonText: 'Xem chi tiết đặt phòng',
+            confirmButtonColor: '#2E7D32'
+          });
+          
+          this.$router.push(`/bookings/${bookingResponse.data.booking_id}`);
         }
+
       } catch (error) {
         console.error('Error booking room:', error);
         let errorMessage = 'Có lỗi xảy ra khi đặt phòng';
@@ -1536,7 +1568,13 @@ export default {
           errorMessage = error.message;
         }
         
-        this.$toast.error(errorMessage);
+        await Swal.fire({
+          title: 'Lỗi!',
+          text: errorMessage,
+          icon: 'error',
+          confirmButtonText: 'Đóng',
+          confirmButtonColor: '#D32F2F'
+        });
       } finally {
         this.isLoading = false;
       }

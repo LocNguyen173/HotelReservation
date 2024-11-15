@@ -13,6 +13,7 @@ import 'bootstrap'
 import clickOutside from '@/shared/utils/click-outside'
 // import VueDatePicker from '@vuepic/vue-datepicker';
 // import '@vuepic/vue-datepicker/dist/main.css'
+import 'sweetalert2/dist/sweetalert2.min.css';
 
 
 const app = createApp(App);
