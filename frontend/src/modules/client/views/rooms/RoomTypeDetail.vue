@@ -105,8 +105,9 @@
             <div class="price-section">
               <div class="current-price">
                 <div class="price-tag">
-                  {{ formatPrice(roomType.base_price) }}
-                  <span class="per-night">/Đêm</span>
+                  <span class="currency">₫</span>
+                  <span class="amount">{{ formatPriceDisplay(roomType.base_price) }}</span>
+                  <span class="per-night">/đêm</span>
                 </div>
               </div>
               <div class="discount-badge" v-if="hasDiscount">
@@ -363,8 +364,10 @@
                   class="book-now-btn" 
                   :disabled="!isValidBooking || isLoading"
                 >
-                  <span v-if="!isLoading">Xác nhận đặt phòng</span>
-                  <div v-else class="loading-spinner"></div>
+                  <div class="btn-content">
+                    <span v-if="!isLoading">Đặt phòng ngay</span>
+                    <div v-else class="spinner"></div>
+                  </div>
                 </button>
               </form>
             </div>
@@ -501,25 +504,65 @@
 }
 
 .price-section {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid rgba(229,231,235,0.5);
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: linear-gradient(145deg, #1a4d2e08, #1a4d2e15);
+  border-radius: 12px;
 }
 
 .current-price {
-  .price-tag {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.price-tag {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.currency {
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #1a4d2e;
+}
+
+.amount {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #1a4d2e;
+  letter-spacing: -0.5px;
+}
+
+.per-night {
+  font-size: 1rem;
+  color: #6b7280;
+  font-weight: 400;
+  margin-left: 0.25rem;
+}
+
+/* Animation khi giá thay đổi */
+.price-tag {
+  transition: all 0.3s ease;
+}
+
+.price-tag:hover {
+  transform: scale(1.02);
+}
+
+@media (max-width: 768px) {
+  .amount {
     font-size: 2rem;
-    font-weight: 700;
-    color: #1a4d2e;
-    
-    .per-night {
-      font-size: 1rem;
-      color: #6b7280;
-      font-weight: 400;
-    }
+  }
+  
+  .currency {
+    font-size: 1.25rem;
+  }
+  
+  .per-night {
+    font-size: 0.9rem;
   }
 }
 
@@ -746,42 +789,44 @@
 .book-now-btn {
   width: 100%;
   padding: 1rem;
-  background: linear-gradient(135deg, #1a4d2e 0%, #2d8a4e 100%);
+  background: #1a4d2e;
   color: white;
   border: none;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  
-  &:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(26,77,46,0.2);
-  }
-  
-  &:disabled {
-    background: #e5e7eb;
-    cursor: not-allowed;
-  }
+  position: relative;
 }
 
-.loading-spinner {
+.book-now-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.btn-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.spinner {
   width: 20px;
   height: 20px;
-  border: 2px solid #fff;
-  border-top-color: transparent;
+  border: 2px solid transparent;
+  border-top-color: white;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
 
-@keyframes pulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-  100% { transform: scale(1); }
-}
-
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .overview-section {
@@ -1597,6 +1642,13 @@ export default {
         console.error('Error fetching user info:', error);
         this.$toast.error('Không thể lấy thông tin cá nhân');
       }
+    },
+
+    formatPriceDisplay(price) {
+      return new Intl.NumberFormat('vi-VN', {
+        maximumFractionDigits: 0,
+        minimumFractionDigits: 0
+      }).format(price);
     }
   },
 
