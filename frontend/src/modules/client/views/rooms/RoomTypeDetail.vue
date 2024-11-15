@@ -308,6 +308,56 @@
                   </div>
                 </div>
 
+                <div class="form-group" v-else>
+                  <div class="user-booking-info">
+                    <div class="input-group">
+                      <label>Họ và tên *</label>
+                      <div class="input-with-action">
+                        <input 
+                          type="text" 
+                          v-model="bookingForm.fullName" 
+                          placeholder="Nhập họ và tên"
+                          required
+                          class="form-input"
+                        >
+                        <button 
+                          type="button" 
+                          @click="useUserInfo" 
+                          class="use-profile-btn"
+                          v-if="!hasUsedProfile"
+                        >
+                          Dùng thông tin cá nhân
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="input-group">
+                      <label>Số điện thoại *</label>
+                      <div class="input-with-action">
+                        <input 
+                          type="tel" 
+                          v-model="bookingForm.phoneNumber"
+                          placeholder="Nhập số điện thoại"
+                          required
+                          class="form-input"
+                        >
+                      </div>
+                    </div>
+
+                    <div class="input-group">
+                      <label>Email</label>
+                      <div class="input-with-action">
+                        <input 
+                          type="email"
+                          v-model="bookingForm.email"
+                          placeholder="Nhập email"
+                          class="form-input"
+                        >
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 <button 
                   type="submit" 
                   class="book-now-btn" 
@@ -1185,6 +1235,36 @@
   background: #9ca3af;
   cursor: not-allowed;
 }
+
+.input-with-action {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.use-profile-btn {
+  padding: 0.5rem 1rem;
+  background: #1a4d2e;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+}
+
+.use-profile-btn:hover {
+  background: #15392a;
+}
+
+.user-booking-info {
+  background: #f8fafc;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
 </style>
 <script>
 // Import Swiper Vue.js components
@@ -1230,7 +1310,8 @@ export default {
         email: ''
       },
       availableServices: [],
-      isLoading: false
+      isLoading: false,
+      hasUsedProfile: false
     }
   },
 
@@ -1410,11 +1491,18 @@ export default {
       try {
         this.isLoading = true;
         
+        // Kiểm tra availability trước
+        if (!await this.checkAvailability()) {
+          this.$toast.error('Phòng đã hết trong thời gian bạn chọn');
+          return;
+        }
+        
         const bookingData = {
           room_type_id: this.roomType.room_type_id,
           check_in_date: this.checkInDate,
           check_out_date: this.checkOutDate,
           number_of_guests: this.guests,
+          total_price: this.calculateFinalPrice,
           services: Object.entries(this.selectedServices)
             .filter(([_, quantity]) => quantity > 0)
             .map(([service_id, quantity]) => ({
@@ -1423,6 +1511,7 @@ export default {
             }))
         };
 
+        // Thêm thông tin khách không đăng nhập
         if (!this.isLoggedIn) {
           bookingData.guest_info = {
             full_name: this.bookingForm.fullName,
@@ -1431,7 +1520,7 @@ export default {
           };
         }
 
-        const response = await axios.post('/api/customer/bookings', bookingData);
+        const response = await axios.post('/api/bookings', bookingData);
 
         if (response.data) {
           this.$toast.success('Đặt phòng thành công!');
@@ -1439,9 +1528,36 @@ export default {
         }
       } catch (error) {
         console.error('Error booking room:', error);
-        this.$toast.error(error.response?.data?.message || 'Có lỗi xảy ra khi đặt phòng');
+        let errorMessage = 'Có lỗi xảy ra khi đặt phòng';
+        
+        if (error?.response?.data?.message) {
+          errorMessage = error.response.data.message;
+        } else if (error?.message) {
+          errorMessage = error.message;
+        }
+        
+        this.$toast.error(errorMessage);
       } finally {
         this.isLoading = false;
+      }
+    },
+
+    async useUserInfo() {
+      try {
+        const response = await axios.get('/api/customer/user-booking-info');
+        const userInfo = response.data;
+        
+        this.bookingForm = {
+          fullName: userInfo.full_name,
+          phoneNumber: userInfo.phone_number,
+          email: userInfo.email || ''
+        };
+        
+        this.hasUsedProfile = true;
+        this.$toast.success('Đã điền thông tin từ hồ sơ');
+      } catch (error) {
+        console.error('Error fetching user info:', error);
+        this.$toast.error('Không thể lấy thông tin cá nhân');
       }
     }
   },

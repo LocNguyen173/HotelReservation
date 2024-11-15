@@ -246,3 +246,71 @@ exports.getRoomTypeDetail = async (req, res) => {
     });
   }
 };
+
+// Thêm method kiểm tra availability
+exports.checkRoomTypeAvailability = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { check_in, check_out } = req.query;
+
+    // Validate dates
+    if (!check_in || !check_out) {
+      return res.status(400).json({
+        message: 'Vui lòng cung cấp ngày check-in và check-out'
+      });
+    }
+
+    // Lấy tất cả phòng của loại phòng này
+    const rooms = await knex('Rooms')
+      .where({
+        'room_type_id': id,
+        'status': 'Available'
+      });
+
+    // Kiểm tra từng phòng xem có trống trong khoảng thời gian không
+    const availableRooms = await Promise.all(
+      rooms.map(async (room) => {
+        const overlappingBookings = await knex('Bookings')
+          .where('room_id', room.room_id)
+          .where('booking_status', '!=', 'Cancelled')
+          .where(function() {
+            this.where(function() {
+              // Check-in date falls between existing booking
+              this.whereBetween('check_in_date', [check_in, check_out]);
+            })
+            .orWhere(function() {
+              // Check-out date falls between existing booking
+              this.whereBetween('check_out_date', [check_in, check_out]);
+            })
+            .orWhere(function() {
+              // Existing booking spans the entire period
+              this.where('check_in_date', '<=', check_in)
+                .andWhere('check_out_date', '>=', check_out);
+            });
+          });
+
+        return overlappingBookings.length === 0 ? room : null;
+      })
+    );
+
+    // Lọc ra các phòng thực sự available
+    const actuallyAvailableRooms = availableRooms.filter(room => room !== null);
+
+    res.json({
+      available: actuallyAvailableRooms.length > 0,
+      available_count: actuallyAvailableRooms.length,
+      // Thêm thông tin debug nếu cần
+      debug: {
+        total_rooms: rooms.length,
+        available_rooms: actuallyAvailableRooms.map(r => r.room_number)
+      }
+    });
+
+  } catch (error) {
+    console.error('Error checking room availability:', error);
+    res.status(500).json({
+      message: 'Lỗi khi kiểm tra tình trạng phòng',
+      error: error.message
+    });
+  }
+};
