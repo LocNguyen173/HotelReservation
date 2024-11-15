@@ -96,56 +96,91 @@ exports.createBooking = async (req, res) => {
                                   service_id: Number(service.service_id)
                                 }));
 
-    // Tính tổng tiền dịch vụ
-    let totalServicePrice = 0;
-    let serviceDetails = [];
-    
-    if (validServices.length > 0) {
-      serviceDetails = await trx('Services')
-        .whereIn('service_id', validServices.map(s => s.service_id))
-        .select('service_id', 'price');
-      
-      totalServicePrice = validServices.reduce((total, service) => {
-        const serviceDetail = serviceDetails.find(s => s.service_id === service.service_id);
-        return total + (serviceDetail?.price || 0) * service.quantity;
-      }, 0);
-    }
-
     // Tính tổng tiền phòng
     const roomType = await trx('RoomTypes')
       .where('room_type_id', room_type_id)
       .select('base_price')
       .first();
 
+    if (!roomType) {
+      throw new Error('Không tìm thấy thông tin loại phòng');
+    }
+
     const numberOfNights = Math.ceil(
       (new Date(check_out_date) - new Date(check_in_date)) / (1000 * 60 * 60 * 24)
     );
 
-    const totalRoomPrice = roomType.base_price * numberOfNights;
-    const totalPrice = totalRoomPrice + totalServicePrice;
+    // Chuyển đổi giá phòng sang số
+    let basePrice = 0;
+    if (typeof roomType.base_price === 'string') {
+      // Xử lý chuỗi định dạng "x.xxx.xxx"
+      basePrice = parseInt(roomType.base_price.replace(/\./g, ''));
+    } else {
+      basePrice = parseInt(roomType.base_price);
+    }
 
-    // Tạo booking record với tổng tiền mới
+    if (isNaN(basePrice) || basePrice <= 0) {
+      throw new Error('Giá phòng không hợp lệ');
+    }
+
+    const totalRoomPrice = basePrice * numberOfNights;
+
+    // Tính tổng tiền dịch vụ
+    let totalServicePrice = 0;
+    if (validServices.length > 0) {
+      const serviceDetails = await trx('Services')
+        .whereIn('service_id', validServices.map(s => s.service_id))
+        .select('service_id', 'price');
+      
+      totalServicePrice = validServices.reduce((total, service) => {
+        const serviceDetail = serviceDetails.find(s => s.service_id === service.service_id);
+        if (!serviceDetail) return total;
+        
+        let servicePrice = 0;
+        if (typeof serviceDetail.price === 'string') {
+          servicePrice = parseInt(serviceDetail.price.replace(/\./g, ''));
+        } else {
+          servicePrice = parseInt(serviceDetail.price);
+        }
+        
+        return total + (servicePrice * service.quantity);
+      }, 0);
+    }
+
+    // Tính tổng tiền cuối cùng (bỏ các số 0 thừa ở cuối)
+    const totalPrice = parseInt(totalRoomPrice + totalServicePrice);
+
+    // Log để kiểm tra
+    console.log('Calculation details:', {
+      basePrice,
+      numberOfNights,
+      totalRoomPrice,
+      totalServicePrice,
+      totalPrice,
+      formattedPrice: new Intl.NumberFormat('vi-VN').format(totalPrice)
+    });
+
+    // Kiểm tra giá trị hợp lệ
+    if (totalPrice <= 0) {
+      throw new Error('Tổng tiền phải lớn hơn 0');
+    }
+
+    // Giới hạn 10 chữ số theo schema decimal(10,0)
+    if (totalPrice >= 10000000000) {
+      throw new Error('Tổng tiền vượt quá giới hạn cho phép');
+    }
+
+    // Tạo booking record
     const [bookingId] = await trx('Bookings').insert({
       room_id: availableRoom.room_id,
       user_id: req.user?.user_id || null,
       check_in_date,
       check_out_date,
-      total_price: totalPrice, // Tổng tiền bao gồm cả dịch vụ
+      total_price: totalPrice, // Lưu số nguyên không có số 0 thừa
       number_of_guests,
       booking_status: 'Pending',
       created_at: new Date()
     });
-
-    // Lưu các dịch vụ đã chọn
-    if (validServices.length > 0) {
-      const bookingServices = validServices.map(service => ({
-        booking_id: bookingId,
-        service_id: service.service_id,
-        quantity: service.quantity
-      }));
-      
-      await trx('BookingServices').insert(bookingServices);
-    }
 
     await trx.commit();
 
@@ -154,8 +189,11 @@ exports.createBooking = async (req, res) => {
       booking_id: bookingId,
       room_number: availableRoom.room_number,
       total_price: totalPrice,
+      formatted_total_price: new Intl.NumberFormat('vi-VN').format(totalPrice),
       service_price: totalServicePrice,
-      room_price: totalRoomPrice
+      formatted_service_price: new Intl.NumberFormat('vi-VN').format(totalServicePrice),
+      room_price: totalRoomPrice,
+      formatted_room_price: new Intl.NumberFormat('vi-VN').format(totalRoomPrice)
     });
 
   } catch (error) {
