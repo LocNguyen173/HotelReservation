@@ -193,7 +193,7 @@ exports.getRoomTypeDetail = async (req, res) => {
       .count('* as count')
       .first();
 
-    // Lấy đánh giá của loại phòng
+    // Lấy đánh giá của loại phòngss
     const reviews = await knex("Reviews")
       .select(
         "Reviews.*",

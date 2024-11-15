@@ -40,6 +40,8 @@ const adminRoomRoutes = require("./routes/admin/room-route");
 
 const googleAuthRoutes = require('./routes/auth/google-route');
 
+const serviceRoutes = require('./routes/customer/service-routes');
+
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // Use routes
@@ -56,6 +58,8 @@ app.use("/api/customer", roomCustomerRoutes);
 app.use("/api/admin/dashboard-stats", statRoutes);
 
 app.use('/api/auth', googleAuthRoutes);
+
+app.use('/api/customer/services', serviceRoutes);
 
 // Server setup
 const PORT = process.env.PORT || 3000;

@@ -43,52 +43,74 @@
         <!-- Left Column -->
         <div class="left-column">
           <!-- Overview Section -->
-          <section class="overview-section">
-            <h2>Tổng quan</h2>
-            <p class="description">{{ roomType.description }}</p>
-            <div class="highlights">
-              <div class="highlight-item" v-for="highlight in highlights" :key="highlight.id">
-                <i :class="highlight.icon"></i>
-                <span>{{ highlight.text }}</span>
-              </div>
+          <section class="overview-section" v-scroll-reveal>
+            <div class="section-header">
+              <h2>
+                <span class="header-icon"><i class="fas fa-hotel"></i></span>
+                Tổng quan
+              </h2>
+              <div class="header-line"></div>
             </div>
+            <p class="description" v-scroll-reveal="{ delay: 200 }">
+              Phòng tiêu chuẩn với đầy đủ tiện nghi cơ bản
+            </p>
+            <div class="highlights"></div>
           </section>
 
           <!-- Amenities Section -->
-          <section class="amenities-section">
-            <h2>Tiện nghi phòng</h2>
+          <section class="amenities-section" v-scroll-reveal="{ delay: 300 }">
+            <div class="section-header">
+              <h2>
+                <span class="header-icon"><i class="fas fa-concierge-bell"></i></span>
+                Tiện nghi phòng
+              </h2>
+              <div class="header-line"></div>
+            </div>
             <div class="amenities-grid">
-              <div v-for="(amenities, category) in roomType.amenities" 
-                   :key="category" 
-                   class="amenity-category">
-                <h3>
-                  <i :class="getCategoryIcon(category)"></i>
-                  {{ category }}
-                </h3>
+              <div class="amenity-category" v-scroll-reveal="{ delay: 400 }">
+                <div class="category-header">
+                  <i class="fas fa-star"></i>
+                  <h3>Tiện nghi cơ bản</h3>
+                </div>
                 <ul>
-                  <li v-for="amenity in amenities" :key="amenity.amenity_id">
-                    <i :class="getAmenityIcon(amenity.amenity_name)"></i>
-                    {{ amenity.amenity_name }}
-                  </li>
+                  <li v-scroll-reveal="{ delay: 100 }"><i class="fas fa-wifi"></i> Wifi</li>
+                  <li v-scroll-reveal="{ delay: 200 }"><i class="fas fa-tv"></i> TV</li>
+                  <li v-scroll-reveal="{ delay: 300 }"><i class="fas fa-snowflake"></i> Air Conditioning</li>
+                  <li v-scroll-reveal="{ delay: 400 }"><i class="fas fa-bath"></i> Basic Toiletries</li>
+                  <li v-scroll-reveal="{ delay: 500 }"><i class="fas fa-desk"></i> Work Desk</li>
+                  <li v-scroll-reveal="{ delay: 600 }"><i class="fas fa-cube"></i> Mini Fridge</li>
                 </ul>
               </div>
             </div>
           </section>
 
           <!-- Room Policy -->
-          <section class="policy-section">
-            <h2>Chính sách phòng</h2>
+          <section class="policy-section" v-scroll-reveal="{ delay: 500 }">
+            <div class="section-header">
+              <h2>
+                <span class="header-icon"><i class="fas fa-clipboard-list"></i></span>
+                Chính sách phòng
+              </h2>
+              <div class="header-line"></div>
+            </div>
             <div class="policy-grid">
-              <div class="policy-item">
-                <i class="fas fa-clock"></i>
+              <div class="policy-card" v-scroll-reveal="{ delay: 600 }">
+                <div class="policy-icon">
+                  <i class="fas fa-clock"></i>
+                </div>
                 <div class="policy-content">
                   <h4>Nhận phòng & Trả phòng</h4>
-                  <p>Check-in</p>
-                  <p>Check-out</p>
+                  <div class="time-info">
+                    <p><span>Check-in:</span> 14:00</p>
+                    <p><span>Check-out:</span> 12:00</p>
+                  </div>
                 </div>
               </div>
-              <div class="policy-item">
-                <i class="fas fa-smoking-ban"></i>
+
+              <div class="policy-card" v-scroll-reveal="{ delay: 700 }">
+                <div class="policy-icon">
+                  <i class="fas fa-smoking-ban"></i>
+                </div>
                 <div class="policy-content">
                   <h4>Không hút thuốc</h4>
                   <p>Phòng không hút thuốc</p>
@@ -245,29 +267,74 @@
                 </div>
               </div>
 
-              <!-- Thêm phần Services Selection -->
-              <div class="services-section" v-if="availableServices.length">
-                <h3>Dịch vụ thêm</h3>
-                <div class="services-list">
-                  <div v-for="service in availableServices" 
-                       :key="service.service_id" 
-                       class="service-item">
-                    <div class="service-info">
-                      <span class="service-name">{{ service.service_name }}</span>
-                      <span class="service-price">{{ formatPriceVND(service.price) }}</span>
+              <!-- Thêm nút để mở modal dịch vụ -->
+              <div class="services-button-container">
+                <button 
+                  class="add-services-btn"
+                  @click="showServicesModal = true"
+                >
+                  <i class="fas fa-concierge-bell"></i>
+                  Thêm dịch vụ
+                  <span v-if="selectedServicesCount" class="services-badge">
+                    {{ selectedServicesCount }}
+                  </span>
+                </button>
+              </div>
+
+              <!-- Hiển thị tổng quan dịch vụ đã chọn nếu có -->
+              <div v-if="selectedServicesCount" class="selected-services-summary">
+                <h4>Dịch vụ đã chọn</h4>
+                <div class="selected-services-list">
+                  <div v-for="(quantity, serviceId) in selectedServices" 
+                       :key="serviceId" 
+                       class="selected-service-item"
+                       v-if="quantity > 0"
+                  >
+                    <span>{{ getServiceName(serviceId) }} x {{ quantity }}</span>
+                    <span>{{ formatPriceVND(getServiceTotal(serviceId)) }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modal chọn dịch vụ -->
+              <div v-if="showServicesModal" class="services-modal">
+                <div class="modal-overlay" @click="showServicesModal = false"></div>
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h3>Chọn dịch vụ</h3>
+                    <button class="close-btn" @click="showServicesModal = false">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </div>
+
+                  <div class="modal-body">
+                    <div class="services-grid">
+                      <div v-for="service in availableServices" 
+                           :key="service.service_id" 
+                           class="service-card"
+                           :class="{ selected: selectedServices.includes(service.service_id) }"
+                           @click="toggleService(service)"
+                      >
+                        <div class="service-info">
+                          <h4>{{ service.service_name }}</h4>
+                          <p class="service-description">{{ service.description }}</p>
+                          <p class="service-price">{{ formatPriceVND(service.price) }}</p>
+                        </div>
+                      </div>
                     </div>
-                    <div class="service-quantity">
-                      <button @click="decreaseService(service)" 
-                              :disabled="!getServiceQuantity(service.service_id)"
-                              class="quantity-btn">
-                        <i class="fas fa-minus"></i>
-                      </button>
-                      <span>{{ getServiceQuantity(service.service_id) }}</span>
-                      <button @click="increaseService(service)" 
-                              class="quantity-btn">
-                        <i class="fas fa-plus"></i>
-                      </button>
+                  </div>
+
+                  <div class="modal-footer">
+                    <div class="services-total">
+                      <span>Tổng cộng:</span>
+                      <span>{{ formatPriceVND(totalServicesPrice) }}</span>
                     </div>
+                    <button 
+                      class="confirm-services-btn"
+                      @click="confirmServices"
+                    >
+                      Xác nhận
+                    </button>
                   </div>
                 </div>
               </div>
@@ -537,7 +604,7 @@
 .price-section {
   margin-bottom: 1.5rem;
   padding: 1rem;
-  background: linear-gradient(145deg, #1a4d2e08, #1a4d2e15);
+  background: linear-gradient(145deg, #1e379908, #1e379915);
   border-radius: 12px;
 }
 
@@ -557,13 +624,13 @@
 .currency {
   font-size: 1.5rem;
   font-weight: 500;
-  color: #1a4d2e;
+  color: #1e3799;
 }
 
 .amount {
   font-size: 2.5rem;
   font-weight: 700;
-  color: #1a4d2e;
+  color: #1e3799;
   letter-spacing: -0.5px;
 }
 
@@ -609,7 +676,7 @@
 }
 
 .discount-badge {
-  background: linear-gradient(135deg, #1a4d2e 0%, #2d8a4e 100%);
+  background: linear-gradient(135deg, #1e3799 0%, #2d8a4e 100%);
   padding: 0.5rem 1rem;
   border-radius: 20px;
   color: white;
@@ -637,7 +704,7 @@
 }
 
 .picker-section:hover {
-  border-color: #1a4d2e;
+  border-color: #1e3799;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
@@ -649,7 +716,7 @@
 }
 
 .picker-header i {
-  color: #1a4d2e;
+  color: #1e3799;
   font-size: 1.2rem;
 }
 
@@ -694,7 +761,7 @@
 }
 
 .time-select:hover {
-  border-color: #1a4d2e;
+  border-color: #1e3799;
 }
 
 .picker-separator {
@@ -737,7 +804,7 @@
 .guest-icon {
   width: 40px;
   height: 40px;
-  background: #1a4d2e;
+  background: #1e3799;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -780,7 +847,7 @@
   border: none;
   background: white;
   border-radius: 6px;
-  color: #1a4d2e;
+  color: #1e3799;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -790,7 +857,7 @@
 }
 
 .counter-btn:hover:not(:disabled) {
-  background: #1a4d2e;
+  background: #1e3799;
   color: white;
 }
 
@@ -820,7 +887,7 @@
 .book-now-btn {
   width: 100%;
   padding: 1rem;
-  background: #1a4d2e;
+  background: #1e3799;
   color: white;
   border: none;
   border-radius: 8px;
@@ -877,7 +944,7 @@
   left: 0;
   width: 100%;
   height: 4px;
-  background: linear-gradient(90deg, #1a4d2e 0%, #2d6a4f 100%);
+  background: linear-gradient(90deg, #1e3799 0%, #2d6a4f 100%);
 }
 
 .overview-section h2 {
@@ -896,7 +963,7 @@
   left: 0;
   width: 60px;
   height: 2px;
-  background: #1a4d2e;
+  background: #1e3799;
 }
 
 .overview-section .description {
@@ -933,7 +1000,7 @@
 
 .highlight-item i {
   font-size: 1.5rem;
-  color: #1a4d2e;
+  color: #1e3799;
   background: rgba(26, 77, 46, 0.1);
   padding: 1rem;
   border-radius: 50%;
@@ -959,7 +1026,7 @@
 }
 
 :deep(.dp__input:hover) {
-  border-color: #1a4d2e;
+  border-color: #1e3799;
 }
 
 :deep(.dp__calendar_header) {
@@ -967,12 +1034,12 @@
 }
 
 :deep(.dp__active_date) {
-  background: #1a4d2e !important;
+  background: #1e3799 !important;
   color: white;
 }
 
 :deep(.dp__today) {
-  border: 1px solid #1a4d2e;
+  border: 1px solid #1e3799;
 }
 
 :deep(.dp__outer_menu_wrap) {
@@ -1027,7 +1094,7 @@
 
 .summary-price {
   font-weight: 600;
-  color: #1a4d2e;
+  color: #1e3799;
   font-size: 1.15rem;
   font-feature-settings: "tnum";
   font-variant-numeric: tabular-nums;
@@ -1080,7 +1147,7 @@
 
 .summary-price {
   font-weight: 600;
-  color: #1a4d2e;
+  color: #1e3799;
   font-size: 1.15rem;
 }
 
@@ -1088,13 +1155,13 @@
 .summary-total {
   margin-top: 1rem;
   padding-top: 1rem;
-  border-top: 2px solid #1a4d2e;
+  border-top: 2px solid #1e3799;
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-weight: 700;
   font-size: 1.25rem;
-  color: #1a4d2e;
+  color: #1e3799;
 }
 
 /* Animation cho price changes */
@@ -1124,11 +1191,11 @@
   margin: 0.5rem 0;
   padding: 0.75rem 1rem;
   border-radius: 8px;
-  color: #1a4d2e;
+  color: #1e3799;
 }
 
 .summary-item.discount .price {
-  color: #1a4d2e;
+  color: #1e3799;
   font-weight: 600;
 }
 
@@ -1150,7 +1217,7 @@
   width: 40px;
   height: 40px;
   border: 3px solid #f3f3f3;
-  border-top: 3px solid #1a4d2e;
+  border-top: 3px solid #1e3799;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -1184,9 +1251,9 @@
 .quantity-btn {
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
-  border: 1px solid #1a4d2e;
+  border: 1px solid #1e3799;
   background: white;
-  color: #1a4d2e;
+  color: #1e3799;
   cursor: pointer;
 }
 
@@ -1216,7 +1283,7 @@
   width: 50px;
   height: 50px;
   border: 3px solid #f3f3f3;
-  border-top: 3px solid #1a4d2e;
+  border-top: 3px solid #1e3799;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -1247,7 +1314,7 @@
   margin-top: 0.5rem;
   border-top: 1px dashed rgba(229, 231, 235, 0.8);
   font-weight: 600;
-  color: #1a4d2e;
+  color: #1e3799;
 }
 
 .input-group {
@@ -1281,7 +1348,7 @@
 
 .form-input:focus {
   outline: none;
-  border-color: #1a4d2e;
+  border-color: #1e3799;
   box-shadow: 0 0 0 2px rgba(26, 77, 46, 0.1);
 }
 
@@ -1294,7 +1361,7 @@
 .book-now-btn {
   width: 100%;
   padding: 1rem;
-  background: #1a4d2e;
+  background: #1e3799;
   color: white;
   border: none;
   border-radius: 8px;
@@ -1321,7 +1388,7 @@
 
 .use-profile-btn {
   padding: 0.5rem 1rem;
-  background: #1a4d2e;
+  background: #1e3799;
   color: white;
   border: none;
   border-radius: 6px;
@@ -1364,7 +1431,7 @@
 }
 
 .option-item input[type="radio"] {
-  accent-color: #1a4d2e;
+  accent-color: #1e3799;
 }
 
 .user-profile-info {
@@ -1387,7 +1454,7 @@
 }
 
 .info-item i {
-  color: #1a4d2e;
+  color: #1e3799;
   width: 20px;
 }
 
@@ -1403,6 +1470,691 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+.left-column {
+  padding: 2rem;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+.section-header {
+  position: relative;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+}
+
+.section-header h2 {
+  font-size: 2rem;
+  color: #1e3799;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+}
+
+.header-icon {
+  background: linear-gradient(135deg, #1e3799, #2E7D32);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.2rem;
+  transform: rotate(-10deg);
+  transition: transform 0.3s ease;
+}
+
+.section-header:hover .header-icon {
+  transform: rotate(0deg);
+}
+
+.header-line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 60px;
+  height: 4px;
+  background: linear-gradient(90deg, #1e3799, #2E7D32);
+  border-radius: 2px;
+}
+
+.description {
+  color: #64748b;
+  line-height: 1.6;
+  margin: 1rem 0;
+}
+
+/* Amenities Section */
+.amenities-grid {
+  margin-top: 2rem;
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.category-header i {
+  color: #1e3799;
+  font-size: 1.5rem;
+}
+
+.category-header h3 {
+  margin: 0;
+  color: #1e3799;
+}
+
+.amenity-category ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.amenity-category li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.amenity-category li:hover {
+  transform: translateX(5px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.amenity-category li i {
+  color: #1e3799;
+  font-size: 1.2rem;
+  width: 24px;
+}
+
+/* Policy Section */
+.policy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.policy-card {
+  background: white;
+  border-radius: 16px;
+  padding: 2rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+  transition: all 0.3s ease;
+}
+
+.policy-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.policy-icon {
+  background: linear-gradient(135deg, #1e3799, #2E7D32);
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.5rem;
+  transition: transform 0.3s ease;
+}
+
+.policy-card:hover .policy-icon {
+  transform: rotate(360deg);
+}
+
+.policy-content h4 {
+  margin: 0 0 0.5rem 0;
+  color: #1e3799;
+}
+
+.policy-content p {
+  margin: 0;
+  color: #64748b;
+}
+
+.time-info {
+  margin-top: 1rem;
+}
+
+.time-info p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.time-info span {
+  font-weight: 500;
+  color: #1e3799;
+}
+
+/* Animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[v-scroll-reveal] {
+  opacity: 0;
+  animation: fadeInUp 0.6s ease forwards;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .left-column {
+    padding: 1rem;
+  }
+
+  .section-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .policy-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .amenity-category ul {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Responsive Styles */
+@media (max-width: 1024px) {
+  .left-column {
+    padding: 1.5rem;
+  }
+
+  .section-header h2 {
+    font-size: 1.8rem;
+  }
+
+  .policy-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .left-column {
+    padding: 1rem;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .section-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .section-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .header-icon {
+    width: 35px;
+    height: 35px;
+    font-size: 1rem;
+  }
+
+  /* Overview Section */
+  .description {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  /* Amenities Section */
+  .amenities-grid {
+    gap: 1rem;
+  }
+
+  .amenity-category {
+    padding: 1rem;
+  }
+
+  .category-header {
+    margin-bottom: 1rem;
+  }
+
+  .category-header h3 {
+    font-size: 1.2rem;
+  }
+
+  .amenity-category ul {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.8rem;
+  }
+
+  .amenity-category li {
+    padding: 0.8rem;
+    font-size: 0.9rem;
+  }
+
+  .amenity-category li i {
+    font-size: 1rem;
+    width: 20px;
+  }
+
+  /* Policy Section */
+  .policy-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .policy-card {
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .policy-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+  }
+
+  .policy-content h4 {
+    font-size: 1.1rem;
+  }
+
+  .policy-content p,
+  .time-info p {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .left-column {
+    padding: 1rem 0.5rem;
+  }
+
+  .section-header h2 {
+    font-size: 1.3rem;
+  }
+
+  .amenity-category ul {
+    grid-template-columns: 1fr;
+  }
+
+  .amenity-category li {
+    padding: 0.7rem;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Tối ưu cho màn hình nhỏ */
+  .policy-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1.5rem 1rem;
+  }
+
+  .policy-icon {
+    margin-bottom: 0.5rem;
+  }
+
+  .time-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Animation tối ưu cho mobile */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  [v-scroll-reveal] {
+    animation-duration: 0.4s;
+  }
+}
+
+/* Thêm styles cho dark mode */
+@media (prefers-color-scheme: dark) {
+  .left-column {
+    background: #1a1a1a;
+    color: #fff;
+  }
+
+  .section-header h2 {
+    color: #fff;
+  }
+
+  .description {
+    color: #e0e0e0;
+  }
+
+  .amenity-category {
+    background: #2a2a2a;
+  }
+
+  .amenity-category li {
+    background: #333;
+    color: #fff;
+  }
+
+  .policy-card {
+    background: #2a2a2a;
+  }
+
+  .policy-content h4 {
+    color: #fff;
+  }
+
+  .policy-content p,
+  .time-info p {
+    color: #e0e0e0;
+  }
+}
+
+/* Thêm styles cho better touch interactions */
+@media (hover: none) {
+  .amenity-category li:hover,
+  .policy-card:hover {
+    transform: none;
+  }
+
+  .policy-card:active {
+    transform: scale(0.98);
+  }
+
+  .amenity-category li:active {
+    background: rgba(30, 55, 153, 0.1);
+  }
+}
+
+/* Thêm styles cho landscape mode */
+@media (max-width: 900px) and (orientation: landscape) {
+  .left-column {
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 1rem;
+  }
+
+  .policy-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Thêm styles mới cho phần dịch vụ */
+.services-button-container {
+  margin: 1rem 0;
+}
+
+.add-services-btn {
+  width: 100%;
+  padding: 1rem;
+  background: #fff;
+  border: 2px dashed #1e3799;
+  border-radius: 8px;
+  color: #1e3799;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.add-services-btn:hover {
+  background: #f0f7ff;
+}
+
+.services-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #1e3799;
+  color: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+}
+
+.services-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  position: relative;
+  width: 90%;
+  max-width: 600px;
+  max-height: 80vh;
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  animation: modalSlideIn 0.3s ease;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 0.5rem;
+}
+
+.modal-body {
+  overflow-y: auto;
+  padding: 1rem 0;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.service-card {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 2px solid transparent;
+}
+
+.service-card:hover {
+  background: #f1f5f9;
+}
+
+.service-card.selected {
+  border-color: #1e3799;
+  background: #f0f7ff;
+}
+
+.service-info {
+  flex: 1;
+}
+
+.service-info h4 {
+  margin: 0 0 0.5rem 0;
+  color: #1e3799;
+  font-size: 1.1rem;
+}
+
+.service-description {
+  color: #64748b;
+  font-size: 0.9rem;
+  margin: 0.25rem 0;
+}
+
+.service-price {
+  color: #1e3799;
+  font-weight: 600;
+  margin: 0.5rem 0 0 0;
+}
+
+/* Thêm icon check khi được chọn */
+.service-card.selected::after {
+  content: '\f00c';
+  font-family: 'Font Awesome 5 Free';
+  font-weight: 900;
+  color: #1e3799;
+  margin-left: 1rem;
+}
+
+.service-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.quantity-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #1e3799;
+  background: white;
+  color: #1e3799;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.quantity-btn:hover:not(:disabled) {
+  background: #1e3799;
+  color: white;
+}
+
+.quantity-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.modal-footer {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.services-total {
+  font-weight: 600;
+  color: #1e3799;
+}
+
+.confirm-services-btn {
+  padding: 0.75rem 1.5rem;
+  background: #1e3799;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.confirm-services-btn:hover {
+  background: #152c70;
+}
+
+.selected-services-summary {
+  margin: 1rem 0;
+  padding: 1rem;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.selected-services-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.selected-service-item {
+  display: flex;
+  justify-content: space-between;
+  color: #1e3799;
+  font-size: 0.9rem;
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
   }
 }
 </style>
@@ -1422,6 +2174,7 @@ import BookingModal from '@/components/booking/BookingModal.vue'
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css';
 import Swal from 'sweetalert2';
+import ScrollReveal from 'scrollreveal'
 
 export default {
   name: 'RoomTypeDetail',
@@ -1444,7 +2197,7 @@ export default {
       guests: 1,
       isSticky: false,
       modules: [Navigation, Pagination, A11y, Autoplay],
-      selectedServices: {},
+      selectedServices: [],
       bookingForm: {
         fullName: '',
         phoneNumber: '',
@@ -1454,7 +2207,8 @@ export default {
       isLoading: false,
       hasUsedProfile: false,
       useProfileInfo: true,
-      userProfile: null
+      userProfile: null,
+      showServicesModal: false
     }
   },
 
@@ -1616,18 +2370,14 @@ export default {
     },
 
     increaseService(service) {
-      this.selectedServices = {
-        ...this.selectedServices,
-        [service.service_id]: (this.selectedServices[service.service_id] || 0) + 1
-      };
+      const currentQuantity = this.selectedServices[service.service_id] || 0;
+      this.$set(this.selectedServices, service.service_id, currentQuantity + 1);
     },
 
     decreaseService(service) {
-      if (this.selectedServices[service.service_id] > 0) {
-        this.selectedServices = {
-          ...this.selectedServices,
-          [service.service_id]: this.selectedServices[service.service_id] - 1
-        };
+      const currentQuantity = this.selectedServices[service.service_id] || 0;
+      if (currentQuantity > 0) {
+        this.$set(this.selectedServices, service.service_id, currentQuantity - 1);
       }
     },
 
@@ -1771,6 +2521,40 @@ export default {
         console.error('Error fetching user profile:', error);
         this.$toast.error('Không thể tải thông tin cá nhân');
       }
+    },
+
+    getServiceName(serviceId) {
+      const service = this.availableServices.find(s => s.service_id === parseInt(serviceId));
+      return service ? service.service_name : '';
+    },
+
+    getServiceTotal(serviceId) {
+      const service = this.availableServices.find(s => s.service_id === parseInt(serviceId));
+      const quantity = this.selectedServices[serviceId] || 0;
+      return service ? service.price * quantity : 0;
+    },
+
+    confirmServices() {
+      this.showServicesModal = false;
+      // Có thể thêm logic xử lý khác ở đây
+    },
+
+    toggleService(service) {
+      const index = this.selectedServices.indexOf(service.service_id);
+      if (index === -1) {
+        // Nếu chưa chọn thì thêm vào
+        this.selectedServices.push(service.service_id);
+      } else {
+        // Nếu đã chọn thì bỏ đi
+        this.selectedServices.splice(index, 1);
+      }
+    },
+
+    totalServicesPrice() {
+      return this.selectedServices.reduce((total, serviceId) => {
+        const service = this.availableServices.find(s => s.service_id === serviceId);
+        return total + (service ? parseFloat(service.price) : 0);
+      }, 0);
     }
   },
 
@@ -1828,15 +2612,6 @@ export default {
       return basePrice * nights;
     },
 
-    totalServicesPrice() {
-      if (!this.availableServices || !this.selectedServices) return 0;
-      
-      return Object.entries(this.selectedServices).reduce((total, [serviceId, quantity]) => {
-        const service = this.availableServices.find(s => s.service_id === parseInt(serviceId));
-        return total + (service ? parseFloat(service.price) * quantity : 0);
-      }, 0);
-    },
-
     calculateFinalPrice() {
       const roomPrice = this.calculateTotalPrice || 0;
       const servicesPrice = this.totalServicesPrice || 0;
@@ -1849,6 +2624,54 @@ export default {
 
     isDataLoaded() {
       return !!this.roomType;
+    },
+
+    selectedServicesCount() {
+      return this.selectedServices.length;
+    },
+
+    // Tính tổng tiền phòng
+    totalRoomPrice() {
+      if (!this.roomType || !this.checkInDate || !this.checkOutDate) return 0;
+      
+      const numberOfNights = Math.ceil(
+        (new Date(this.checkOutDate) - new Date(this.checkInDate)) / (1000 * 60 * 60 * 24)
+      );
+      return this.roomType.base_price * numberOfNights;
+    },
+
+    // Tính tổng tiền dịch vụ
+    totalServicesPrice() {
+      return this.selectedServices.reduce((total, serviceId) => {
+        const service = this.availableServices.find(s => s.service_id === serviceId);
+        return total + (service ? parseFloat(service.price) : 0);
+      }, 0);
+    },
+
+    // Tính tổng tiền cuối cùng
+    finalTotalPrice() {
+      return this.totalRoomPrice + this.totalServicesPrice;
+    },
+
+    numberOfNights() {
+      if (!this.checkInDate || !this.checkOutDate) return 0;
+      return Math.ceil(
+        (new Date(this.checkOutDate) - new Date(this.checkInDate)) / (1000 * 60 * 60 * 24)
+      );
+    }
+  },
+
+  directives: {
+    'scroll-reveal': {
+      mounted(el, binding) {
+        ScrollReveal().reveal(el, {
+          delay: binding.value?.delay || 200,
+          distance: '20px',
+          duration: 600,
+          easing: 'cubic-bezier(0.5, 0, 0, 1)',
+          origin: 'bottom'
+        })
+      }
     }
   }
 }

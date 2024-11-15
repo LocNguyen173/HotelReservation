@@ -49,8 +49,8 @@ exports.createBooking = async (req, res) => {
       check_in_date, 
       check_out_date,
       number_of_guests,
-      guest_info,  // Thông tin khách không đăng nhập
-      services = [] // Mặc định là mảng rỗng nếu không có dịch vụ
+      guest_info,
+      services = [] // Mảng các dịch vụ được chọn
     } = req.body;
 
     // Validate dữ liệu đầu vào
@@ -89,34 +89,51 @@ exports.createBooking = async (req, res) => {
       throw new Error('Không có phòng trống cho thời gian này');
     }
 
-    // Tạo booking record
+    // Tính tổng tiền dịch vụ
+    let totalServicePrice = 0;
+    if (services.length > 0) {
+      const serviceDetails = await trx('Services')
+        .whereIn('service_id', services.map(s => s.service_id))
+        .select('service_id', 'price');
+      
+      totalServicePrice = services.reduce((total, service) => {
+        const serviceDetail = serviceDetails.find(s => s.service_id === service.service_id);
+        return total + (serviceDetail?.price || 0) * service.quantity;
+      }, 0);
+    }
+
+    // Tính tổng tiền phòng
+    const roomType = await trx('RoomTypes')
+      .where('room_type_id', room_type_id)
+      .select('base_price')
+      .first();
+
+    const numberOfNights = Math.ceil(
+      (new Date(check_out_date) - new Date(check_in_date)) / (1000 * 60 * 60 * 24)
+    );
+
+    const totalRoomPrice = roomType.base_price * numberOfNights;
+    const totalPrice = totalRoomPrice + totalServicePrice;
+
+    // Tạo booking record với tổng tiền mới
     const [bookingId] = await trx('Bookings').insert({
       room_id: availableRoom.room_id,
-      user_id: req.user?.user_id || null, // null nếu khách không đăng nhập
+      user_id: req.user?.user_id || null,
       check_in_date,
       check_out_date,
-      total_price: req.body.total_price,
+      total_price: totalPrice, // Tổng tiền bao gồm cả dịch vụ
       number_of_guests,
       booking_status: 'Pending',
       created_at: new Date()
     });
-
-    // Nếu là khách không đăng nhập, lưu vào GuestInfo
-    if (!req.user && guest_info) {
-      await trx('GuestInfo').insert({
-        booking_id: bookingId,
-        full_name: guest_info.full_name,
-        phone_number: guest_info.phone_number,
-        email: guest_info.email || null
-      });
-    }
 
     // Lưu các dịch vụ đã chọn
     if (services.length > 0) {
       const bookingServices = services.map(service => ({
         booking_id: bookingId,
         service_id: service.service_id,
-        quantity: service.quantity
+        quantity: service.quantity,
+        price: serviceDetails.find(s => s.service_id === service.service_id)?.price || 0
       }));
       
       await trx('BookingServices').insert(bookingServices);
@@ -127,7 +144,10 @@ exports.createBooking = async (req, res) => {
     res.status(201).json({
       message: 'Đặt phòng thành công',
       booking_id: bookingId,
-      room_number: availableRoom.room_number
+      room_number: availableRoom.room_number,
+      total_price: totalPrice,
+      service_price: totalServicePrice,
+      room_price: totalRoomPrice
     });
 
   } catch (error) {
@@ -199,6 +219,7 @@ exports.getBookingDetails = async (req, res) => {
         'Bookings.*',
         'Rooms.room_number',
         'RoomTypes.type_name',
+        'RoomTypes.base_price',
         db.raw(`
           COALESCE(Users.full_name, GuestInfo.full_name) as customer_name,
           COALESCE(Users.phone_number, GuestInfo.phone_number) as customer_phone,
@@ -213,15 +234,33 @@ exports.getBookingDetails = async (req, res) => {
       });
     }
 
-    // Lấy thông tin dịch vụ đi kèm
+    // Lấy thông tin dịch vụ đã đặt
     const services = await db('BookingServices')
       .join('Services', 'BookingServices.service_id', 'Services.service_id')
       .where('booking_id', booking_id)
-      .select('Services.*', 'BookingServices.quantity');
+      .select(
+        'Services.service_name',
+        'Services.price as unit_price',
+        'BookingServices.quantity',
+        db.raw('BookingServices.quantity * Services.price as total_price')
+      );
+
+    // Tính tổng tiền dịch vụ
+    const totalServicePrice = services.reduce((total, service) => 
+      total + service.total_price, 0
+    );
 
     res.json({
       ...booking,
-      services
+      services,
+      price_breakdown: {
+        room_price: booking.base_price * Math.ceil(
+          (new Date(booking.check_out_date) - new Date(booking.check_in_date)) / 
+          (1000 * 60 * 60 * 24)
+        ),
+        service_price: totalServicePrice,
+        total_price: booking.total_price
+      }
     });
 
   } catch (error) {
