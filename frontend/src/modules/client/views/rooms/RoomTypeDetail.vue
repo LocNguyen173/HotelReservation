@@ -343,8 +343,7 @@
               <form @submit.prevent="handleDirectBooking" class="booking-form">
                 <!-- Form cho người dùng đã đăng nhập -->
                 <div class="form-group" v-if="isLoggedIn">
-                  <div class="profile-selection">
-                    <h4>Thông tin đặt phòng</h4>
+                  <div v-if="isLoggedIn" class="profile-selection">
                     <div class="profile-options">
                       <label class="option-item">
                         <input 
@@ -353,7 +352,7 @@
                           :value="true"
                           name="profile-choice"
                         >
-                        <span>Sử dụng thông tin cá nhân</span>
+                        <span>Sử dụng thông tin từ tài khoản</span>
                       </label>
                       <label class="option-item">
                         <input 
@@ -365,95 +364,59 @@
                         <span>Nhập thông tin mới</span>
                       </label>
                     </div>
+                  </div>
 
-                    <!-- Hiển thị thông tin profile nếu được chọn -->
-                    <div v-if="useProfileInfo && userProfile" class="user-profile-info">
-                      <div class="info-preview">
-                        <div class="info-item">
-                          <i class="fas fa-user"></i>
-                          <span>{{ userProfile.full_name }}</span>
-                        </div>
-                        <div class="info-item">
-                          <i class="fas fa-phone"></i>
-                          <span>{{ userProfile.phone_number }}</span>
-                        </div>
-                        <div class="info-item">
-                          <i class="fas fa-envelope"></i>
-                          <span>{{ userProfile.email || 'Chưa có email' }}</span>
-                        </div>
+                  <!-- Hiển thị thông tin profile nếu chọn sử dụng -->
+                  <div v-if="useProfileInfo && userProfile" class="user-profile-info">
+                    <div class="info-preview">
+                      <div class="info-item">
+                        <i class="fas fa-user"></i>
+                        <span>{{ userProfile.full_name }}</span>
                       </div>
-                    </div>
-
-                    <!-- Form nhập thông tin mới -->
-                    <div v-else class="new-info-form">
-                      <div class="input-group">
-                        <label>Họ và tên *</label>
-                        <input 
-                          type="text" 
-                          v-model="bookingForm.fullName" 
-                          placeholder="Nhập họ và tên"
-                          required
-                          class="form-input"
-                        >
+                      <div class="info-item">
+                        <i class="fas fa-phone"></i>
+                        <span>{{ userProfile.phone_number }}</span>
                       </div>
-
-                      <div class="input-group">
-                        <label>Số điện thoại *</label>
-                        <input 
-                          type="tel" 
-                          v-model="bookingForm.phoneNumber"
-                          placeholder="Nhập số điện thoại"
-                          required
-                          class="form-input"
-                        >
-                      </div>
-
-                      <div class="input-group">
-                        <label>Email</label>
-                        <input 
-                          type="email"
-                          v-model="bookingForm.email"
-                          placeholder="Nhập email"
-                          class="form-input"
-                        >
+                      <div class="info-item" v-if="userProfile.email">
+                        <i class="fas fa-envelope"></i>
+                        <span>{{ userProfile.email }}</span>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                <!-- Form cho khách chưa đăng nhập - giữ nguyên code cũ -->
-                <div class="form-group" v-else>
-                  <div class="input-group">
-                    <label>Họ và tên *</label>
-                    <input 
-                      type="text" 
-                      v-model="bookingForm.fullName" 
-                      placeholder="Nhập họ và tên"
-                      required
-                      class="form-input"
-                    >
-                  </div>
+                  <!-- Form nhập thông tin -->
+                  <div v-if="!isLoggedIn || !useProfileInfo">
+                    <div class="input-group">
+                      <label>Họ và tên *</label>
+                      <input 
+                        type="text" 
+                        v-model="bookingForm.fullName" 
+                        placeholder="Nhập họ và tên"
+                        :required="!useProfileInfo"
+                        class="form-input"
+                      >
+                    </div>
 
-                  <div class="input-group">
-                    <label>Số điện thoại *</label>
-                    <input 
-                      type="tel" 
-                      v-model="bookingForm.phoneNumber"
-                      placeholder="Nhập số điện thoại"
-                      required
-                      class="form-input"
-                    >
-                  </div>
+                    <div class="input-group">
+                      <label>Số điện thoại *</label>
+                      <input 
+                        type="tel" 
+                        v-model="bookingForm.phoneNumber"
+                        placeholder="Nhập số điện thoại"
+                        :required="!useProfileInfo"
+                        class="form-input"
+                      >
+                    </div>
 
-                  <div class="input-group">
-                    <label>Email (không bắt buộc)</label>
-                    <input 
-                      type="email"
-                      v-model="bookingForm.email"
-                      placeholder="Nhập email nếu có"
-                      class="form-input"
-                    >
-                    <span class="input-hint">Nhập email để nhận thông tin đặt phòng</span>
+                    <div class="input-group">
+                      <label>Email</label>
+                      <input 
+                        type="email"
+                        v-model="bookingForm.email"
+                        placeholder="Nhập email nếu có"
+                        class="form-input"
+                      >
+                    </div>
                   </div>
                 </div>
 
@@ -1415,12 +1378,13 @@
   border-radius: 12px;
   padding: 1.5rem;
   margin-bottom: 1.5rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .profile-options {
   display: flex;
   gap: 2rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
 }
 
 .option-item {
@@ -1434,17 +1398,22 @@
   accent-color: #1e3799;
 }
 
+.option-item span {
+  color: #374151;
+  font-size: 0.95rem;
+}
+
 .user-profile-info {
   background: white;
   border-radius: 8px;
-  padding: 1.5rem;
-  border: 1px solid rgba(26, 77, 46, 0.2);
+  padding: 1rem;
+  margin-top: 1rem;
 }
 
 .info-preview {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .info-item {
@@ -2428,10 +2397,10 @@ export default {
               quantity
             })),
           use_profile_info: this.isLoggedIn && this.useProfileInfo,
-          guest_info: !this.useProfileInfo ? {
+          guest_info: (!this.isLoggedIn || !this.useProfileInfo) ? {
             full_name: this.bookingForm.fullName,
             phone_number: this.bookingForm.phoneNumber,
-            email: this.bookingForm.email
+            email: this.bookingForm.email || null
           } : null
         };
 
@@ -2508,18 +2477,28 @@ export default {
 
     async fetchUserProfile() {
       try {
-        const response = await axios.get('/api/customer/bookings/user-info');
-        this.userProfile = response.data;
-        if (this.useProfileInfo) {
-          this.bookingForm = {
-            fullName: this.userProfile.full_name,
-            phoneNumber: this.userProfile.phone_number,
-            email: this.userProfile.email || ''
-          };
+        const token = localStorage.getItem('token');
+        // Sửa URL từ /api/bookings/profile thành /api/rooms/user/profile
+        const response = await axios.get('/api/customers/user/profile', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.data) {
+          this.userProfile = response.data;
+          if (this.useProfileInfo) {
+            this.bookingForm = {
+              fullName: this.userProfile.full_name,
+              phoneNumber: this.userProfile.phone_number,
+              email: this.userProfile.email || ''
+            };
+          }
         }
       } catch (error) {
-        console.error('Error fetching user profile:', error);
-        this.$toast.error('Không thể tải thông tin cá nhân');
+        console.error('Lỗi khi lấy thông tin người dùng:', error);
+        this.$toast?.error('Không thể lấy thông tin người dùng');
+        this.useProfileInfo = false;
       }
     },
 
@@ -2583,13 +2562,18 @@ export default {
     },
 
     isValidBooking() {
-      return this.checkInDate && 
-             this.checkOutDate && 
-             this.guests > 0 &&
-             (this.isLoggedIn || (
+      // Kiểm tra điều kiện hợp lệ dựa trên việc sử dụng thông tin profile hay không
+      if (this.isLoggedIn && this.useProfileInfo) {
+        return this.checkInDate && 
+               this.checkOutDate && 
+               this.guests > 0;
+      } else {
+        return this.checkInDate && 
+               this.checkOutDate && 
+               this.guests > 0 &&
                this.bookingForm.fullName &&
-               this.bookingForm.phoneNumber
-             ));
+               this.bookingForm.phoneNumber;
+      }
     },
 
     calculateNights() {
@@ -2658,6 +2642,10 @@ export default {
       return Math.ceil(
         (new Date(this.checkOutDate) - new Date(this.checkInDate)) / (1000 * 60 * 60 * 24)
       );
+    },
+
+    isLoggedIn() {
+      return !!localStorage.getItem('token');
     }
   },
 
@@ -2671,6 +2659,26 @@ export default {
           easing: 'cubic-bezier(0.5, 0, 0, 1)',
           origin: 'bottom'
         })
+      }
+    }
+  },
+
+  watch: {
+    useProfileInfo(newValue) {
+      if (newValue && this.userProfile) {
+        // Nếu chọn dùng thông tin profile, điền thông tin từ profile
+        this.bookingForm = {
+          fullName: this.userProfile.full_name,
+          phoneNumber: this.userProfile.phone_number,
+          email: this.userProfile.email || ''
+        };
+      } else {
+        // Nếu chọn nhập mới, xóa form
+        this.bookingForm = {
+          fullName: '',
+          phoneNumber: '',
+          email: ''
+        };
       }
     }
   }

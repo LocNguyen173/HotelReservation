@@ -314,3 +314,38 @@ exports.checkRoomTypeAvailability = async (req, res) => {
     });
   }
 };
+
+// Thêm method mới để lấy thông tin user từ token
+exports.getUserProfile = async (req, res) => {
+  try {
+    // Kiểm tra xem có token không
+    if (!req.user) {
+      return res.status(401).json({
+        message: "Unauthorized - No token provided"
+      });
+    }
+
+    const userId = req.user.user_id;
+    
+    // Lấy thông tin user từ database
+    const userProfile = await knex("Users")
+      .select("user_id", "full_name", "phone_number", "email")
+      .where("user_id", userId)
+      .first();
+
+    if (!userProfile) {
+      return res.status(404).json({
+        message: "User not found"
+      });
+    }
+
+    res.status(200).json(userProfile);
+
+  } catch (error) {
+    console.error("Error fetching user profile:", error);
+    res.status(500).json({
+      message: "Error fetching user profile",
+      error: error.message
+    });
+  }
+};

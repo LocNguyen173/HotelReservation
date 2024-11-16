@@ -1,5 +1,10 @@
 const db = require("../../db/knex");
 
+
+
+
+
+
 // Lấy tất cả đặt phòng của một khách hàng cụ thể
 exports.getCustomerBookings = async (req, res) => {
   const userId = req.user.user_id; // Đã được xác thực qua middleware
@@ -50,21 +55,45 @@ exports.createBooking = async (req, res) => {
       check_out_date,
       number_of_guests,
       guest_info,
-      services = [] 
+      services = [],
+      use_profile_info = false
     } = req.body;
 
-    // Validate dữ liệu đầu vào
+    // Validate dữ liệu đầu vào cơ bản
     if (!room_type_id || !check_in_date || !check_out_date || !number_of_guests) {
       return res.status(400).json({
         message: "Thiếu thông tin đặt phòng"
       });
     }
 
-    // Validate thông tin khách không đăng nhập
-    if (!req.user && (!guest_info?.full_name || !guest_info?.phone_number)) {
-      return res.status(400).json({
-        message: "Vui lòng cung cấp họ tên và số điện thoại"
-      });
+    let bookingGuestInfo = null;
+    
+    // Nếu user đăng nhập và chọn dùng thông tin profile
+    if (req.user && use_profile_info) {
+      const userProfile = await trx('Users')
+        .where('user_id', req.user.user_id)
+        .select('full_name', 'phone_number', 'email')
+        .first();
+        
+      if (!userProfile) {
+        return res.status(404).json({
+          message: "Không tìm thấy thông tin người dùng"
+        });
+      }
+
+      bookingGuestInfo = {
+        full_name: userProfile.full_name,
+        phone_number: userProfile.phone_number,
+        email: userProfile.email
+      };
+    } else {
+      // Sử dụng thông tin được nhập mới
+      if (!guest_info?.full_name || !guest_info?.phone_number) {
+        return res.status(400).json({
+          message: "Vui lòng cung cấp họ tên và số điện thoại"
+        });
+      }
+      bookingGuestInfo = guest_info;
     }
 
     // Tìm phòng trống
@@ -176,11 +205,21 @@ exports.createBooking = async (req, res) => {
       user_id: req.user?.user_id || null,
       check_in_date,
       check_out_date,
-      total_price: totalPrice, // Lưu số nguyên không có số 0 thừa
+      total_price: totalPrice,
       number_of_guests,
       booking_status: 'Pending',
       created_at: new Date()
     });
+
+    // Lưu thông tin khách chỉ khi KHÔNG sử dụng profile
+    if (!use_profile_info) {
+      await trx('GuestInfo').insert({
+        booking_id: bookingId,
+        full_name: bookingGuestInfo.full_name,
+        phone_number: bookingGuestInfo.phone_number,
+        email: bookingGuestInfo.email
+      });
+    }
 
     await trx.commit();
 
@@ -392,7 +431,7 @@ exports.getUserBookingInfo = async (req, res) => {
   try {
     const userId = req.user.user_id;
     
-    const userInfo = await knex("Users")
+    const userInfo = await db("Users")
       .where("user_id", userId)
       .select("full_name", "phone_number", "email")
       .first();
@@ -412,3 +451,164 @@ exports.getUserBookingInfo = async (req, res) => {
     });
   }
 };
+// Lấy tất cả đơn đặt phòng của khách hàng
+exports.getAllMyBookings = async (req, res) => {
+  try {
+    const userId = req.user.user_id;
+    const { page = 1, limit = 10, sort_by = 'created_at', order = 'desc' } = req.query;
+    const offset = (page - 1) * limit;
+
+    // Query lấy danh sách đặt phòng
+    const bookings = await db('Bookings')
+      .join('Rooms', 'Bookings.room_id', 'Rooms.room_id')
+      .join('RoomTypes', 'Rooms.room_type_id', 'RoomTypes.room_type_id')
+      .leftJoin('BookingServices', 'Bookings.booking_id', 'BookingServices.booking_id')
+      .leftJoin('Services', 'BookingServices.service_id', 'Services.service_id')
+      .where('Bookings.user_id', userId)
+      .select(
+        'Bookings.*',
+        'Rooms.room_number',
+        'RoomTypes.type_name',
+        'RoomTypes.base_price',
+        db.raw('GROUP_CONCAT(DISTINCT Services.service_name) as services')
+      )
+      .groupBy('Bookings.booking_id')
+      .orderBy(sort_by, order)
+      .limit(limit)
+      .offset(offset);
+
+    // Đếm tổng số đơn đặt phòng
+    const [{ total }] = await db('Bookings')
+      .where('user_id', userId)
+      .count('* as total');
+
+    res.json({
+      success: true,
+      data: {
+        bookings: bookings.map(booking => ({
+          booking_id: booking.booking_id,
+          room_number: booking.room_number,
+          room_type: booking.type_name,
+          check_in_date: booking.check_in_date,
+          check_out_date: booking.check_out_date,
+          total_price: new Intl.NumberFormat('vi-VN', {
+            style: 'currency',
+            currency: 'VND'
+          }).format(booking.total_price),
+          booking_status: booking.booking_status,
+          created_at: new Date(booking.created_at).toLocaleString('vi-VN'),
+          services: booking.services ? booking.services.split(',') : [],
+          can_cancel: canCancelBooking(booking)
+        })),
+        pagination: {
+          current_page: parseInt(page),
+          total_pages: Math.ceil(total / limit),
+          total_items: total,
+          items_per_page: parseInt(limit)
+        }
+      }
+    });
+
+  } catch (error) {
+    console.error('Lỗi khi lấy danh sách đặt phòng:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Đã có lỗi xảy ra khi lấy danh sách đặt phòng',
+      error: error.message
+    });
+  }
+};
+
+// Lấy đơn đặt phòng theo trạng thái
+exports.getBookingsByStatus = async (req, res) => {
+  try {
+    const userId = req.user.user_id;
+    const { status } = req.params;
+    const { page = 1, limit = 10 } = req.query;
+    const offset = (page - 1) * limit;
+
+    // Validate status
+    const validStatuses = ['Pending', 'Confirmed', 'Cancelled', 'Completed'];
+    if (!validStatuses.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Trạng thái không hợp lệ'
+      });
+    }
+
+    const bookings = await db('Bookings')
+      .join('Rooms', 'Bookings.room_id', 'Rooms.room_id')
+      .join('RoomTypes', 'Rooms.room_type_id', 'RoomTypes.room_type_id')
+      .where({
+        'Bookings.user_id': userId,
+        'Bookings.booking_status': status
+      })
+      .select(
+        'Bookings.*',
+        'Rooms.room_number',
+        'RoomTypes.type_name'
+      )
+      .orderBy('Bookings.created_at', 'desc')
+      .limit(limit)
+      .offset(offset);
+
+    // Đếm tổng số đơn theo trạng thái
+    const [{ total }] = await db('Bookings')
+      .where({
+        user_id: userId,
+        booking_status: status
+      })
+      .count('* as total');
+
+    res.json({
+      success: true,
+      data: {
+        bookings: bookings.map(booking => ({
+          ...booking,
+          total_price: new Intl.NumberFormat('vi-VN', {
+            style: 'currency',
+            currency: 'VND'
+          }).format(booking.total_price),
+          created_at: new Date(booking.created_at).toLocaleString('vi-VN')
+        })),
+        pagination: {
+          current_page: parseInt(page),
+          total_pages: Math.ceil(total / limit),
+          total_items: total,
+          items_per_page: parseInt(limit)
+        }
+      }
+    });
+
+  } catch (error) {
+    console.error('Lỗi khi lọc đơn đặt phòng:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Đã có lỗi xảy ra khi lọc đơn đặt phòng',
+      error: error.message
+    });
+  }
+};
+
+// Hàm kiểm tra có thể hủy đơn không
+function canCancelBooking(booking) {
+  const now = new Date();
+  const checkInDate = new Date(booking.check_in_date);
+  const bookingCreated = new Date(booking.created_at);
+
+  // Chỉ có thể hủy đơn Pending hoặc Confirmed
+  if (!['Pending', 'Confirmed'].includes(booking.booking_status)) {
+    return false;
+  }
+
+  // Có thể hủy trong vòng 1 giờ sau khi đặt
+  const hoursSinceBooking = (now - bookingCreated) / (1000 * 60 * 60);
+  if (hoursSinceBooking <= 1) {
+    return true;
+  }
+
+  // Hoặc có thể hủy trước 24h so với check-in
+  const hoursUntilCheckIn = (checkInDate - now) / (1000 * 60 * 60);
+  return hoursUntilCheckIn > 24;
+}
+

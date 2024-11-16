@@ -8,5 +8,6 @@ router.post('/', bookingController.createBooking);
 router.get('/:booking_id', bookingController.getBookingDetails);
 router.post('/:booking_id/cancel', authMiddleware, bookingController.cancelBooking);
 router.get('/user/info', authMiddleware, bookingController.getUserBookingInfo);
+router.get('/profile', bookingController.getUserBookingInfo);
 
 module.exports = router;
