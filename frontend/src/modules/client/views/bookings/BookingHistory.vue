@@ -185,18 +185,22 @@ export default {
           icon: 'warning',
           showCancelButton: true,
           confirmButtonText: 'Đồng ý',
-          cancelButtonText: 'Hủy bỏ',
-          confirmButtonColor: '#d33',
-          cancelButtonColor: '#3085d6'
+          cancelButtonText: 'Không',
+          reverseButtons: true
         });
 
         if (result.isConfirmed) {
-          await axios.post(`/api/customer/bookings/${bookingId}/cancel`);
-          this.$toast.success('Hủy đặt phòng thành công');
-          this.fetchBookings();
+          const response = await axios.post(`/api/customer/bookings/${bookingId}/cancel`);
+          
+          if (response.data.success) {
+            this.$toast.success('Hủy đặt phòng thành công');
+            await this.fetchBookings(); // Cập nhật lại danh sách
+          } else {
+            throw new Error(response.data.message);
+          }
         }
       } catch (error) {
-        console.error('Error cancelling booking:', error);
+        console.error('Lỗi khi hủy đặt phòng:', error);
         this.$toast.error(error.response?.data?.message || 'Không thể hủy đặt phòng');
       }
     },

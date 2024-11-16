@@ -331,46 +331,54 @@ exports.createBooking = async (req, res) => {
 
 // Hủy đặt phòng
 exports.cancelBooking = async (req, res) => {
-  const { booking_id } = req.params;
-  const user_id = req.user.user_id;
-
   try {
-    const booking = await db("Bookings").where({ booking_id, user_id }).first();
+    const { booking_id } = req.params;
+    const user_id = req.user.user_id;
+
+    // Kiểm tra đơn đặt phòng tồn tại
+    const booking = await db("Bookings")
+      .where({ 
+        booking_id: booking_id,
+        user_id: user_id 
+      })
+      .first();
 
     if (!booking) {
-      return res.status(404).json({ message: "Không tìm thấy đặt phòng" });
+      return res.status(404).json({ 
+        success: false,
+        message: "Không tìm thấy đơn đặt phòng" 
+      });
     }
 
-    if (booking.booking_status === "Cancelled") {
-      return res
-        .status(400)
-        .json({ message: "Đặt phòng này đã được hủy trước đó" });
-    }
-
-    if (booking.booking_status === "Completed") {
-      return res
-        .status(400)
-        .json({ message: "Không thể hủy đặt phòng đã hoàn thành" });
-    }
-
-    console.log("Booking:", booking);
-    const canCancel = await checkCancellationPolicy(booking);
+    // Kiểm tra điều kiện hủy
+    const canCancel = canCancelBooking(booking);
     if (!canCancel) {
-      return res
-        .status(400)
-        .json({ message: "Đã quá thời hạn cho phép hủy đặt phòng" });
+      return res.status(400).json({ 
+        success: false,
+        message: "Đã quá thời hạn cho phép hủy đơn đặt phòng" 
+      });
     }
 
+    // Thực hiện hủy đơn
     await db("Bookings")
       .where({ booking_id })
-      .update({ booking_status: "Cancelled" });
+      .update({ 
+        booking_status: "Cancelled",
+        updated_at: db.fn.now() 
+      });
 
-    res.status(200).json({ message: "Đặt phòng đã được hủy thành công" });
+    return res.status(200).json({
+      success: true,
+      message: "Hủy đơn đặt phòng thành công"
+    });
+
   } catch (error) {
-    console.error("Lỗi khi hủy đặt phòng:", error);
-    res
-      .status(500)
-      .json({ message: "Lỗi khi hủy đặt phòng", error: error.message });
+    console.error("Lỗi khi hủy đơn đặt phòng:", error);
+    return res.status(500).json({
+      success: false, 
+      message: "Đã có lỗi xảy ra khi hủy đơn đặt phòng",
+      error: error.message
+    });
   }
 };
 
@@ -478,37 +486,36 @@ async function checkRoomAvailability(room_id, check_in_date, check_out_date) {
 
 // Hàm phụ trợ để kiểm tra chính sách hủy phòng
 async function checkCancellationPolicy(booking) {
-  const vietnamTimeZone = "Asia/Ho_Chi_Minh";
-  const now = new Date(
-    new Date().toLocaleString("en-US", { timeZone: vietnamTimeZone })
-  );
-  const bookingCreatedAt = new Date(booking.created_at);
-  const checkInDate = new Date(booking.check_in_date);
+  try {
+    const now = new Date();
+    const checkInDate = new Date(booking.check_in_date);
+    const bookingCreated = new Date(booking.created_at);
 
-  console.log(
-    "Now (Vietnam time):",
-    now.toLocaleString("en-US", { timeZone: vietnamTimeZone })
-  );
-  console.log(
-    "Booking created at:",
-    bookingCreatedAt.toLocaleString("en-US", { timeZone: vietnamTimeZone })
-  );
-  console.log(
-    "Check-in date:",
-    checkInDate.toLocaleString("en-US", { timeZone: vietnamTimeZone })
-  );
+    // Kiểm tra trạng thái
+    if (!['Pending', 'Confirmed'].includes(booking.booking_status)) {
+      console.log('Không thể hủy do trạng thái:', booking.booking_status);
+      return false;
+    }
 
-  // Cho phép hủy trong vòng 1 giờ sau khi đặt phòng
-  const hoursSinceBooking = (now - bookingCreatedAt) / (1000 * 60 * 60);
-  console.log("Hours since booking:", hoursSinceBooking);
-  if (hoursSinceBooking <= 1) {
-    return true;
+    // Kiểm tra thời gian đặt
+    const hoursSinceBooking = (now - bookingCreated) / (1000 * 60 * 60);
+    if (hoursSinceBooking <= 1) {
+      console.log('Có thể hủy do trong vòng 1h sau khi đặt');
+      return true;
+    }
+
+    // Kiểm tra thời gian check-in
+    const hoursUntilCheckIn = (checkInDate - now) / (1000 * 60 * 60);
+    const canCancel = hoursUntilCheckIn > 24;
+    console.log('Số giờ còn lại đến check-in:', hoursUntilCheckIn);
+    console.log('Có thể hủy:', canCancel);
+    
+    return canCancel;
+
+  } catch (error) {
+    console.error('Lỗi khi kiểm tra chính sách hủy:', error);
+    return false;
   }
-
-  // Hoặc cho phép hủy nếu còn hơn 24 giờ đến ngày check-in và ngày check-in chưa qua
-  const hoursUntilCheckIn = (checkInDate - now) / (1000 * 60 * 60);
-  console.log("Hours until check-in:", hoursUntilCheckIn);
-  return hoursUntilCheckIn > 24 && hoursUntilCheckIn > 0;
 }
 
 // Hàm mới để lấy thông tin user đã đăng nhập

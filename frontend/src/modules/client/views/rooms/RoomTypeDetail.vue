@@ -340,7 +340,7 @@
               </div>
 
               <!-- Thay thế nút Book Now bằng form submit -->
-              <form @submit.prevent="handleDirectBooking" class="booking-form">
+              <form @submit.prevent="handleBookingClick" class="booking-form">
                 <!-- Form cho người dùng đã đăng nhập -->
                 <div class="form-group" v-if="isLoggedIn">
                   <div v-if="isLoggedIn" class="profile-selection">
@@ -421,11 +421,15 @@
                 </div>
 
                 <button 
+                  type="submit"
                   class="booking-button" 
                   :class="{ 'disabled': !isValidBooking }"
-                  @click="handleBookingClick"
+                  :disabled="!isValidBooking || isLoading"
                 >
-                  Đặt phòng ngay
+                  <span v-if="!isLoading">Đặt phòng ngay</span>
+                  <span v-else>
+                    <i class="fas fa-spinner fa-spin"></i> Đang xử lý...
+                  </span>
                 </button>
               </form>
             </div>
@@ -2351,42 +2355,11 @@ export default {
     },
 
     async handleDirectBooking() {
-      if (!this.isValidBooking) return;
+      if (!this.isValidBooking || this.isLoading) return;
 
       try {
         this.isLoading = true;
         
-        // Kiểm tra đăng nhập
-        const token = localStorage.getItem('token');
-        if (!token) {
-          // Lưu URL hiện tại để sau khi đăng nhập xong quay lại
-          localStorage.setItem('redirectAfterLogin', window.location.pathname);
-          
-          // Hiển thị thông báo yêu cầu đăng nhập
-          await Swal.fire({
-            title: 'Yêu cầu đăng nhập',
-            text: 'Vui lòng đăng nhập để tiếp tục đặt phòng',
-            icon: 'info',
-            confirmButtonText: 'Đăng nhập ngay',
-            confirmButtonColor: '#1e3799',
-            showCancelButton: true,
-            cancelButtonText: 'Để sau'
-          }).then((result) => {
-            if (result.isConfirmed) {
-              this.$router.push('/login');
-            }
-          });
-          return;
-        }
-
-        // Tiếp tục code đặt phòng như cũ
-        if (!token && this.useProfileInfo) {
-          this.$router.push('/login');
-          this.$toast.error('Vui lòng đăng nhập để sử dụng thông tin cá nhân');
-          return;
-        }
-
-        // Chuẩn bị dữ liệu booking
         const bookingData = {
           room_type_id: this.roomType.room_type_id,
           check_in_date: this.checkInDate,
@@ -2406,7 +2379,7 @@ export default {
           } : null
         };
 
-        // Gọi API với token trong header
+        const token = localStorage.getItem('token');
         const response = await axios.post('/api/customer/bookings', 
           bookingData,
           {
@@ -2536,15 +2509,18 @@ export default {
       }, 0);
     },
 
-    async handleBookingClick() {
+    async handleBookingClick(event) {
+      event.preventDefault(); // Ngăn form submit mặc định
+      
+      // Kiểm tra nếu đang xử lý thì không cho submit nữa
+      if (this.isLoading) return;
+
       // Kiểm tra đăng nhập
       const token = localStorage.getItem('token');
       if (!token) {
-        // Lưu URL hiện tại để sau khi đăng nhập xong quay lại
         localStorage.setItem('redirectAfterLogin', window.location.pathname);
         
-        // Hiển thị thông báo yêu cầu đăng nhập
-        await Swal.fire({
+        const result = await Swal.fire({
           title: 'Yêu cầu đăng nhập',
           text: 'Vui lòng đăng nhập để tiếp tục đặt phòng',
           icon: 'info',
@@ -2552,16 +2528,16 @@ export default {
           confirmButtonColor: '#1e3799',
           showCancelButton: true,
           cancelButtonText: 'Để sau'
-        }).then((result) => {
-          if (result.isConfirmed) {
-            this.$router.push('/login');
-          }
         });
+
+        if (result.isConfirmed) {
+          this.$router.push('/login');
+        }
         return;
       }
 
       // Nếu đã đăng nhập thì tiếp tục xử lý đặt phòng
-      this.handleDirectBooking();
+      await this.handleDirectBooking();
     }
   },
 
