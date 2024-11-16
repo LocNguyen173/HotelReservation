@@ -51,7 +51,7 @@ app.use("/api/admin/rooms", adminRoomRoutes);
 
 app.use("/api/users", userRoutes);
 //danh cho khach hang
-app.use("/api/bookings", bookingRoutes);
+app.use("/api/customer/bookings", bookingRoutes);
 //Route de khach hang chon phong
 app.use("/api/customer", roomCustomerRoutes);
 

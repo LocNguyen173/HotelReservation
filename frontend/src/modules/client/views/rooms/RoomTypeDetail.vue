@@ -2221,7 +2221,7 @@ export default {
 
     async handleBooking(bookingData) {
       if (!await this.checkAvailability()) {
-        this.$toast.error('Phòng đã hết trong thời gian bạn chọn');
+        this.$toast.error('Phòng đ�� hết trong th��i gian bạn chọn');
         return;
       }
 
@@ -2356,35 +2356,14 @@ export default {
       try {
         this.isLoading = true;
         
-        // Kiểm tra availability trước
-        const response = await axios.get(`/api/customer/room-types/${this.roomType.room_type_id}/availability`, {
-          params: {
-            check_in: this.checkInDate,
-            check_out: this.checkOutDate
-          }
-        });
-
-        if (!response.data.available) {
-          await Swal.fire({
-            title: 'Không có phòng trống!',
-            html: `
-              <div class="text-left">
-                <p>Rất tiếc, tất cả các phòng loại "${this.roomType.type_name}" đã được đặt trong khoảng thời gian bạn chọn.</p>
-                <p class="mt-2">Vui lòng:</p>
-                <ul class="text-left">
-                  <li>Chọn ngày khác</li>
-                  <li>Hoặc xem các loại phòng khác</li>
-                </ul>
-              </div>
-            `,
-            icon: 'warning',
-            confirmButtonText: 'Đã hiểu',
-            confirmButtonColor: '#2E7D32'
-          });
+        // Lấy token từ localStorage
+        const token = localStorage.getItem('token');
+        if (!token && this.useProfileInfo) {
+          this.$toast.error('Vui lòng đăng nhập để sử dụng thông tin cá nhân');
           return;
         }
 
-        // Nếu có phòng trống, tiếp tục đặt phòng
+        // Chuẩn bị dữ liệu booking
         const bookingData = {
           room_type_id: this.roomType.room_type_id,
           check_in_date: this.checkInDate,
@@ -2396,7 +2375,7 @@ export default {
               service_id: parseInt(service_id),
               quantity
             })),
-          use_profile_info: this.isLoggedIn && this.useProfileInfo,
+          use_profile_info: this.useProfileInfo,
           guest_info: (!this.isLoggedIn || !this.useProfileInfo) ? {
             full_name: this.bookingForm.fullName,
             phone_number: this.bookingForm.phoneNumber,
@@ -2404,18 +2383,17 @@ export default {
           } : null
         };
 
-        // Thêm thông tin khách không đăng nhập
-        if (!this.isLoggedIn) {
-          bookingData.guest_info = {
-            full_name: this.bookingForm.fullName,
-            phone_number: this.bookingForm.phoneNumber,
-            ...(this.bookingForm.email && { email: this.bookingForm.email })
-          };
-        }
+        // Gọi API với token trong header
+        const response = await axios.post('/api/customer/bookings', 
+          bookingData,
+          {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          }
+        );
 
-        const bookingResponse = await axios.post('/api/bookings', bookingData);
-
-        if (bookingResponse.data) {
+        if (response.data) {
           await Swal.fire({
             title: 'Đặt phòng thành công!',
             text: 'Cảm ơn bạn đã đặt phòng. Chúng tôi sẽ xử lý yêu cầu của bạn sớm nhất.',
@@ -2424,7 +2402,7 @@ export default {
             confirmButtonColor: '#2E7D32'
           });
           
-          this.$router.push(`/bookings/${bookingResponse.data.booking_id}`);
+          this.$router.push(`/bookings/${response.data.booking_id}`);
         }
 
       } catch (error) {
@@ -2478,7 +2456,6 @@ export default {
     async fetchUserProfile() {
       try {
         const token = localStorage.getItem('token');
-        // Sửa URL từ /api/bookings/profile thành /api/rooms/user/profile
         const response = await axios.get('/api/customer/user/profile', {
           headers: {
             'Authorization': `Bearer ${token}`
