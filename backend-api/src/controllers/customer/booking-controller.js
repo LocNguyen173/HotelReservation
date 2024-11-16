@@ -7,40 +7,86 @@ const db = require("../../db/knex");
 
 // Lấy tất cả đặt phòng của một khách hàng cụ thể
 exports.getCustomerBookings = async (req, res) => {
-  const userId = req.user.user_id; // Đã được xác thực qua middleware
-  const {
-    page = 1,
-    limit = 10,
-    sort = "check_in_date",
-    order = "desc",
-  } = req.query;
   try {
-    const bookings = await db("Bookings")
-      .where("user_id", userId)
+    const userId = req.user.user_id; // Đã được xác thực qua middleware
+    const {
+      page = 1,
+      limit = 10,
+      sort = "created_at",
+      order = "desc",
+      status
+    } = req.query;
+
+    // Query cơ bản
+    let query = db("Bookings")
+      .join('Rooms', 'Bookings.room_id', 'Rooms.room_id')
+      .join('RoomTypes', 'Rooms.room_type_id', 'RoomTypes.room_type_id')
+      .leftJoin('BookingServices', 'Bookings.booking_id', 'BookingServices.booking_id')
+      .leftJoin('Services', 'BookingServices.service_id', 'Services.service_id')
+      .where("Bookings.user_id", userId);
+
+    // Thêm điều kiện lọc theo status nếu có
+    if (status && status !== 'all') {
+      query = query.where('Bookings.booking_status', status);
+    }
+
+    // Lấy danh sách đặt phòng
+    const bookings = await query
+      .select(
+        'Bookings.*',
+        'Rooms.room_number',
+        'RoomTypes.type_name',
+        'RoomTypes.base_price',
+        db.raw('GROUP_CONCAT(DISTINCT Services.service_name) as services')
+      )
+      .groupBy('Bookings.booking_id')
       .orderBy(sort, order)
       .limit(limit)
-      .offset((page - 1) * limit)
-      .select("*");
+      .offset((page - 1) * limit);
 
-    const total = await db("Bookings")
-      .where("user_id", userId)
-      .count("* as count")
-      .first();
+    // Đếm tổng số đơn đặt phòng
+    let countQuery = db("Bookings").where("user_id", userId);
+    if (status && status !== 'all') {
+      countQuery = countQuery.where('booking_status', status);
+    }
+    const [{ count }] = await countQuery.count('* as count');
+
+    // Format dữ liệu trả về
+    const formattedBookings = bookings.map(booking => ({
+      booking_id: booking.booking_id,
+      room_number: booking.room_number,
+      room_type: booking.type_name,
+      check_in_date: booking.check_in_date,
+      check_out_date: booking.check_out_date,
+      total_price: new Intl.NumberFormat('vi-VN', {
+        style: 'currency',
+        currency: 'VND'
+      }).format(booking.total_price),
+      booking_status: booking.booking_status,
+      created_at: new Date(booking.created_at).toLocaleString('vi-VN'),
+      services: booking.services ? booking.services.split(',') : [],
+      can_cancel: canCancelBooking(booking)
+    }));
 
     res.status(200).json({
-      bookings,
-      currentPage: parseInt(page),
-      totalPages: Math.ceil(total.count / limit),
-      totalBookings: total.count,
+      success: true,
+      data: {
+        bookings: formattedBookings,
+        pagination: {
+          current_page: parseInt(page),
+          total_pages: Math.ceil(count / limit),
+          total_items: count,
+          items_per_page: parseInt(limit)
+        }
+      }
     });
   } catch (error) {
     console.error("Lỗi khi lấy danh sách đặt phòng:", error);
-    res
-      .status(500)
-      .json({
-        message: "Lỗi khi lấy danh sách đặt phòng",
-        error: error.message,
-      });
+    res.status(500).json({
+      success: false,
+      message: "Lỗi khi lấy danh sách đặt phòng",
+      error: error.message,
+    });
   }
 };
 
@@ -213,7 +259,7 @@ exports.createBooking = async (req, res) => {
 
     // Giới hạn 10 chữ số theo schema decimal(10,0)
     if (totalPrice >= 10000000000) {
-      throw new Error('Tổng tiền vượt quá giới h��n cho phép');
+      throw new Error('Tổng tiền vượt quá giới hạn cho phép');
     }
 
     // Tạo booking record
