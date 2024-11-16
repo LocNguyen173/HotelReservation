@@ -58,6 +58,7 @@ export default {
 .page-header h2 {
   margin-bottom: 0.5rem;
   font-size: 1.5rem;
+  color: #333;
 }
 
 .content-card {

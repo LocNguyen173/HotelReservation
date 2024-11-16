@@ -41,6 +41,8 @@
 <script>
 import { Modal } from 'bootstrap'
 import roomApi from '../../../api/room.api'
+// import { mapState } from 'vuex'
+
 
 export default {
   name: 'DeleteRoomTypeForm',
@@ -58,6 +60,15 @@ export default {
   },
   mounted() {
     this.modal = new Modal(this.$refs.modal)
+    this.updateThemeColors()
+  },
+  watch: {
+    isDarkMode: {
+      handler() {
+        this.updateThemeColors()
+      },
+      immediate: true
+    }
   },
   methods: {
     show() {
@@ -87,25 +98,70 @@ export default {
       } finally {
         this.isDeleting = false
       }
+    },
+    updateThemeColors() {
+      const root = document.documentElement
+      if (this.isDarkMode) {
+        root.style.setProperty('--modal-overlay', 'rgba(0, 0, 0, 0.5)')
+        root.style.setProperty('--modal-bg', '#2b2b2b')
+        root.style.setProperty('--modal-color', '#e1e1e1')
+        root.style.setProperty('--border-color', '#404040')
+        root.style.setProperty('--alert-bg', '#332d1f')
+        root.style.setProperty('--alert-border', '#665c33')
+        root.style.setProperty('--alert-color', '#e1e1e1')
+        root.style.setProperty('--alert-icon-color', '#ffd866')
+        root.style.setProperty('--btn-close-filter', 'invert(1) grayscale(100%) brightness(200%)')
+      } else {
+        root.style.setProperty('--modal-overlay', 'rgba(0, 0, 0, 0.5)')
+        root.style.setProperty('--modal-bg', '#fff')
+        root.style.setProperty('--modal-color', '#212529')
+        root.style.setProperty('--border-color', '#dee2e6')
+        root.style.setProperty('--alert-bg', '#fff3cd')
+        root.style.setProperty('--alert-border', '#ffecb5')
+        root.style.setProperty('--alert-color', '#664d03')
+        root.style.setProperty('--alert-icon-color', '#664d03')
+        root.style.setProperty('--btn-close-filter', 'none')
+      }
     }
-  }
+  },
+  // computed: {
+  //   ...mapState({
+  //     isDarkMode: state => state.darkMode
+  //   })
+  // }
 }
 </script>
 
 <style scoped>
 .modal {
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--modal-overlay);
+}
+
+.modal-content {
+  background-color: var(--modal-bg);
+  color: var(--modal-color);
+}
+
+.modal-header {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-footer {
+  border-top: 1px solid var(--border-color);
 }
 
 .alert {
   font-size: 0.9rem;
-}
-
-.alert ul {
-  padding-left: 1.5rem;
+  background-color: var(--alert-bg);
+  border-color: var(--alert-border);
+  color: var(--alert-color);
 }
 
 .alert i {
-  color: #856404;
+  color: var(--alert-icon-color);
+}
+
+.btn-close {
+  filter: var(--btn-close-filter);
 }
 </style>

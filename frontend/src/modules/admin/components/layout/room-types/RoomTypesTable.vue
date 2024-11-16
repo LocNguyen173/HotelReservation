@@ -1,5 +1,5 @@
 <template>
-  <div class="room-types-table">
+  <div class="table-container">
     <div class="table-controls d-flex justify-content-between align-items-center">
         <SearchLayout 
             placeholder="Tìm kiếm loại phòng..." 
@@ -27,13 +27,13 @@
             <td>{{ room.capacity }} người</td>
             <td>
               <div class="action-buttons">
-                <button class="btn btn-info btn-sm me-2" @click="handleView(room)">
+                <button class="btn btn-view" @click="handleView(room)">
                   <i class="fas fa-eye"></i>
                 </button>
-                <button class="btn btn-warning btn-sm me-2" @click="handleEdit(room)">
+                <button class="btn btn-edit" @click="handleEdit(room)">
                   <i class="fas fa-edit"></i>
                 </button>
-                <button class="btn btn-danger btn-sm" @click="handleDelete(room)">
+                <button class="btn btn-delete" @click="handleDelete(room)">
                   <i class="fas fa-trash"></i>
                 </button>
               </div>
@@ -79,6 +79,7 @@ import roomApi from '../../../api/room.api'
 import RoomTypeDetail from './RoomTypeDetail.vue'
 import EditRoomTypeForm from './EditRoomTypeForm.vue'
 import DeleteRoomTypeForm from './DeleteRoomTypeForm.vue'
+import '@/modules/admin/components/shared/TableStyles.vue'
 
 export default {
   name: 'RoomTypesTable',
@@ -193,25 +194,14 @@ export default {
 
 <style scoped>
 .room-types-table {
-  background: white;
+  background: var(--card-bg);
   padding: 20px;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.table-controls {
-  margin-bottom: 1rem;
-}
-
-.action-buttons {
-  white-space: nowrap;
+  box-shadow: 0 2px 4px var(--shadow-light);
 }
 
 .action-buttons button {
-  padding: 0.25rem 0.5rem;
-}
-
-.action-buttons i {
-  font-size: 14px;
+  background-color: var(--btn-bg);
+  border-color: var(--border-color);
 }
 </style>

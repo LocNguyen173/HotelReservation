@@ -34,5 +34,21 @@ export default {
 <style scoped>
 .records-per-page {
   margin: 1rem 0;
+  color: var(--text-primary);
+}
+
+.form-select {
+  background-color: var(--input-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.form-select option {
+  background-color: var(--input-bg);
+  color: var(--text-primary);
+}
+
+label, span {
+  color: var(--text-primary);
 }
 </style>    

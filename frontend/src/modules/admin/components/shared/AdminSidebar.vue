@@ -57,8 +57,8 @@
 .admin-sidebar {
   width: 250px;
   height: 100vh;
-  background: #1e3799;
-  color: white;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
   position: fixed;
   left: 0;
   top: 0;
@@ -83,7 +83,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .admin-avatar {
@@ -128,12 +128,13 @@
 
 .nav-link {
   padding: 12px 15px;
-  color: white;
+  color: var(--sidebar-text) !important;
   text-decoration: none;
   display: flex;
   align-items: center;
   gap: 15px;
   white-space: nowrap;
+  transition: all 0.3s ease;
 }
 
 .nav-link i {
@@ -142,12 +143,9 @@
   font-size: 16px;
 }
 
-.nav-link:hover {
-  background: rgba(255,255,255,0.1);
-}
-
+.nav-link:hover,
 .nav-link.active {
-  background: rgba(255,255,255,0.2);
+  background: var(--hover-bg);
 }
 
 /* Tablet & Mobile */
@@ -163,7 +161,7 @@
   }
 
   .sidebar-content {
-    padding-top: 60px;
+    padding-top: 10px;
   }
   
   .admin-profile {
