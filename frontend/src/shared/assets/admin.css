@@ -1,0 +1,312 @@
+:root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-tertiary: #f1f3f5;
+    --text-primary: #333333;
+    --text-secondary: #666666;
+    --text-muted: #999999;
+    --border-color: #e0e0e0;
+    --border-light: #f0f0f0;
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --shadow-light: rgba(0, 0, 0, 0.05);
+    --card-bg: #ffffff;
+    --table-bg: #ffffff;
+    --table-stripe: #f8f9fa;
+    --input-bg: #ffffff;
+    --modal-bg: #ffffff;
+    --sidebar-bg: #1e3799;
+    --sidebar-text: #ffffff;
+    --hover-bg: rgba(0, 0, 0, 0.05);
+    --hover-bg-dark: rgba(255, 255, 255, 0.1);
+    --login-bg: linear-gradient(135deg, #8e44ad 0%, #3498db 100%);
+    --btn-primary: #4CAF50;
+    --btn-primary-hover: #45a049;
+    --heading-color: #333333;
+    --primary-color: #2196F3;
+    --accent-color: #FFC107;
+    --btn-close-filter: none;
+    --bg-danger: rgba(220, 53, 69, 0.1);
+    --primary-hover: #45a049;
+    --disabled-bg: #cccccc;
+    --danger-color: #dc3545;
+    --table-header-bg: #f8f9fa;
+    --table-hover-bg: rgba(0, 0, 0, 0.05);
+    --table-border: #dee2e6;
+    --badge-success: #28a745;
+    --badge-danger: #dc3545;
+    --badge-warning: #ffc107;
+    --badge-info: #17a2b8;
+    --table-hover-overlay: rgba(0, 0, 0, 0.05);
+    --btn-bg: #ffffff;
+    --btn-hover-bg: #f8f9fa;
+    --btn-hover-border: #dee2e6;
+    --info: #0dcaf0;
+    --warning: #ffc107;
+    --danger: #dc3545;
+  }
+  
+  :root.dark-mode {
+    --bg-primary: #1a1f2c;
+    --bg-secondary: #2d3748;
+    --bg-tertiary: #2b3548;
+    --text-primary: #e9ecef;
+    --text-secondary: #adb5bd;
+    --text-muted: #868e96;
+    --border-color: #4a5568;
+    --border-light: #374151;
+    --shadow-color: rgba(0, 0, 0, 0.3);
+    --shadow-light: rgba(0, 0, 0, 0.2);
+    --card-bg: #242c3d;
+    --table-bg: #242c3d;
+    --table-stripe: #2b3548;
+    --input-bg: #1a1f2c;
+    --modal-bg: #242c3d;
+    --sidebar-bg: #1a1f2c;
+    --sidebar-text: #e9ecef;
+    --hover-bg: rgba(255, 255, 255, 0.1);
+    --hover-bg-dark: rgba(255, 255, 255, 0.2);
+    --login-bg: linear-gradient(135deg, #2c3e50 0%, #1a1f2c 100%);
+    --btn-primary: #3a8a3c;
+    --btn-primary-hover: #2d692f;
+    --heading-color: #e9ecef;
+    --primary-color: #0d6efd;
+    --accent-color: #FFD54F;
+    --btn-close-filter: invert(1) grayscale(100%) brightness(200%);
+    --bg-danger: rgba(220, 53, 69, 0.2);
+    --primary-hover: #3d8b41;
+    --disabled-bg: #666666;
+    --danger-color: #dc3545;
+    --table-header-bg: #2c3034;
+    --table-hover-bg: rgba(255, 255, 255, 0.15);
+    --table-border: #404040;
+    --badge-success: #198754;
+    --badge-danger: #dc3545;
+    --badge-warning: #ffc107;
+    --badge-info: #0dcaf0;
+    --table-hover-overlay: rgba(255, 255, 255, 0.2);
+    --btn-bg: #2d3748;
+    --btn-hover-bg: #3a4659;
+    --btn-hover-border: #4a5568;
+    --info: #0dcaf0;
+    --warning: #ffc107;
+    --danger: #dc3545;
+  }
+  
+  /* Áp dụng các biến màu cho các thành phần */
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s, color 0.3s;
+  }
+  
+  /* Các style cho AdminHeader */
+  .admin-header {
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+  }
+  
+  .search-box input {
+    background-color: var(--input-bg);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+  }
+  
+  .icon-item i {
+    color: var(--text-primary);
+  }
+  
+  .icon-item:hover {
+    background-color: var(--bg-secondary);
+  }
+  
+  /* Thêm style cho các thành phần khác trong admin panel */
+  .sidebar {
+    background-color: var(--bg-primary);
+    border-right: 1px solid var(--border-color);
+  }
+  
+  .card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 2px 4px var(--shadow-light);
+  }
+  
+  /* Thêm transition cho mượt mà */
+  * {
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+  
+  /* Components styles */
+  .admin-layout {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+  }
+  
+  /* Cards */
+  .content-card,
+  .stat-card,
+  .room-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 6px var(--shadow-light);
+  }
+  
+  /* Tables */
+  .table {
+    background-color: var(--table-bg);
+    color: var(--text-primary);
+  }
+  
+  .table-striped tbody tr:nth-of-type(odd) {
+    background-color: var(--table-stripe);
+  }
+  
+  .table td,
+  .table th {
+    border-color: var(--border-color);
+  }
+  
+  /* Forms */
+  .form-control,
+  .form-select {
+    background-color: var(--input-bg);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+  }
+  
+  .form-control:focus,
+  .form-select:focus {
+    background-color: var(--input-bg);
+    border-color: #4a90e2;
+    color: var(--text-primary);
+    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+  }
+  
+  /* Modals */
+  .modal-content {
+    background-color: var(--modal-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+  }
+  
+  .modal-header,
+  .modal-footer {
+    border-color: var(--border-color);
+  }
+  
+  /* Pagination */
+  .pagination .page-link {
+    background-color: var(--card-bg);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+  }
+  
+  .pagination .page-item.active .page-link {
+    background-color: #4a90e2;
+    border-color: #4a90e2;
+    color: #ffffff;
+  }
+  
+  /* Text colors */
+  .text-muted {
+    color: var(--text-muted) !important;
+  }
+  
+  /* Borders */
+  .border {
+    border-color: var(--border-color) !important;
+  }
+  
+  /* Shadows */
+  .shadow-sm {
+    box-shadow: 0 2px 4px var(--shadow-light) !important;
+  }
+  
+  .shadow {
+    box-shadow: 0 4px 6px var(--shadow-color) !important;
+  }
+  
+  /* Sidebar */
+  .admin-sidebar {
+    background-color: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    border-right: 1px solid var(--border-color);
+  }
+  
+  .nav-link {
+    color: var(--sidebar-text) !important;
+  }
+  
+  .nav-link:hover {
+    background-color: var(--hover-bg);
+  }
+  
+  /* Buttons */
+  .btn-primary {
+    background-color: #4a90e2;
+    border-color: #4a90e2;
+  }
+  
+  .btn-primary:hover {
+    background-color: #357abd;
+    border-color: #357abd;
+  }
+  
+  /* Cập nhật các styles */
+  .login-container {
+    background: var(--login-bg);
+  }
+  
+  .login-box {
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+  }
+  
+  .login-form h3,
+  .company-logo h2,
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--heading-color);
+  }
+  
+  .save-button,
+  .btn-primary {
+    background-color: var(--btn-primary);
+    color: var(--text-primary);
+  }
+  
+  .save-button:hover,
+  .btn-primary:hover {
+    background-color: var(--btn-primary-hover);
+  }
+  
+  .content-card,
+  .admin-edit-profile,
+  .room-table {
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+  }
+  
+  /* Thêm styles cho các components khác */
+  .modal-content {
+    background-color: var(--modal-bg);
+    color: var(--text-primary);
+  }
+  
+  .form-control,
+  .form-select {
+    background-color: var(--input-bg);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+  }
+  
+  .table {
+    color: var(--text-primary);
+  }
+  
+  .admin-header {
+    background-color: var(--bg-secondary);
+  }
+
+  [data-theme="dark"] {
+    --table-hover-bg: rgba(255, 255, 255, 0.1);
+  }

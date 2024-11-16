@@ -64,10 +64,15 @@ export default {
 
 <style scoped>
 .admin-edit-profile {
-  background: white;
+  background: var(--card-bg);
+  color: var(--text-primary);
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px var(--shadow-light);
   padding: 20px;
+}
+
+h1 {
+  color: var(--text-primary);
 }
 
 .action-buttons {
@@ -86,6 +91,6 @@ export default {
 }
 
 .save-button:hover {
-  background-color: #45a049;
+  background-color: var(--primary-hover);
 }
 </style>

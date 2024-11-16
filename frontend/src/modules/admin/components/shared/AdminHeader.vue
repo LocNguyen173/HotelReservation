@@ -6,8 +6,8 @@
 
     <div class="header-left">
       <div class="hotel-name">
-        <span class="hotel-text neon-text" style="font-size: 24px; font-weight: 700; color: #2196F3;">Sheraton</span>
-        <span class="highlight neon-text" style="font-size: 24px; font-weight: 700; color: #FFC107;">Hotel</span>
+        <span class="hotel-text">Sheraton</span>
+        <span class="highlight">Hotel</span>
       </div>
   
     </div>
@@ -74,13 +74,38 @@ export default {
   right: 0;
   left: 250px;
   height: 60px;
-  background: white;
+  background: var(--bg-secondary);
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 0 20px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  z-index: 1001;
+  box-shadow: 0 2px 4px var(--shadow-light);
+  z-index: 100;
+}
+
+.hotel-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.hotel-text {
+  color: #ffd700 !important;
+}
+
+.highlight {
+  color: #007bff !important;
+}
+
+.header-icons .icon-item {
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+}
+
+.header-icons .icon-item:hover {
+  background: var(--hover-bg);
 }
 
 .header-left {
@@ -128,16 +153,16 @@ export default {
   justify-content: center;
   border-radius: 50%;
   cursor: pointer;
-  transition: background-color 0.3s;
+  transition: all 0.3s ease;
+  color: var(--text-primary);
 }
 
 .icon-item:hover {
-  background-color: #f5f5f5;
+  background-color: var(--hover-bg);
 }
 
 .icon-item i {
   font-size: 18px;
-  color: #666;
 }
 
 .notification-icon {
@@ -275,4 +300,26 @@ export default {
     left: 100%;
   }
 } */
+
+/* Thêm hiệu ứng hover cho icons */
+.icon-item:hover i {
+  transform: scale(1.1);
+}
+
+/* Điều chỉnh màu icon trong dark mode */
+:root.dark-mode .icon-item {
+  color: var(--text-primary);
+}
+
+:root.dark-mode .icon-item:hover {
+  background-color: var(--hover-bg-dark);
+}
+
+.hotel-name:hover .hotel-text {
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.hotel-name:hover .highlight {
+  text-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+}
 </style>

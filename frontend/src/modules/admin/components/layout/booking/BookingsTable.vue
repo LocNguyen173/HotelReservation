@@ -1,5 +1,5 @@
 <template>
-  <div class="bookings-table">
+  <div class="table-container">
     <div class="table-controls d-flex justify-content-between align-items-center">
       <SearchLayout 
         placeholder="Tìm kiếm đặt phòng..." 
@@ -8,7 +8,7 @@
       <RecordsPerPage v-model="perPage" />
     </div>
 
-    <div class="table-responsive">
+    <div class="TableStyles">
       <table class="table table-hover">
         <thead>
           <tr>
@@ -67,6 +67,7 @@ import RecordsPerPage from '@/modules/admin/components/shared/RecordsPerPage.vue
 import SearchLayout from '@/modules/admin/components/shared/SearchLayout.vue'
 import Pagination from '@/modules/admin/components/shared/Pagination.vue'
 import bookingApi from '../../../api/booking.api'
+import '@/modules/admin/components/shared/TableStyles.vue'
 
 export default {
   name: 'BookingsTable',
@@ -173,30 +174,11 @@ export default {
 </script>
 
 <style scoped>
-.bookings-table {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.table-controls {
-  margin-bottom: 1rem;
-}
-
-.action-buttons {
-  white-space: nowrap;
-}
-
 .action-buttons button {
   padding: 0.25rem 0.5rem;
 }
 
 .action-buttons i {
   font-size: 14px;
-}
-
-.badge {
-  padding: 0.5em 0.8em;
 }
 </style>
