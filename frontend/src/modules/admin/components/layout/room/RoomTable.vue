@@ -320,7 +320,7 @@ export default {
         const response = await roomApi.getRoomTypes()
         this.roomTypes = response.data
       } catch (error) {
-        console.error('Lỗi khi tải loại phòng:', error)
+        console.error('Lỗi khi tải loại phòng:', error) 
       }
     },
     formatPrice(price) {
