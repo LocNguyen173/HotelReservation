@@ -1,6 +1,6 @@
 <template>
   <!-- Empty State -->
-  <div class="empty-state" v-if="true">
+  <div class="empty-state" v-if="!bookings.length && !isLoading">
     <div class="empty-illustration">
       <div class="icon-container">
         <div class="icon-circle"></div>
@@ -21,7 +21,206 @@
       <i class="fas fa-arrow-right"></i>
     </router-link>
   </div>
+
+  <!-- Booking List -->
+  <div v-else class="bookings-container">
+    <h2 class="page-title">Lịch sử đặt phòng</h2>
+    
+    <!-- Status Filter -->
+    <div class="status-filter">
+      <button 
+        v-for="status in bookingStatuses" 
+        :key="status.value"
+        :class="['status-btn', { active: currentStatus === status.value }]"
+        @click="filterByStatus(status.value)"
+      >
+        <i :class="status.icon"></i>
+        {{ status.label }}
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div v-if="isLoading" class="loading-state">
+      <i class="fas fa-spinner fa-spin"></i>
+      <span>Đang tải dữ liệu...</span>
+    </div>
+
+    <!-- Bookings List -->
+    <div v-else class="bookings-list">
+      <div v-for="booking in bookings" :key="booking.booking_id" class="booking-card">
+        <div class="booking-header">
+          <span class="room-type">{{ booking.room_type }}</span>
+          <span :class="['booking-status', booking.booking_status.toLowerCase()]">
+            {{ getStatusLabel(booking.booking_status) }}
+          </span>
+        </div>
+
+        <div class="booking-details">
+          <div class="detail-item">
+            <i class="fas fa-door-open"></i>
+            <span>Phòng {{ booking.room_number }}</span>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-calendar-alt"></i>
+            <span>{{ formatDate(booking.check_in_date) }} - {{ formatDate(booking.check_out_date) }}</span>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-money-bill-wave"></i>
+            <span>{{ booking.total_price }}</span>
+          </div>
+        </div>
+
+        <div class="booking-services" v-if="booking.services && booking.services.length">
+          <h4>Dịch vụ đã đặt:</h4>
+          <div class="services-list">
+            <span v-for="(service, index) in booking.services" :key="index" class="service-tag">
+              {{ service }}
+            </span>
+          </div>
+        </div>
+
+        <div class="booking-actions">
+          <button 
+            class="action-btn view"
+            @click="viewBookingDetails(booking.booking_id)"
+          >
+            <i class="fas fa-eye"></i>
+            Chi tiết
+          </button>
+          <button 
+            v-if="booking.can_cancel"
+            class="action-btn cancel"
+            @click="cancelBooking(booking.booking_id)"
+          >
+            <i class="fas fa-times"></i>
+            Hủy đặt phòng
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" v-if="totalPages > 1">
+      <button 
+        :disabled="currentPage === 1"
+        @click="changePage(currentPage - 1)"
+        class="page-btn"
+      >
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <span class="page-info">Trang {{ currentPage }}/{{ totalPages }}</span>
+      <button 
+        :disabled="currentPage === totalPages"
+        @click="changePage(currentPage + 1)"
+        class="page-btn"
+      >
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
 </template>
+
+<script>
+import axios from '@/shared/utils/axios';
+import Swal from 'sweetalert2';
+
+export default {
+  name: 'BookingHistory',
+  data() {
+    return {
+      bookings: [],
+      isLoading: true,
+      currentPage: 1,
+      totalPages: 1,
+      currentStatus: 'all',
+      bookingStatuses: [
+        { value: 'all', label: 'Tất cả', icon: 'fas fa-list' },
+        { value: 'Pending', label: 'Chờ xác nhận', icon: 'fas fa-clock' },
+        { value: 'Confirmed', label: 'Đã xác nhận', icon: 'fas fa-check' },
+        { value: 'Completed', label: 'Hoàn thành', icon: 'fas fa-check-double' },
+        { value: 'Cancelled', label: 'Đã hủy', icon: 'fas fa-times' }
+      ]
+    };
+  },
+  methods: {
+    async fetchBookings() {
+      try {
+        this.isLoading = true;
+        const response = await axios.get(`/api/customer/bookings`, {
+          params: {
+            page: this.currentPage,
+            status: this.currentStatus === 'all' ? undefined : this.currentStatus
+          }
+        });
+
+        this.bookings = response.data.data.bookings;
+        this.totalPages = response.data.data.pagination.total_pages;
+      } catch (error) {
+        console.error('Error fetching bookings:', error);
+        this.$toast.error('Không thể tải danh sách đặt phòng');
+      } finally {
+        this.isLoading = false;
+      }
+    },
+
+    formatDate(dateString) {
+      return new Date(dateString).toLocaleDateString('vi-VN');
+    },
+
+    getStatusLabel(status) {
+      const statusMap = {
+        'Pending': 'Chờ xác nhận',
+        'Confirmed': 'Đã xác nhận',
+        'Completed': 'Hoàn thành',
+        'Cancelled': 'Đã hủy'
+      };
+      return statusMap[status] || status;
+    },
+
+    async cancelBooking(bookingId) {
+      try {
+        const result = await Swal.fire({
+          title: 'Xác nhận hủy đặt phòng?',
+          text: 'Bạn có chắc chắn muốn hủy đặt phòng này?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Đồng ý',
+          cancelButtonText: 'Hủy bỏ',
+          confirmButtonColor: '#d33',
+          cancelButtonColor: '#3085d6'
+        });
+
+        if (result.isConfirmed) {
+          await axios.post(`/api/customer/bookings/${bookingId}/cancel`);
+          this.$toast.success('Hủy đặt phòng thành công');
+          this.fetchBookings();
+        }
+      } catch (error) {
+        console.error('Error cancelling booking:', error);
+        this.$toast.error(error.response?.data?.message || 'Không thể hủy đặt phòng');
+      }
+    },
+
+    viewBookingDetails(bookingId) {
+      this.$router.push(`/bookings/${bookingId}`);
+    },
+
+    changePage(page) {
+      this.currentPage = page;
+      this.fetchBookings();
+    },
+
+    filterByStatus(status) {
+      this.currentStatus = status;
+      this.currentPage = 1;
+      this.fetchBookings();
+    }
+  },
+  mounted() {
+    this.fetchBookings();
+  }
+};
+</script>
 
 <style scoped>
 .empty-state {
@@ -192,6 +391,207 @@ p {
 
   .browse-button {
     padding: 12px 24px;
+  }
+}
+
+.bookings-container {
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.page-title {
+  font-size: 2rem;
+  color: #1e3c72;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.status-filter {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.status-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #f5f5f5;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-btn.active {
+  background: #1e3c72;
+  color: white;
+}
+
+.status-btn:hover {
+  transform: translateY(-2px);
+}
+
+.booking-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.booking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.room-type {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #1e3c72;
+}
+
+.booking-status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+}
+
+.booking-status.pending { background: #fff3cd; color: #856404; }
+.booking-status.confirmed { background: #d4edda; color: #155724; }
+.booking-status.completed { background: #cce5ff; color: #004085; }
+.booking-status.cancelled { background: #f8d7da; color: #721c24; }
+
+.booking-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.detail-item i {
+  color: #1e3c72;
+}
+
+.booking-services {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #eee;
+}
+
+.services-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.service-tag {
+  background: #e9ecef;
+  padding: 4px 10px;
+  border-radius: 15px;
+  font-size: 0.9rem;
+}
+
+.booking-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.action-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+}
+
+.action-btn.view {
+  background: #1e3c72;
+  color: white;
+}
+
+.action-btn.cancel {
+  background: #dc3545;
+  color: white;
+}
+
+.action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.page-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #1e3c72;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.page-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-info {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px;
+  color: #1e3c72;
+}
+
+.loading-state i {
+  font-size: 2rem;
+}
+
+@media (max-width: 768px) {
+  .booking-details {
+    grid-template-columns: 1fr;
+  }
+  
+  .status-filter {
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 10px;
+  }
+  
+  .status-btn {
+    white-space: nowrap;
   }
 }
 </style>

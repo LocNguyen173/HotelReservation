@@ -115,12 +115,26 @@ export default {
           const fullName = response.data.full_name || 'Khách hàng';
           const lastName = fullName.split(' ').pop();
           localStorage.setItem('userFullName', lastName);
-          // dùng event bus để truyền dữ liệu giữa các component ( không reload lại trang )
+          
+          // Kiểm tra URL chuyển hướng đã lưu
+          const redirectUrl = localStorage.getItem('redirectAfterLogin');
+          
+          // Emit event login thành công
           this.$emitter.emit('login-success', lastName);
+          
+          if (redirectUrl) {
+            // Xóa URL đã lưu
+            localStorage.removeItem('redirectAfterLogin');
+            // Chuyển hướng về trang đặt phòng
+            this.$router.push(redirectUrl);
+          } else {
+            // Nếu không có URL chuyển hướng, về trang chủ
+            this.$router.push('/').then(() => {
+              window.location.reload();
+            });
+          }
+          
           alert('Đăng nhập thành công! Chào mừng ' + lastName);
-          this.$router.push('/').then(() => {
-            window.location.reload();
-          });
         }
       } catch (error) {
         console.error('Lỗi đăng nhập:', error);
@@ -170,8 +184,17 @@ export default {
         localStorage.setItem('userAvatar', avatarUrl);
         this.$emitter.emit('login-success', { name: lastName, avatar: avatarUrl });
 
+        // Kiểm tra URL chuyển hướng
+        const redirectUrl = localStorage.getItem('redirectAfterLogin');
+        
+        if (redirectUrl) {
+          localStorage.removeItem('redirectAfterLogin');
+          this.$router.push(redirectUrl);
+        } else {
+          this.$router.push('/');
+        }
+
         alert('Đăng nhập Google thành công!');
-        this.$router.push('/');
       } catch (error) {
         console.error('Lỗi xử lý đăng nhập:', error);
         alert('Đăng nhập thất bại: ' + error.message);

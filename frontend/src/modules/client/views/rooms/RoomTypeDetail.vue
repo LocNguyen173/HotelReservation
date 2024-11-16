@@ -421,14 +421,11 @@
                 </div>
 
                 <button 
-                  type="submit" 
-                  class="book-now-btn" 
-                  :disabled="!isValidBooking || isLoading"
+                  class="booking-button" 
+                  :class="{ 'disabled': !isValidBooking }"
+                  @click="handleBookingClick"
                 >
-                  <div class="btn-content">
-                    <span v-if="!isLoading">Đặt phòng ngay</span>
-                    <div v-else class="spinner"></div>
-                  </div>
+                  Đặt phòng ngay
                 </button>
               </form>
             </div>
@@ -847,7 +844,7 @@
   color: #6b7280;
 }
 
-.book-now-btn {
+.booking-button {
   width: 100%;
   padding: 1rem;
   background: #1e3799;
@@ -857,11 +854,14 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  position: relative;
 }
 
-.book-now-btn:disabled {
-  background: #9ca3af;
+.booking-button:hover {
+  background: #152c70;
+}
+
+.booking-button.disabled {
+  opacity: 0.7;
   cursor: not-allowed;
 }
 
@@ -1795,7 +1795,7 @@
     gap: 0.5rem;
   }
 
-  /* Animation tối ưu cho mobile */
+  /* Animation ti ưu cho mobile */
   @keyframes fadeInUp {
     from {
       opacity: 0;
@@ -2221,7 +2221,7 @@ export default {
 
     async handleBooking(bookingData) {
       if (!await this.checkAvailability()) {
-        this.$toast.error('Phòng đ�� hết trong th��i gian bạn chọn');
+        this.$toast.error('Phòng đ hết trong thi gian bạn chọn');
         return;
       }
 
@@ -2356,9 +2356,32 @@ export default {
       try {
         this.isLoading = true;
         
-        // Lấy token từ localStorage
+        // Kiểm tra đăng nhập
         const token = localStorage.getItem('token');
+        if (!token) {
+          // Lưu URL hiện tại để sau khi đăng nhập xong quay lại
+          localStorage.setItem('redirectAfterLogin', window.location.pathname);
+          
+          // Hiển thị thông báo yêu cầu đăng nhập
+          await Swal.fire({
+            title: 'Yêu cầu đăng nhập',
+            text: 'Vui lòng đăng nhập để tiếp tục đặt phòng',
+            icon: 'info',
+            confirmButtonText: 'Đăng nhập ngay',
+            confirmButtonColor: '#1e3799',
+            showCancelButton: true,
+            cancelButtonText: 'Để sau'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              this.$router.push('/login');
+            }
+          });
+          return;
+        }
+
+        // Tiếp tục code đặt phòng như cũ
         if (!token && this.useProfileInfo) {
+          this.$router.push('/login');
           this.$toast.error('Vui lòng đăng nhập để sử dụng thông tin cá nhân');
           return;
         }
@@ -2511,6 +2534,34 @@ export default {
         const service = this.availableServices.find(s => s.service_id === serviceId);
         return total + (service ? parseFloat(service.price) : 0);
       }, 0);
+    },
+
+    async handleBookingClick() {
+      // Kiểm tra đăng nhập
+      const token = localStorage.getItem('token');
+      if (!token) {
+        // Lưu URL hiện tại để sau khi đăng nhập xong quay lại
+        localStorage.setItem('redirectAfterLogin', window.location.pathname);
+        
+        // Hiển thị thông báo yêu cầu đăng nhập
+        await Swal.fire({
+          title: 'Yêu cầu đăng nhập',
+          text: 'Vui lòng đăng nhập để tiếp tục đặt phòng',
+          icon: 'info',
+          confirmButtonText: 'Đăng nhập ngay',
+          confirmButtonColor: '#1e3799',
+          showCancelButton: true,
+          cancelButtonText: 'Để sau'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            this.$router.push('/login');
+          }
+        });
+        return;
+      }
+
+      // Nếu đã đăng nhập thì tiếp tục xử lý đặt phòng
+      this.handleDirectBooking();
     }
   },
 
@@ -2623,6 +2674,14 @@ export default {
 
     isLoggedIn() {
       return !!localStorage.getItem('token');
+    },
+
+    // Thêm vào phần computed
+    isValidForm() {
+      if (this.isLoggedIn) return true;
+      return this.bookingForm.fullName && 
+             this.bookingForm.phoneNumber &&
+             this.bookingForm.phoneNumber.length >= 10;
     }
   },
 
