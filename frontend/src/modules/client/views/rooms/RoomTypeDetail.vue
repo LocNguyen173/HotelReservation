@@ -2479,7 +2479,7 @@ export default {
       try {
         const token = localStorage.getItem('token');
         // Sửa URL từ /api/bookings/profile thành /api/rooms/user/profile
-        const response = await axios.get('/api/customers/user/profile', {
+        const response = await axios.get('/api/customer/user/profile', {
           headers: {
             'Authorization': `Bearer ${token}`
           }
