@@ -34,7 +34,17 @@ export default {
   },
   computed: {
     isDarkMode() {
-      return document.documentElement.classList.contains('dark-mode')
+      const isDark = document.documentElement.classList.contains('dark-mode')
+      console.log('Dark mode status:', isDark)
+      return isDark
+    }
+  },
+  watch: {
+    isDarkMode: {
+      immediate: true,
+      handler(newVal) {
+        console.log('Dark mode changed:', newVal)
+      }
     }
   }
 }

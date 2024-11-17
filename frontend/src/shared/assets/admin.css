@@ -43,6 +43,18 @@
     --info: #0dcaf0;
     --warning: #ffc107;
     --danger: #dc3545;
+    --amenity-list-bg: #ffffff;
+    --amenity-border-color: #e0e0e0;
+    --category-bg: #f5f5f5;
+    --item-bg: #f5f5f5;
+    --item-hover-bg: #e8e8e8;
+    --selected-item-bg: #e3e3e3;
+    --selected-border-color: #d0d0d0;
+    --icon-color: #666666;
+    --text-muted: #666666;
+    --scrollbar-track-bg: #f0f0f0;
+    --scrollbar-thumb-bg: #cccccc;
+    --scrollbar-thumb-hover-bg: #b3b3b3;
   }
   
   :root.dark-mode {
@@ -90,6 +102,19 @@
     --info: #0dcaf0;
     --warning: #ffc107;
     --danger: #dc3545;
+    --amenity-list-bg: #2b2b2b;
+    --amenity-border-color: #404040;
+    --text-primary: #e1e1e1;
+    --category-bg: #333333;
+    --item-bg: #333333;
+    --item-hover-bg: #404040;
+    --selected-item-bg: #1a1a1a;
+    --selected-border-color: #505050;
+    --icon-color: #6c757d;
+    --text-muted: #888888;
+    --scrollbar-track-bg: #2b2b2b;
+    --scrollbar-thumb-bg: #505050;
+    --scrollbar-thumb-hover-bg: #606060;
   }
   
   /* Áp dụng các biến màu cho các thành phần */
@@ -183,15 +208,22 @@
   }
   
   /* Modals */
-  .modal-content {
-    background-color: var(--modal-bg);
-    color: var(--text-primary);
-    border: 1px solid var(--border-color);
+  .modal-content,
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    background-color: var(--modal-bg) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
   }
   
-  .modal-header,
-  .modal-footer {
-    border-color: var(--border-color);
+  /* Thêm style cho dark mode */
+  :root.dark-mode .modal-content,
+  :root.dark-mode .modal-header,
+  :root.dark-mode .modal-body,
+  :root.dark-mode .modal-footer {
+    background-color: var(--modal-bg) !important;
+    color: var(--text-primary) !important;
   }
   
   /* Pagination */
@@ -286,7 +318,7 @@
     color: var(--text-primary);
   }
   
-  /* Thêm styles cho các components khác */
+  /* Thêm styles cho các components khc */
   .modal-content {
     background-color: var(--modal-bg);
     color: var(--text-primary);

@@ -64,7 +64,7 @@
               <button class="btn btn-edit" @click="editRoom(room)">
                 <i class="fas fa-edit"></i>
               </button>
-              <button class="btn btn-delete" @click="confirmDelete(room)">
+              <button class="btn btn-delete" @click="showDeleteConfirm(room)">
                 <i class="fas fa-trash"></i>
               </button>
             </div>
@@ -232,9 +232,10 @@
     </div>
 
     <!-- Thêm vào cuối template, trước thẻ đóng div cuối cùng -->
-    <delete-room-form 
-      ref="deleteForm"
+    <DeleteRoomForm
+      ref="deleteRoomForm"
       :room="selectedRoom"
+      @close="handleCloseDelete"
       @success="handleDeleteSuccess"
     />
   </div>
@@ -408,12 +409,16 @@ export default {
       this.newImages = [];
       this.editModal.show();
     },
-    confirmDelete(room) {
+    showDeleteConfirm(room) {
       this.selectedRoom = room
-      this.$refs.deleteForm.show()
+      this.$refs.deleteRoomForm.show()
+    },
+    handleCloseDelete() {
+      this.selectedRoom = null
     },
     handleDeleteSuccess() {
-      this.fetchRooms() // Tải lại danh sách sau khi xóa
+      this.fetchRooms()
+      this.selectedRoom = null
     },
     handleSearch() {
       clearTimeout(this.debounceTimeout)
