@@ -131,6 +131,9 @@
             </div>
           </div>
           <div class="col-lg-6">
+            <div class="about-image mb-4">
+              <img src="@/shared/assets/images/hotel.jpg" alt="Sheraton Hotel" class="img-fluid rounded shadow">
+            </div>
             <div class="facilities-grid">
               <div class="facility-item">
                 <i class="fas fa-bed"></i>
@@ -204,14 +207,14 @@
       </div>
     </section>
 
-    <!-- Location Section -->
+    <!-- Phần Vị Trí -->
     <section class="location-section">
       <div class="container">
         <h2 class="section-title text-center">Vị Trí Của Chúng Tôi</h2>
-        <p class="section-subtitle text-center">Sheraton Can Tho - 209 - 211 Đường 30/4, Ninh Kiều, Cần Thơ</p>
+        <p class="section-subtitle text-center">Sheraton Cần Thơ</p>
         <div class="map-container">
           <iframe 
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3928.911293463344!2d105.77165667484608!3d10.024178790082486!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31a08833f000f11f%3A0x7eabead940802b56!2sSheraton%20Can%20Tho!5e0!3m2!1sen!2s!4v1731836426505!5m2!1sen!2s" 
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1964.4523491234024!2d105.77223066753444!3d10.024722889885341!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31a08833f000f11f%3A0x7eabead940802b56!2sSheraton%20Can%20Tho!5e0!3m2!1sen!2s!4v1731838463729!5m2!1sen!2s" 
             width="100%" 
             height="450" 
             style="border:0;" 
@@ -219,31 +222,6 @@
             loading="lazy" 
             referrerpolicy="no-referrer-when-downgrade">
           </iframe>
-        </div>
-        <div class="contact-info mt-4">
-          <div class="row g-4">
-            <div class="col-md-4">
-              <div class="contact-item">
-                <i class="fas fa-map-marker-alt"></i>
-                <h4>Địa Chỉ</h4>
-                <p>209 - 211 Đường 30/4, Ninh Kiều, Cần Thơ</p>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="contact-item">
-                <i class="fas fa-phone-alt"></i>
-                <h4>Điện Thoại</h4>
-                <p>+84 292 3740 740</p>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="contact-item">
-                <i class="fas fa-envelope"></i>
-                <h4>Email</h4>
-                <p>info@sheratonct.com</p>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -257,7 +235,6 @@
   position: relative;
   overflow: hidden;
 }
-
 .overlay {
   position: absolute;
   top: 0;
@@ -655,49 +632,34 @@
   }
 }
 
+.about-image {
+  position: relative;
+  overflow: hidden;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.about-image img {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.about-image:hover img {
+  transform: scale(1.05);
+}
+
 .location-section {
   padding: 100px 0;
   background: #fff;
 }
 
 .map-container {
+  margin-top: 3rem;
   border-radius: 15px;
   overflow: hidden;
-  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-  margin-top: 3rem;
-}
-
-.contact-info {
-  text-align: center;
-}
-
-.contact-item {
-  padding: 30px;
-  background: #f8f9fa;
-  border-radius: 10px;
-  transition: all 0.3s ease;
-}
-
-.contact-item:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-}
-
-.contact-item i {
-  font-size: 2rem;
-  color: #1e3799;
-  margin-bottom: 1rem;
-}
-
-.contact-item h4 {
-  font-size: 1.2rem;
-  color: #333;
-  margin-bottom: 0.5rem;
-}
-
-.contact-item p {
-  color: #666;
-  margin: 0;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
 }
 
 @media (max-width: 768px) {
@@ -707,10 +669,6 @@
   
   .map-container {
     margin-top: 2rem;
-  }
-  
-  .contact-item {
-    padding: 20px;
   }
 }
 </style>
@@ -730,3 +688,4 @@ export default {
   }
 };
 </script>
+
