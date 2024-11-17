@@ -161,8 +161,7 @@ exports.getRoomTypeDetail = async (req, res) => {
       .select(
         "RoomTypes.*",
         knex.raw(`
-          GROUP_CONCAT(
-            DISTINCT 
+          JSON_ARRAYAGG(
             JSON_OBJECT(
               'amenity_id', Amenities.amenity_id,
               'amenity_name', Amenities.amenity_name,
@@ -193,7 +192,7 @@ exports.getRoomTypeDetail = async (req, res) => {
     const formattedRoomType = {
       ...roomType,
       amenities: roomType.amenities ? 
-        JSON.parse(`[${roomType.amenities}]`).reduce((acc, amenity) => {
+        roomType.amenities.reduce((acc, amenity) => {
           const category = amenity.category || 'Khác';
           if (!acc[category]) {
             acc[category] = [];
