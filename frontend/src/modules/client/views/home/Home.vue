@@ -98,6 +98,155 @@
         </div>
       </div>
     </section>
+
+    <!-- About Section -->
+    <section class="about-section">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-lg-6">
+            <div class="about-content">
+              <h2 class="section-title">Về Sheraton Hotel</h2>
+              <p class="section-subtitle">Biểu tượng của sự sang trọng từ năm 1937</p>
+              <p class="about-text">
+                Sheraton Hotel là thương hiệu khách sạn 5 sao quốc tế thuộc tập đoàn Marriott International, với hơn 85 năm kinh nghiệm trong ngành khách sạn cao cấp. Tọa lạc tại vị trí đắc địa trong trung tâm thành phố, chúng tôi tự hào mang đến trải nghiệm lưu trú đẳng cấp cùng dịch vụ chu đáo, chuyên nghiệp.
+              </p>
+              <div class="about-features">
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span>Hơn 435 khách sạn trên 70 quốc gia</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span>Phòng nghỉ sang trọng với thiết kế hiện đại</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span>Nhà hàng fine-dining đẳng cấp quốc tế</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span>Trung tâm hội nghị & sự kiện quy mô lớn</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="facilities-grid">
+              <div class="facility-item">
+                <i class="fas fa-bed"></i>
+                <h4>Phòng Nghỉ</h4>
+                <p>250+ phòng & suite</p>
+              </div>
+              <div class="facility-item">
+                <i class="fas fa-wifi"></i>
+                <h4>Kết Nối</h4>
+                <p>Wi-Fi tốc độ cao</p>
+              </div>
+              <div class="facility-item">
+                <i class="fas fa-concierge-bell"></i>
+                <h4>Dịch Vụ</h4>
+                <p>24/7 concierge</p>
+              </div>
+              <div class="facility-item">
+                <i class="fas fa-car"></i>
+                <h4>Đưa Đón</h4>
+                <p>Dịch vụ xe sang</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Choose Us Section -->
+    <section class="why-choose-section">
+      <div class="container">
+        <h2 class="section-title text-center">Trải Nghiệm Sheraton</h2>
+        <p class="section-subtitle text-center">Khám phá những điều tuyệt vời tại Sheraton Hotel</p>
+        <div class="row g-4 mt-5">
+          <div class="col-md-3">
+            <div class="choose-card">
+              <div class="icon-wrapper">
+                <i class="fas fa-star"></i>
+              </div>
+              <h3>Dịch Vụ 5 Sao</h3>
+              <p>Đội ngũ nhân viên chuyên nghiệp, tận tâm phục vụ 24/7</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="choose-card">
+              <div class="icon-wrapper">
+                <i class="fas fa-map-marker-alt"></i>
+              </div>
+              <h3>Vị Trí Đắc Địa</h3>
+              <p>Dễ dàng tiếp cận các điểm tham quan và trung tâm thương mại</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="choose-card">
+              <div class="icon-wrapper">
+                <i class="fas fa-utensils"></i>
+              </div>
+              <h3>Ẩm Thực Đa Dạng</h3>
+              <p>Trải nghiệm ẩm thực độc đáo từ các đầu bếp 5 sao</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="choose-card">
+              <div class="icon-wrapper">
+                <i class="fas fa-spa"></i>
+              </div>
+              <h3>Spa & Wellness</h3>
+              <p>Thư giãn tuyệt đối với các dịch vụ spa cao cấp</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Location Section -->
+    <section class="location-section">
+      <div class="container">
+        <h2 class="section-title text-center">Vị Trí Của Chúng Tôi</h2>
+        <p class="section-subtitle text-center">Sheraton Can Tho - 209 - 211 Đường 30/4, Ninh Kiều, Cần Thơ</p>
+        <div class="map-container">
+          <iframe 
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3928.911293463344!2d105.77165667484608!3d10.024178790082486!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31a08833f000f11f%3A0x7eabead940802b56!2sSheraton%20Can%20Tho!5e0!3m2!1sen!2s!4v1731836426505!5m2!1sen!2s" 
+            width="100%" 
+            height="450" 
+            style="border:0;" 
+            allowfullscreen="" 
+            loading="lazy" 
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+        <div class="contact-info mt-4">
+          <div class="row g-4">
+            <div class="col-md-4">
+              <div class="contact-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <h4>Địa Chỉ</h4>
+                <p>209 - 211 Đường 30/4, Ninh Kiều, Cần Thơ</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="contact-item">
+                <i class="fas fa-phone-alt"></i>
+                <h4>Điện Thoại</h4>
+                <p>+84 292 3740 740</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="contact-item">
+                <i class="fas fa-envelope"></i>
+                <h4>Email</h4>
+                <p>info@sheratonct.com</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -395,6 +544,174 @@
 .btn-book-wrapper {
   text-decoration: none;
   display: inline-block;
+}
+
+.about-section {
+  padding: 100px 0;
+  background: #fff;
+}
+
+.section-title {
+  font-size: 2.5rem;
+  color: #1e3799;
+  margin-bottom: 1rem;
+  font-family: 'Playfair Display', serif;
+}
+
+.section-subtitle {
+  color: #666;
+  font-size: 1.2rem;
+  margin-bottom: 2rem;
+}
+
+.about-text {
+  line-height: 1.8;
+  color: #444;
+  margin-bottom: 2rem;
+}
+
+.about-features .feature-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.about-features i {
+  color: #1e3799;
+  margin-right: 1rem;
+}
+
+.facilities-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.facility-item {
+  background: #f8f9fa;
+  padding: 30px;
+  border-radius: 10px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.facility-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.facility-item i {
+  font-size: 2rem;
+  color: #1e3799;
+  margin-bottom: 1rem;
+}
+
+.why-choose-section {
+  padding: 100px 0;
+  background: #f8f9fa;
+}
+
+.choose-card {
+  background: #fff;
+  padding: 30px;
+  border-radius: 10px;
+  text-align: center;
+  height: 100%;
+  transition: all 0.3s ease;
+}
+
+.choose-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.icon-wrapper {
+  width: 70px;
+  height: 70px;
+  background: #1e3799;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+}
+
+.icon-wrapper i {
+  font-size: 1.5rem;
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .facilities-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .about-section {
+    padding: 60px 0;
+  }
+  
+  .why-choose-section {
+    padding: 60px 0;
+  }
+}
+
+.location-section {
+  padding: 100px 0;
+  background: #fff;
+}
+
+.map-container {
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  margin-top: 3rem;
+}
+
+.contact-info {
+  text-align: center;
+}
+
+.contact-item {
+  padding: 30px;
+  background: #f8f9fa;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.contact-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.contact-item i {
+  font-size: 2rem;
+  color: #1e3799;
+  margin-bottom: 1rem;
+}
+
+.contact-item h4 {
+  font-size: 1.2rem;
+  color: #333;
+  margin-bottom: 0.5rem;
+}
+
+.contact-item p {
+  color: #666;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .location-section {
+    padding: 60px 0;
+  }
+  
+  .map-container {
+    margin-top: 2rem;
+  }
+  
+  .contact-item {
+    padding: 20px;
+  }
 }
 </style>
 
