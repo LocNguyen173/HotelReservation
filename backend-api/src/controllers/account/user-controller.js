@@ -340,7 +340,7 @@ exports.login = async (req, res) => {
         .json({ message: "Thông tin đăng nhập không chính xác" });
     }
 
-    console.log("JWT_SECRET:", process.env.JWT_SECRET); // Thêm dòng này
+    console.log("JWT_SECRET:", process.env.JWT_SECRET); 
 
     const token = jwt.sign(
       {
