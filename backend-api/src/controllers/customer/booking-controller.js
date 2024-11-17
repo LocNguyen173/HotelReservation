@@ -107,7 +107,7 @@ exports.getCustomerBookings = async (req, res) => {
   }
 };
 
-// Tạo đặt phòng mới
+// Tạo đặt phòng cho khách hàng
 exports.createBooking = async (req, res) => {
   const trx = await db.transaction();
   
@@ -712,4 +712,75 @@ function canCancelBooking(booking) {
   const hoursUntilCheckIn = (checkInDate - now) / (1000 * 60 * 60);
   return hoursUntilCheckIn > 24;
 }
+
+exports.searchAvailableRooms = async (req, res) => {
+  try {
+    const { check_in_date, check_out_date, guests } = req.query;
+
+    // Validate đầu vào
+    if (!check_in_date || !check_out_date || !guests) {
+      return res.status(400).json({
+        success: false,
+        message: "Vui lòng nhập đầy đủ thông tin tìm kiếm"
+      });
+    }
+
+    // Kiểm tra ngày hợp lệ
+    const checkIn = new Date(check_in_date);
+    const checkOut = new Date(check_out_date);
+    const today = new Date();
+
+    if (checkIn < today) {
+      return res.status(400).json({
+        success: false,
+        message: "Ngày check-in không thể là ngày trong quá khứ"
+      });
+    }
+
+    if (checkOut <= checkIn) {
+      return res.status(400).json({
+        success: false,
+        message: "Ngày check-out phải sau ngày check-in"
+      });
+    }
+
+    // Query tìm phòng trống
+    const availableRooms = await db('RoomTypes')
+      .select(
+        'RoomTypes.*',
+        db.raw('COUNT(DISTINCT Rooms.room_id) as available_rooms')
+      )
+      .leftJoin('Rooms', 'RoomTypes.room_type_id', 'Rooms.room_type_id')
+      .where('RoomTypes.capacity', '>=', guests)
+      .whereNotExists(function() {
+        this.select('*')
+          .from('Bookings')
+          .whereRaw('Bookings.room_id = Rooms.room_id')
+          .where(function() {
+            this.whereBetween('check_in_date', [check_in_date, check_out_date])
+              .orWhereBetween('check_out_date', [check_in_date, check_out_date])
+              .orWhere(function() {
+                this.where('check_in_date', '<=', check_in_date)
+                    .andWhere('check_out_date', '>=', check_out_date);
+              });
+          })
+          .whereNot('booking_status', 'Cancelled');
+      })
+      .groupBy('RoomTypes.room_type_id')
+      .having('available_rooms', '>', 0);
+
+    res.json({
+      success: true,
+      data: availableRooms
+    });
+
+  } catch (error) {
+    console.error('Lỗi khi tìm kiếm phòng:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Đã có lỗi xảy ra khi tìm kiếm phòng',
+      error: error.message
+    });
+  }
+};
 

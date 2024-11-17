@@ -20,5 +20,7 @@ router.get('/room-types/:id/availability', roomController.checkRoomTypeAvailabil
 
 // Thêm route để lấy thông tin user profile
 router.get('/user/profile', authMiddleware, roomController.getUserProfile);
+// route để tìm kiếm phòng trống
+router.get('/search-rooms', roomController.searchAvailableRooms);
 
 module.exports = router;

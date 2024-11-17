@@ -349,3 +349,77 @@ exports.getUserProfile = async (req, res) => {
     });
   }
 };
+
+exports.searchAvailableRooms = async (req, res) => {
+  try {
+    const { check_in_date, check_out_date, guests } = req.query;
+    console.log('Search params:', { check_in_date, check_out_date, guests }); // Debug log
+
+    if (!check_in_date || !check_out_date || !guests) {
+      return res.status(400).json({
+        success: false,
+        message: 'Thiếu thông tin tìm kiếm'
+      });
+    }
+
+    const checkIn = new Date(check_in_date);
+    const checkOut = new Date(check_out_date);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (checkIn < today) {
+      return res.status(400).json({
+        success: false,
+        message: 'Ngày check-in không thể là ngày trong quá khứ'
+      });
+    }
+
+    // Query tìm phòng trống 
+    const availableRoomTypes = await knex('RoomTypes')
+      .select(
+        'RoomTypes.*',
+        knex.raw('COUNT(DISTINCT Rooms.room_id) as available_rooms'),
+        knex.raw('GROUP_CONCAT(DISTINCT RoomImages.image_url) as images')
+      )
+      .leftJoin('Rooms', 'RoomTypes.room_type_id', 'Rooms.room_type_id')
+      .leftJoin('RoomImages', 'Rooms.room_id', 'RoomImages.room_id')
+      .where('RoomTypes.capacity', '>=', guests)
+      .whereNotExists(function() {
+        this.select('*')
+          .from('Bookings')
+          .whereRaw('Bookings.room_id = Rooms.room_id')
+          .where(function() {
+            this.whereBetween('check_in_date', [check_in_date, check_out_date])
+              .orWhereBetween('check_out_date', [check_in_date, check_out_date])
+              .orWhere(function() {
+                this.where('check_in_date', '<=', check_in_date)
+                    .andWhere('check_out_date', '>=', check_out_date);
+              });
+          })
+          .whereNot('booking_status', 'Cancelled');
+      })
+      .groupBy('RoomTypes.room_type_id')
+      .having('available_rooms', '>', 0);
+
+    // Format lại dữ liệu trả về
+    const formattedRoomTypes = availableRoomTypes.map(roomType => ({
+      ...roomType,
+      images: roomType.images ? roomType.images.split(',') : [],
+      hasAvailableRooms: true,
+      availableRoomsCount: roomType.available_rooms
+    }));
+
+    res.json({
+      success: true,
+      data: formattedRoomTypes
+    });
+
+  } catch (error) {
+    console.error('Search error:', error); // Debug log
+    res.status(500).json({
+      success: false,
+      message: 'Đã có lỗi xảy ra khi tìm kiếm phòng',
+      error: error.message
+    });
+  }
+};

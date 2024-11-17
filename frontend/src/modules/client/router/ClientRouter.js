@@ -1,5 +1,6 @@
 import ClientLayout from '../components/layout/ClientLayout.vue';
 
+
 const clientRoutes = [
   {
     path: '/',
@@ -51,6 +52,11 @@ const clientRoutes = [
         name: 'BookingDetails',
         component: () => import('../views/bookings/BookingHistory.vue'),
         meta: { requiresAuth: true }
+      },
+      {
+        path: '/search-result',
+        name: 'SearchResult',
+        component: () => import('../views/search/SearchResult.vue')
       }
     ]
   }

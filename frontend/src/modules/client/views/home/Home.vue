@@ -32,35 +32,46 @@
             <div class="col-md-3">
               <div class="search-item">
                 <label><i class="far fa-calendar-alt"></i> Check In</label>
-                <input
-                  type="date"
+                <input 
+                  type="date" 
                   class="form-control"
-                />
+                  v-model="searchParams.checkInDate"
+                  :min="today"
+                >
               </div>
             </div>
             <div class="col-md-3">
               <div class="search-item">
                 <label><i class="far fa-calendar-alt"></i> Check Out</label>
-                <input
-                  type="date"
+                <input 
+                  type="date" 
                   class="form-control"
-                />
+                  v-model="searchParams.checkOutDate"
+                  :min="searchParams.checkInDate"
+                >
               </div>
             </div>
             <div class="col-md-3">
               <div class="search-item">
                 <label><i class="fas fa-user"></i> Số người</label>
-                <select class="form-select">
-                  <option>1 Người</option>
-                  <option>2 Người</option>
-                  <option>3 Người</option>
-                  <option>4+ Người</option>
+                <select 
+                  class="form-select"
+                  v-model="searchParams.guests"
+                >
+                  <option value="1">1 Người</option>
+                  <option value="2">2 Người</option>
+                  <option value="3">3 Người</option>
+                  <option value="4">4+ Người</option>
                 </select>
               </div>
             </div>
             <div class="col-md-3">
               <div class="search-item">
-                <button class="btn btn-search w-100">
+                <button 
+                  class="btn btn-search w-100"
+                  @click="searchRooms"
+                  :disabled="!isValidSearch"
+                >
                   <i class="fas fa-search me-2"></i>Tìm phòng
                 </button>
               </div>
@@ -674,15 +685,66 @@
 </style>
 
 <script>
+import axios from 'axios';
+
 export default {
+  data() {
+    return {
+      searchParams: {
+        checkInDate: '',
+        checkOutDate: '',
+        guests: '1'
+      },
+      today: new Date().toISOString().split('T')[0],
+      baseURL: 'http://localhost:5173'
+    };
+  },
+
+  computed: {
+    isValidSearch() {
+      return this.searchParams.checkInDate && 
+             this.searchParams.checkOutDate && 
+             this.searchParams.guests;
+    }
+  },
+
   methods: {
-    scrollToSearch() {
-      const searchElement = document.getElementById('search-container');
-      if (searchElement) {
-        searchElement.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center'
+    async searchRooms() {
+      try {
+        if (!this.isValidSearch) {
+          this.$toast.error('Vui lòng nhập đầy đủ thông tin tìm kiếm');
+          return;
+        }
+
+        const response = await axios.get('/api/customer/search-rooms', {
+          baseURL: 'http://localhost:3000',
+          params: {
+            check_in_date: this.searchParams.checkInDate,
+            check_out_date: this.searchParams.checkOutDate,
+            guests: this.searchParams.guests
+          }
         });
+
+        if (response.data.success) {
+          localStorage.setItem('searchResults', JSON.stringify(response.data.data));
+          
+          await this.$router.push({
+            name: 'SearchResult',
+            query: {
+              check_in: this.searchParams.checkInDate,
+              check_out: this.searchParams.checkOutDate,
+              guests: this.searchParams.guests
+            }
+          });
+        } else {
+          this.$toast.error(response.data.message || 'Không tìm thấy phòng phù hợp');
+        }
+      } catch (error) {
+        console.error('Lỗi khi tìm kiếm phòng:', error);
+        this.$toast.error(
+          error.response?.data?.message || 
+          'Đã có lỗi xảy ra khi tìm kiếm phòng'
+        );
       }
     }
   }
