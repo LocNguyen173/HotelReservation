@@ -114,6 +114,14 @@
     <section class="about-section">
       <div class="container">
         <div class="row align-items-center">
+          <!-- Ảnh bên trái -->
+          <div class="col-lg-6">
+            <div class="about-image">
+              <img src="@/shared/assets/images/hotel.jpg" alt="Sheraton Hotel" class="img-fluid rounded shadow">
+            </div>
+          </div>
+          
+          <!-- Nội dung bên phải -->
           <div class="col-lg-6">
             <div class="about-content">
               <h2 class="section-title">Về Sheraton Hotel</h2>
@@ -121,6 +129,8 @@
               <p class="about-text">
                 Sheraton Hotel là thương hiệu khách sạn 5 sao quốc tế thuộc tập đoàn Marriott International, với hơn 85 năm kinh nghiệm trong ngành khách sạn cao cấp. Tọa lạc tại vị trí đắc địa trong trung tâm thành phố, chúng tôi tự hào mang đến trải nghiệm lưu trú đẳng cấp cùng dịch vụ chu đáo, chuyên nghiệp.
               </p>
+
+              <!-- Danh sách tính năng -->
               <div class="about-features">
                 <div class="feature-item">
                   <i class="fas fa-check-circle"></i>
@@ -141,32 +151,29 @@
               </div>
             </div>
           </div>
-          <div class="col-lg-6">
-            <div class="about-image mb-4">
-              <img src="@/shared/assets/images/hotel.jpg" alt="Sheraton Hotel" class="img-fluid rounded shadow">
-            </div>
-            <div class="facilities-grid">
-              <div class="facility-item">
-                <i class="fas fa-bed"></i>
-                <h4>Phòng Nghỉ</h4>
-                <p>250+ phòng & suite</p>
-              </div>
-              <div class="facility-item">
-                <i class="fas fa-wifi"></i>
-                <h4>Kết Nối</h4>
-                <p>Wi-Fi tốc độ cao</p>
-              </div>
-              <div class="facility-item">
-                <i class="fas fa-concierge-bell"></i>
-                <h4>Dịch Vụ</h4>
-                <p>24/7 concierge</p>
-              </div>
-              <div class="facility-item">
-                <i class="fas fa-car"></i>
-                <h4>Đưa Đón</h4>
-                <p>Dịch vụ xe sang</p>
-              </div>
-            </div>
+        </div>
+
+        <!-- Grid tiện nghi - Đã di chuyển xuống và nằm trên 1 hàng -->
+        <div class="facilities-grid">
+          <div class="facility-item">
+            <i class="fas fa-bed"></i>
+            <h4>Phòng Nghỉ</h4>
+            <p>250+ phòng & suite</p>
+          </div>
+          <div class="facility-item">
+            <i class="fas fa-wifi"></i>
+            <h4>Kết Nối</h4>
+            <p>Wi-Fi tốc độ cao</p>
+          </div>
+          <div class="facility-item">
+            <i class="fas fa-concierge-bell"></i>
+            <h4>Dịch Vụ</h4>
+            <p>24/7 concierge</p>
+          </div>
+          <div class="facility-item">
+            <i class="fas fa-car"></i>
+            <h4>Đưa Đón</h4>
+            <p>Dịch vụ xe sang</p>
           </div>
         </div>
       </div>
@@ -570,28 +577,55 @@
 }
 
 .facilities-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  display: flex;
+  justify-content: space-between;
   gap: 20px;
+  margin-top: 40px;
+  padding: 20px 0;
 }
 
 .facility-item {
-  background: #f8f9fa;
-  padding: 30px;
-  border-radius: 10px;
+  flex: 1;
+  background: #fff;
+  padding: 25px 20px;
+  border-radius: 12px;
   text-align: center;
   transition: all 0.3s ease;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
 }
 
 .facility-item:hover {
   transform: translateY(-5px);
-  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.1);
 }
 
 .facility-item i {
-  font-size: 2rem;
+  font-size: 2.2rem;
   color: #1e3799;
   margin-bottom: 1rem;
+}
+
+.facility-item h4 {
+  font-size: 1.2rem;
+  color: #333;
+  margin-bottom: 0.5rem;
+}
+
+.facility-item p {
+  color: #666;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .facilities-grid {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .facility-item {
+    width: 100%;
+  }
 }
 
 .why-choose-section {
