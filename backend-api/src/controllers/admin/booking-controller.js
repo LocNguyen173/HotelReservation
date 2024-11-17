@@ -136,3 +136,22 @@ exports.cancelBooking = async (req, res) => {
       .json({ message: "Error cancelling booking", error: error.message });
   }
 };
+
+// Thêm hàm mới
+exports.cleanupCancelledBookings = async () => {
+  try {
+    const yesterday = new Date();
+    yesterday.setHours(yesterday.getHours() - 24);
+
+    const deleted = await knex("Bookings")
+      .where("booking_status", "Cancelled")
+      .where("updated_at", "<=", yesterday)
+      .delete();
+
+    console.log(`Cleaned up ${deleted} cancelled bookings`);
+    return deleted;
+  } catch (error) {
+    console.error("Error cleaning up cancelled bookings:", error);
+    throw error;
+  }
+};

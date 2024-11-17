@@ -59,6 +59,18 @@
       :total-pages="totalPages"
       @update:current-page="handlePageChange"
     />
+
+    <BookingDetail 
+      v-if="showDetailModal"
+      :booking-id="selectedBookingId"
+      @close="showDetailModal = false"
+    />
+    <BookingEditForm
+      v-if="showEditModal"
+      :booking-id="selectedBookingId"
+      @close="showEditModal = false"
+      @booking-updated="handleBookingUpdated"
+    />
   </div>
 </template>
 
@@ -68,13 +80,17 @@ import SearchLayout from '@/modules/admin/components/shared/SearchLayout.vue'
 import Pagination from '@/modules/admin/components/shared/Pagination.vue'
 import bookingApi from '../../../api/booking.api'
 import '@/modules/admin/components/shared/TableStyles.vue'
+import BookingDetail from './BookingDetail.vue'
+import BookingEditForm from './BookingEditForm.vue'
 
 export default {
   name: 'BookingsTable',
   components: {
     RecordsPerPage,
     SearchLayout,
-    Pagination
+    Pagination,
+    BookingDetail,
+    BookingEditForm
   },
   data() {
     return {
@@ -84,7 +100,10 @@ export default {
       searchQuery: '',
       loading: false,
       totalPages: 0,
-      totalBookings: 0
+      totalBookings: 0,
+      showDetailModal: false,
+      selectedBookingId: null,
+      showEditModal: false
     }
   },
   computed: {
@@ -118,11 +137,13 @@ export default {
     handlePageChange(page) {
       this.currentPage = page
     },
-    viewDetails(bookingId) {
-      this.$router.push(`/admin/bookings/${bookingId}`)
+    async viewDetails(bookingId) {
+      this.selectedBookingId = bookingId
+      this.showDetailModal = true
     },
-    editBooking(bookingId) {
-      this.$router.push(`/admin/bookings/${bookingId}/edit`)
+    async editBooking(bookingId) {
+      this.selectedBookingId = bookingId
+      this.showEditModal = true
     },
     async fetchData() {
       try {
@@ -159,6 +180,9 @@ export default {
       } finally {
         this.loading = false;
       }
+    },
+    handleBookingUpdated() {
+      this.fetchData()
     }
   },
   created() {
