@@ -360,17 +360,124 @@ export default {
 }
 
 .profile-info {
-  margin-top: 20px;
+  margin-top: 30px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  background: var(--card-bg);
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .info-item {
-  margin-bottom: 15px;
+  margin-bottom: 24px;
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  gap: 20px;
 }
 
 .info-item label {
   color: var(--text-secondary);
-  display: block;
-  margin-bottom: 5px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+.editable-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+  color: var(--text-primary);
+}
+
+.editable-field:hover {
+  border-color: #4CAF50;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.editable-field input {
+  background: transparent;
+  border: none;
+  width: 100%;
+  padding: 4px 0;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.editable-field input:focus {
+  outline: none;
+}
+
+.editable-field i.fa-edit {
+  color: #4CAF50;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  position: absolute;
+  right: 12px;
+}
+
+.editable-field:hover i.fa-edit {
+  opacity: 1;
+}
+
+.password-fields {
+  width: 100%;
+}
+
+.btn-change-password {
+  background-color: transparent !important;
+  color: #4CAF50;
+  border: 2px solid #4CAF50;
+  padding: 8px 20px;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-change-password:hover {
+  background-color: #4CAF50 !important;
+  color: white;
+}
+
+.password-inputs {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.password-input {
+  margin-bottom: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.password-actions {
+  margin-top: 16px;
+}
+
+.btn-save,
+.btn-cancel {
+  padding: 8px 24px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.static-field {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
 }
 
 .editable-name {
@@ -406,93 +513,43 @@ export default {
   opacity: 1;
 }
 
-.static-field {
-  color: var(--text-secondary);
-}
-
-.password-fields {
-  flex: 1;
-}
-
-.password-inputs {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.password-input {
-  padding: 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  width: 100%;
-  max-width: 300px;
-}
-
-.password-input.error {
-  border-color: #dc3545;
-}
-
-.password-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.btn-change-password,
-.btn-save,
-.btn-cancel {
-  background-color: #4CAF50 !important;
-  color: white;
-  padding: 8px 16px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.btn-change-password:hover,
-.btn-save:hover {
-  background-color: #45a049 !important;
-}
-
-.btn-cancel {
-  background-color: #dc3545;
-  color: white;
-}
-
 .error-message {
   color: #dc3545;
   font-size: 12px;
 }
 
-.editable-field input,
-.name-input,
-.password-input {
-  background-color: var(--input-bg);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  padding: 8px;
-  width: 100%;
-}
-
-.editable-field span {
-  color: var(--text-primary);
-}
-
-.static-field {
-  color: var(--text-secondary);
-}
-
-.fa-edit {
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.fa-edit:hover {
-  color: #4CAF50;
-}
-
 .error-message {
   color: #dc3545;
+}
+
+/* Thêm styles mới cho dark mode */
+@media (prefers-color-scheme: dark) {
+  .profile-info {
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  }
+
+  .editable-field input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .btn-change-password {
+    background-color: rgba(76, 175, 80, 0.1) !important;
+    border-color: rgba(76, 175, 80, 0.6);
+  }
+
+  .btn-change-password:hover {
+    background-color: rgba(76, 175, 80, 0.8) !important;
+  }
+
+  .password-inputs {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .password-input {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+  }
 }
 </style>

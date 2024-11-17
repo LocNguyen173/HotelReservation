@@ -38,10 +38,10 @@
             </td>
             <td>
               <div class="action-buttons">
-                <button class="btn btn-info btn-sm me-2" @click="viewDetails(booking.booking_id)">
+                <button class="btn btn-view" @click="viewDetails(booking.booking_id)">
                   <i class="fas fa-eye"></i>
                 </button>
-                <button class="btn btn-warning btn-sm" @click="editBooking(booking.booking_id)">
+                <button class="btn btn-edit" @click="editBooking(booking.booking_id)">
                   <i class="fas fa-edit"></i>
                 </button>
               </div>

@@ -11,19 +11,20 @@
           />
         </div>
         <div class="select-wrapper">
-          <select class="form-select" v-model="selectedType" @change="handleSearch">
-            <option value="">Tất cả loại phòng</option>
-            <option v-for="type in roomTypes" :key="type.room_type_id" :value="type.room_type_id">
-              {{ type.type_name }}
-            </option>
-          </select>
+          <CustomSelect
+            v-model="selectedType"
+            :options="roomTypeOptions"
+            placeholder="Tất cả loại phòng"
+            @change="handleSearch"
+          />
         </div>
         <div class="sort-wrapper">
-          <select class="form-select" v-model="sortOrder" @change="handleSort">
-            <option value="">Sắp xếp số phòng</option>
-            <option value="asc">Tăng dần</option>
-            <option value="desc">Giảm dần</option>
-          </select>
+          <CustomSelect
+            v-model="sortOrder"
+            :options="sortOptions"
+            placeholder="Sắp xếp số phòng"
+            @change="handleSort"
+          />
         </div>
       </div>
       <div>
@@ -229,6 +230,13 @@
         </div>
       </div>
     </div>
+
+    <!-- Thêm vào cuối template, trước thẻ đóng div cuối cùng -->
+    <delete-room-form 
+      ref="deleteForm"
+      :room="selectedRoom"
+      @success="handleDeleteSuccess"
+    />
   </div>
 </template>
 
@@ -239,13 +247,17 @@ import Pagination from '../../shared/Pagination.vue'
 import RecordsPerPage from '../../shared/RecordsPerPage.vue'
 import SearchLayout from '../../shared/SearchLayout.vue'
 import '@/modules/admin/components/shared/TableStyles.vue'
+import CustomSelect from '../../shared/CustomSelect.vue'
+import DeleteRoomForm from './DeleteRoomForm.vue'
 
 export default {
   name: 'RoomTable',
   components: {
     SearchLayout,
     Pagination,
-    RecordsPerPage
+    RecordsPerPage,
+    CustomSelect,
+    DeleteRoomForm
   },
   data() {
     return {
@@ -272,6 +284,11 @@ export default {
       newImages: [],
       updating: false,
       sortOrder: '',
+      sortOptions: [
+        { value: '', label: 'Sắp xếp số phòng' },
+        { value: 'asc', label: 'Tăng dần' },
+        { value: 'desc', label: 'Giảm dần' }
+      ]
     }
   },
   computed: {
@@ -300,6 +317,15 @@ export default {
     },
     totalPages() {
       return Math.ceil(this.filteredRooms.length / this.itemsPerPage)
+    },
+    roomTypeOptions() {
+      return [
+        { value: '', label: 'Tất cả loại phòng' },
+        ...this.roomTypes.map(type => ({
+          value: type.room_type_id,
+          label: type.type_name
+        }))
+      ]
     }
   },
   methods: {
@@ -331,17 +357,17 @@ export default {
     },
     getStatusBadgeClass(status) {
       const classes = {
-        'available': 'bg-success',
-        'occupied': 'bg-danger',
-        'maintenance': 'bg-warning'
+        'Available': 'bg-success',
+        'Occupied': 'bg-danger',
+        'Maintenance': 'bg-warning'
       }
       return classes[status] || 'bg-secondary'
     },
     getStatusText(status) {
       const texts = {
-        'available': 'Trống',
-        'occupied': 'Đã đặt',
-        'maintenance': 'Bảo trì'
+        'Available': 'Trống',
+        'Occupied': 'Đã đặt',
+        'Maintenance': 'Bảo trì'
       }
       return texts[status] || status
     },
@@ -382,17 +408,12 @@ export default {
       this.newImages = [];
       this.editModal.show();
     },
-    async confirmDelete(room) {
-      if (confirm(`Bạn có chắc muốn xóa phòng ${room.room_number}?`)) {
-        try {
-          await roomApi.deleteRoom(room.room_id)
-          await this.fetchRooms()
-          alert('Xóa phòng thành công')
-        } catch (error) {
-          alert('Lỗi khi xóa phòng')
-          console.error('Lỗi:', error)
-        }
-      }
+    confirmDelete(room) {
+      this.selectedRoom = room
+      this.$refs.deleteForm.show()
+    },
+    handleDeleteSuccess() {
+      this.fetchRooms() // Tải lại danh sách sau khi xóa
     },
     handleSearch() {
       clearTimeout(this.debounceTimeout)
@@ -529,5 +550,31 @@ export default {
   background-color: var(--input-bg);
   color: var(--text-primary);
   border-color: var(--border-color);
+}
+
+/* Style cho select và options của nó */
+.select-wrapper .form-select,
+.sort-wrapper .form-select {
+  background-color: var(--input-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  padding: 8px 12px;
+  min-width: 180px;
+}
+
+/* Style đặc biệt cho dropdown menu */
+.select-wrapper select option,
+.sort-wrapper select option {
+  background-color: var(--input-bg) !important; /* Thêm !important để ghi đè style mặc định của trình duyệt */
+  color: var(--text-primary) !important;
+}
+
+/* Style cho option được chọn/hover */
+.select-wrapper select option:checked,
+.select-wrapper select option:hover,
+.sort-wrapper select option:checked,
+.sort-wrapper select option:hover {
+  background-color: var(--primary-color) !important;
+  color: white !important;
 }
 </style>

@@ -20,17 +20,22 @@ async function uploadImageToFirebase(file) {
   return getDownloadURL(storageRef);
 }
 
-// Lấy tất cả người dùng
+// Lấy tất cả người dùng (không phải admin)
 exports.getAllUsers = async (req, res) => {
   try {
-    const users = await db("Users").select(
-      "user_id",
-      "full_name",
-      "email",
-      "phone_number",
-      "address",
-      "created_at"
-    );
+    const users = await db("Users")
+      .select(
+        "user_id",
+        "full_name",
+        "email",
+        "phone_number",
+        "address",
+        "created_at",
+        "avatar_url",
+        "is_active"
+      )
+      .where("role_id", "!=", 3); // Thêm điều kiện lọc role_id khác 3 (admin)
+      
     if (users.length === 0) {
       return res.status(404).json({ message: "Không tìm thấy người dùng" });
     } else {

@@ -15,8 +15,8 @@ exports.getAllBookings = async (req, res) => {
         "Rooms.room_number",
         "Rooms.status as room_status"
       )
-      .leftJoin("Users", "Bookings.user_id", "Users.user_id")
-      .leftJoin("Rooms", "Bookings.room_id", "Rooms.room_id");
+      .innerJoin("Users", "Bookings.user_id", "Users.user_id")
+      .innerJoin("Rooms", "Bookings.room_id", "Rooms.room_id");
 
     // In ra câu SQL query
     console.log('\n2. Generated SQL Query:');
