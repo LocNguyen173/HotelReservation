@@ -280,7 +280,7 @@ exports.createBooking = async (req, res) => {
 
     console.log('Booking created with ID:', bookingId);
 
-    // Chỉ lưu guest info nếu cần
+    // Chỉ lưu guest info nếu không dùng profile
     if (bookingGuestInfo) {
       const guestInfoData = {
         booking_id: bookingId,
