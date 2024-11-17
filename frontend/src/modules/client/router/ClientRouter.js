@@ -57,6 +57,11 @@ const clientRoutes = [
         path: '/search-result',
         name: 'SearchResult',
         component: () => import('../views/search/SearchResult.vue')
+      },
+      {
+        path: '/services',
+        name: 'ServicesList',
+        component: () => import('../views/services/servicesList.vue')
       }
     ]
   }

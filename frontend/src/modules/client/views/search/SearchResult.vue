@@ -12,14 +12,19 @@
           <div class="search-summary">
             <h1>Kết quả tìm kiếm</h1>
             <div class="search-criteria">
-              <div class="criteria-group">
+              <div class="search-row">
                 <div class="criteria-item">
                   <div class="criteria-icon">
                     <i class="fas fa-calendar-check"></i>
                   </div>
                   <div class="criteria-details">
                     <label>Nhận phòng</label>
-                    <p>{{ formatDate(searchParams?.check_in) }}</p>
+                    <input 
+                      type="date" 
+                      v-model="searchParams.check_in"
+                      @change="handleSearchChange"
+                      :min="getCurrentDate()"
+                    >
                   </div>
                 </div>
 
@@ -33,25 +38,31 @@
                   </div>
                   <div class="criteria-details">
                     <label>Trả phòng</label>
-                    <p>{{ formatDate(searchParams?.check_out) }}</p>
+                    <input 
+                      type="date" 
+                      v-model="searchParams.check_out"
+                      @change="handleSearchChange"
+                      :min="searchParams.check_in"
+                    >
+                  </div>
+                </div>
+
+                <div class="criteria-item guests">
+                  <div class="criteria-icon">
+                    <i class="fas fa-users"></i>
+                  </div>
+                  <div class="criteria-details">
+                    <label>Số khách</label>
+                    <input 
+                      type="number" 
+                      v-model="searchParams.guests"
+                      @change="handleSearchChange"
+                      min="1"
+                      max="10"
+                    >
                   </div>
                 </div>
               </div>
-
-              <div class="criteria-item guests">
-                <div class="criteria-icon">
-                  <i class="fas fa-users"></i>
-                </div>
-                <div class="criteria-details">
-                  <label>Số khách</label>
-                  <p>{{ searchParams?.guests }} người</p>
-                </div>
-              </div>
-
-              <button class="btn-modify">
-                <i class="fas fa-sliders-h"></i>
-                <span>Thay đổi tìm kiếm</span>
-              </button>
             </div>
           </div>
         </div>
@@ -102,8 +113,13 @@
             </div>
           </div>
   
-          <!-- Results Grid -->
-          <div v-else class="results-grid">
+          <!-- Results Grid with Transition -->
+          <transition-group 
+            v-else
+            name="fade" 
+            tag="div" 
+            class="results-grid"
+          >
             <div 
               v-for="room in filteredRooms" 
               :key="room.room_type_id"
@@ -149,7 +165,7 @@
                 </div>
               </div>
             </div>
-          </div>
+          </transition-group>
         </div>
       </div>
     </div>
@@ -176,7 +192,9 @@
           safe: 'fas fa-vault',
           bathroom: 'fas fa-bath',
           workspace: 'fas fa-desk'
-        }
+        },
+        isLoading: false,
+        searchTimeout: null,
       };
     },
   
@@ -281,6 +299,38 @@
   
       getAmenityIcon(amenity) {
         return this.amenityIcons[amenity.toLowerCase()] || 'fas fa-check';
+      },
+  
+      getCurrentDate() {
+        return new Date().toISOString().split('T')[0];
+      },
+  
+      async handleSearchChange() {
+        // Validate dates
+        if (!this.searchParams.check_in || !this.searchParams.check_out || !this.searchParams.guests) {
+          return;
+        }
+  
+        // Validate check_out after check_in
+        if (new Date(this.searchParams.check_out) <= new Date(this.searchParams.check_in)) {
+          this.$toast.error('Ngày trả phòng phải sau ngày nhận phòng');
+          return;
+        }
+  
+        // Add debounce
+        if (this.searchTimeout) {
+          clearTimeout(this.searchTimeout);
+        }
+  
+        this.searchTimeout = setTimeout(async () => {
+          // Update URL with new search params
+          this.$router.replace({
+            query: { ...this.searchParams }
+          });
+  
+          // Perform search
+          await this.searchRooms();
+        }, 300);
       }
     },
   
@@ -352,28 +402,73 @@
     border: 1px solid rgba(255, 255, 255, 0.2);
   }
   
-  .criteria-item {
+  .search-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
     background: rgba(255, 255, 255, 0.1);
-    padding: 15px 20px;
-    border-radius: 12px;
-    backdrop-filter: blur(5px);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  
+  .criteria-item {
     display: flex;
     align-items: center;
     gap: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 12px 20px;
+    border-radius: 12px;
+    min-width: 200px;
   }
   
-  .criteria-item i {
-    font-size: 24px;
+  .criteria-divider {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 1.2rem;
+  }
+  
+  .criteria-icon {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1.2rem;
+  }
+  
+  .criteria-details {
+    flex: 1;
   }
   
   .criteria-details label {
-    font-size: 0.9rem;
-    opacity: 0.8;
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+    color: rgba(255, 255, 255, 0.8);
   }
   
-  .criteria-details p {
-    margin: 0;
-    font-weight: 500;
+  .criteria-details input {
+    width: 100%;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    color: white;
+    padding: 6px 8px;
+    font-size: 0.95rem;
+  }
+  
+  .criteria-details input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+  
+  .criteria-details input:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+  
+  .criteria-item.guests {
+    min-width: 150px;
+  }
+  
+  .criteria-item.guests input {
+    width: 70px;
   }
   
   .btn-modify {
@@ -417,26 +512,25 @@
   }
   
   .search-content {
+    position: relative;
+    min-height: 400px;
     padding: 30px 0;
-    min-height: calc(100vh - 80px - 200px);
   }
   
   .results-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 30px;
+    min-height: 200px;
+    position: relative;
   }
   
   .room-card {
+    transition: all 0.3s ease;
     border-radius: 16px;
     background: white;
     box-shadow: 0 4px 20px rgba(0,0,0,0.08);
     overflow: hidden;
-    transition: all 0.3s ease;
-  }
-  
-  .room-card:hover {
-    transform: translateY(-5px);
   }
   
   .room-image {
@@ -554,13 +648,18 @@
       font-size: 1.8rem;
     }
   
-    .search-criteria {
+    .search-row {
       flex-direction: column;
       gap: 15px;
     }
   
-    .criteria-group {
+    .criteria-item {
       width: 100%;
+      min-width: unset;
+    }
+  
+    .criteria-divider {
+      display: none;
     }
   }
   
@@ -570,12 +669,19 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.8);
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+  }
+  
+  .loading-overlay.visible {
+    opacity: 1;
+    visibility: visible;
   }
   
   .spinner {
@@ -613,5 +719,22 @@
   .no-results p {
     color: #64748b;
     margin-bottom: 30px;
+  }
+  
+  /* Animation styles */
+  .fade-move,
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: all 0.5s cubic-bezier(0.55, 0, 0.1, 1);
+  }
+  
+  .fade-enter-from,
+  .fade-leave-to {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  
+  .fade-leave-active {
+    position: absolute;
   }
   </style>
