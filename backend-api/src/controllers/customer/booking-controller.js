@@ -8,7 +8,7 @@ const db = require("../../db/knex");
 // Lấy tất cả đặt phòng của một khách hàng cụ thể
 exports.getCustomerBookings = async (req, res) => {
   try {
-    const userId = req.user.user_id; // Đã được xác thực qua middleware
+    const userId = req.user.user_id;
     const {
       page = 1,
       limit = 10,
@@ -23,7 +23,11 @@ exports.getCustomerBookings = async (req, res) => {
       .join('RoomTypes', 'Rooms.room_type_id', 'RoomTypes.room_type_id')
       .leftJoin('BookingServices', 'Bookings.booking_id', 'BookingServices.booking_id')
       .leftJoin('Services', 'BookingServices.service_id', 'Services.service_id')
-      .where("Bookings.user_id", userId);
+      .leftJoin('GuestInfo', 'Bookings.booking_id', 'GuestInfo.booking_id')
+      .where(function() {
+        this.where('Bookings.created_by', userId)
+          .orWhere('Bookings.user_id', userId);
+      });
 
     // Thêm điều kiện lọc theo status nếu có
     if (status && status !== 'all') {
@@ -37,7 +41,10 @@ exports.getCustomerBookings = async (req, res) => {
         'Rooms.room_number',
         'RoomTypes.type_name',
         'RoomTypes.base_price',
-        db.raw('GROUP_CONCAT(DISTINCT Services.service_name) as services')
+        db.raw('GROUP_CONCAT(DISTINCT Services.service_name) as services'),
+        'GuestInfo.full_name as guest_name',
+        'GuestInfo.phone_number as guest_phone',
+        'GuestInfo.email as guest_email'
       )
       .groupBy('Bookings.booking_id')
       .orderBy(sort, order)
@@ -45,7 +52,11 @@ exports.getCustomerBookings = async (req, res) => {
       .offset((page - 1) * limit);
 
     // Đếm tổng số đơn đặt phòng
-    let countQuery = db("Bookings").where("user_id", userId);
+    let countQuery = db("Bookings")
+      .where(function() {
+        this.where('created_by', userId)
+          .orWhere('user_id', userId);
+      });
     if (status && status !== 'all') {
       countQuery = countQuery.where('booking_status', status);
     }
@@ -65,7 +76,13 @@ exports.getCustomerBookings = async (req, res) => {
       booking_status: booking.booking_status,
       created_at: new Date(booking.created_at).toLocaleString('vi-VN'),
       services: booking.services ? booking.services.split(',') : [],
-      can_cancel: canCancelBooking(booking)
+      can_cancel: canCancelBooking(booking),
+      booking_type: booking.user_id ? 'profile' : 'guest',
+      guest_info: !booking.user_id ? {
+        name: booking.guest_name,
+        phone: booking.guest_phone,
+        email: booking.guest_email
+      } : null
     }));
 
     res.status(200).json({
@@ -257,7 +274,8 @@ exports.createBooking = async (req, res) => {
     // Tạo booking record với user_id có thể null
     const bookingData = {
       room_id: availableRoom.room_id,
-      user_id: userId, // Có thể null nếu không sử dụng profile
+      user_id: use_profile_info ? req.user.user_id : null,
+      created_by: req.user.user_id,
       check_in_date,
       check_out_date,
       total_price: totalPrice,
@@ -326,9 +344,11 @@ exports.cancelBooking = async (req, res) => {
 
     // Kiểm tra đơn đặt phòng tồn tại
     const booking = await db("Bookings")
-      .where({ 
-        booking_id: booking_id,
-        user_id: user_id 
+      .leftJoin('GuestInfo', 'Bookings.booking_id', 'GuestInfo.booking_id')
+      .where('Bookings.booking_id', booking_id)
+      .where(function() {
+        this.where('Bookings.created_by', user_id)
+          .orWhere('Bookings.user_id', user_id);
       })
       .first();
 
@@ -350,7 +370,7 @@ exports.cancelBooking = async (req, res) => {
 
     // Thực hiện hủy đơn
     await db("Bookings")
-      .where({ booking_id })
+      .where('booking_id', booking_id)
       .update({ 
         booking_status: "Cancelled",
         updated_at: db.fn.now() 

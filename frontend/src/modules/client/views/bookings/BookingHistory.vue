@@ -49,7 +49,12 @@
     <div v-else class="bookings-list">
       <div v-for="booking in bookings" :key="booking.booking_id" class="booking-card">
         <div class="booking-header">
-          <span class="room-type">{{ booking.room_type }}</span>
+          <div class="room-info">
+            <span class="room-type">{{ booking.room_type }}</span>
+            <span :class="['booking-type-badge', booking.booking_type]">
+              {{ booking.booking_type === 'profile' ? 'Đặt qua hồ sơ' : 'Đặt trực tiếp' }}
+            </span>
+          </div>
           <span :class="['booking-status', booking.booking_status.toLowerCase()]">
             {{ getStatusLabel(booking.booking_status) }}
           </span>
@@ -67,6 +72,21 @@
           <div class="detail-item">
             <i class="fas fa-money-bill-wave"></i>
             <span>{{ booking.total_price }}</span>
+          </div>
+
+          <div v-if="booking.guest_info" class="guest-info">
+            <div class="detail-item">
+              <i class="fas fa-user"></i>
+              <span>{{ booking.guest_info.name }}</span>
+            </div>
+            <div class="detail-item">
+              <i class="fas fa-envelope"></i>
+              <span>{{ booking.guest_info.email }}</span>
+            </div>
+            <div class="detail-item">
+              <i class="fas fa-phone"></i>
+              <span>{{ booking.guest_info.phone }}</span>
+            </div>
           </div>
         </div>
 
@@ -137,7 +157,7 @@ export default {
         { value: 'all', label: 'Tất cả', icon: 'fas fa-list' },
         { value: 'Pending', label: 'Chờ xác nhận', icon: 'fas fa-clock' },
         { value: 'Confirmed', label: 'Đã xác nhận', icon: 'fas fa-check' },
-        { value: 'Completed', label: 'Hoàn thành', icon: 'fas fa-check-double' },
+        { value: 'Completed', label: 'Đã trả phòng', icon: 'fas fa-check-double' },
         { value: 'Cancelled', label: 'Đã hủy', icon: 'fas fa-times' }
       ]
     };
@@ -146,18 +166,20 @@ export default {
     async fetchBookings() {
       try {
         this.isLoading = true;
-        const response = await axios.get(`/api/customer/bookings`, {
+        const response = await axios.get('/api/customer/bookings', {
           params: {
             page: this.currentPage,
-            status: this.currentStatus === 'all' ? undefined : this.currentStatus
+            limit: this.itemsPerPage,
+            status: this.currentStatus
           }
         });
-
-        this.bookings = response.data.data.bookings;
-        this.totalPages = response.data.data.pagination.total_pages;
+        
+        if (response.data.success) {
+          this.bookings = response.data.data.bookings;
+          this.totalPages = response.data.data.pagination.total_pages;
+        }
       } catch (error) {
-        console.error('Error fetching bookings:', error);
-        this.$toast.error('Không thể tải danh sách đặt phòng');
+        console.error('Lỗi khi lấy danh sách booking:', error);
       } finally {
         this.isLoading = false;
       }
@@ -179,29 +201,89 @@ export default {
 
     async cancelBooking(bookingId) {
       try {
-        const result = await Swal.fire({
+        // Hiện dialog xác nhận hủy
+        const confirmResult = await Swal.fire({
           title: 'Xác nhận hủy đặt phòng?',
-          text: 'Bạn có chắc chắn muốn hủy đặt phòng này?',
+          html: `
+            <div class="cancel-confirm-content">
+              <i class="fas fa-exclamation-circle warning-icon"></i>
+              <p>Bạn có chắc chắn muốn hủy đặt phòng này?</p>
+              <small>Lưu ý: Hành động này không thể hoàn tác</small>
+            </div>
+          `,
           icon: 'warning',
           showCancelButton: true,
-          confirmButtonText: 'Đồng ý',
-          cancelButtonText: 'Không',
-          reverseButtons: true
+          confirmButtonText: 'Đồng ý hủy',
+          cancelButtonText: 'Không, giữ lại',
+          confirmButtonColor: '#d33',
+          cancelButtonColor: '#3085d6',
+          reverseButtons: true,
+          customClass: {
+            popup: 'cancel-booking-popup',
+            confirmButton: 'cancel-confirm-btn',
+            cancelButton: 'cancel-reject-btn'
+          }
         });
 
-        if (result.isConfirmed) {
+        if (confirmResult.isConfirmed) {
+          // Hiện loading state
+          Swal.fire({
+            title: 'Đang xử lý...',
+            html: 'Vui lòng chờ trong giây lát',
+            allowOutsideClick: false,
+            didOpen: () => {
+              Swal.showLoading();
+            }
+          });
+
+          // Gọi API hủy đặt phòng
           const response = await axios.post(`/api/customer/bookings/${bookingId}/cancel`);
           
           if (response.data.success) {
-            this.$toast.success('Hủy đặt phòng thành công');
-            await this.fetchBookings(); // Cập nhật lại danh sách
-          } else {
-            throw new Error(response.data.message);
+            // Hiện thông báo thành công với animation
+            await Swal.fire({
+              title: 'Hủy đặt phòng thành công!',
+              html: `
+                <div class="cancel-success-content">
+                  <div class="success-animation">
+                    <i class="fas fa-check-circle success-icon"></i>
+                  </div>
+                  <p>Đơn đặt phòng đã được hủy thành công</p>
+                  <div class="refund-info">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Tiền hoàn trả (nếu có) sẽ được xử lý trong vòng 3-5 ngày làm việc</span>
+                  </div>
+                </div>
+              `, 
+              icon: 'success',
+              confirmButtonText: 'Đóng',
+              confirmButtonColor: '#28a745',
+              customClass: {
+                popup: 'cancel-success-popup'
+              }
+            });
+
+            // Refresh lại danh sách booking
+            await this.fetchBookings();
+            
+            // Hoặc xóa booking đó khỏi danh sách local
+            this.bookings = this.bookings.filter(b => b.booking_id !== bookingId);
           }
         }
       } catch (error) {
-        console.error('Lỗi khi hủy đặt phòng:', error);
-        this.$toast.error(error.response?.data?.message || 'Không thể hủy đặt phòng');
+        // Hiện thông báo lỗi
+        await Swal.fire({
+          title: 'Không thể hủy đặt phòng!',
+          html: `
+            <div class="cancel-error-content">
+              <i class="fas fa-times-circle error-icon"></i>
+              <p>${error.response?.data?.message || 'Đã có lỗi xảy ra, vui lòng thử lại sau'}</p>
+            </div>
+          `,
+          icon: 'error',
+          confirmButtonText: 'Đóng',
+          confirmButtonColor: '#d33'
+        });
       }
     },
 
@@ -447,7 +529,19 @@ p {
   padding: 20px;
   margin-bottom: 20px;
   box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+  border-left: 4px solid transparent;
 }
+
+.booking-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.booking-card.pending { border-left-color: #856404; }
+.booking-card.confirmed { border-left-color: #155724; }
+.booking-card.completed { border-left-color: #004085; }
+.booking-card.cancelled { border-left-color: #721c24; }
 
 .booking-header {
   display: flex;
@@ -597,5 +691,54 @@ p {
   .status-btn {
     white-space: nowrap;
   }
+}
+
+/* Cancel Booking Dialog Styles */
+:deep(.cancel-booking-popup) {
+  border-radius: 20px;
+  padding: 20px;
+}
+
+.guest-info {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px dashed #eee;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.guest-info .detail-item i {
+  color: #2a5298;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .guest-info {
+    grid-template-columns: 1fr;
+  }
+}
+
+.room-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.booking-type-badge {
+  font-size: 0.8rem;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.booking-type-badge.profile {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.booking-type-badge.guest {
+  background: #f3e5f5;
+  color: #7b1fa2;
 }
 </style>
