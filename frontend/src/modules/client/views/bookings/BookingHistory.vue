@@ -4,19 +4,17 @@
     <div class="empty-illustration">
       <div class="icon-container">
         <div class="icon-circle"></div>
-        <i class="fas fa-calendar-times main-icon"></i>
+        <i :class="getEmptyStateIcon()" class="main-icon"></i>
         <div class="floating-elements">
           <i class="fas fa-star star-1"></i>
           <i class="fas fa-star star-2"></i>
           <i class="fas fa-star star-3"></i>
-          <i class="fas fa-circle circle-1"></i>
-          <i class="fas fa-circle circle-2"></i>
         </div>
       </div>
     </div>
-    <h3>Chưa có đơn đặt phòng nào</h3>
-    <p>Hãy đặt phòng ngay để trải nghiệm dịch vụ đẳng cấp của chúng tôi!</p>
-    <router-link to="/rooms" class="browse-button">
+    <h3>{{ getEmptyStateMessage() }}</h3>
+    <p>{{ getEmptyStateDescription() }}</p>
+    <router-link v-if="!hasAnyBookings" to="/rooms" class="browse-button">
       <span>Xem phòng ngay</span>
       <i class="fas fa-arrow-right"></i>
     </router-link>
@@ -159,7 +157,8 @@ export default {
         { value: 'Confirmed', label: 'Đã xác nhận', icon: 'fas fa-check' },
         { value: 'Completed', label: 'Đã trả phòng', icon: 'fas fa-check-double' },
         { value: 'Cancelled', label: 'Đã hủy', icon: 'fas fa-times' }
-      ]
+      ],
+      hasAnyBookings: false
     };
   },
   methods: {
@@ -300,6 +299,36 @@ export default {
       this.currentStatus = status;
       this.currentPage = 1;
       this.fetchBookings();
+    },
+
+    getEmptyStateIcon() {
+      const icons = {
+        'Pending': 'fas fa-clock',
+        'Confirmed': 'fas fa-check-circle',
+        'Completed': 'fas fa-calendar-check',
+        'Cancelled': 'fas fa-times'
+      };
+      return icons[this.currentStatus] || 'fas fa-list';
+    },
+
+    getEmptyStateMessage() {
+      const messages = {
+        'Pending': 'Chưa có đơn đặt phòng nào',
+        'Confirmed': 'Chưa có đơn đặt phòng nào',
+        'Completed': 'Chưa có đơn đặt phòng nào',
+        'Cancelled': 'Chưa có đơn đặt phòng nào'
+      };
+      return messages[this.currentStatus] || 'Chưa có đơn đặt phòng nào';
+    },
+
+    getEmptyStateDescription() {
+      const descriptions = {
+        'Pending': 'Hãy đặt phòng ngay để trải nghiệm dịch vụ đẳng cấp của chúng tôi!',
+        'Confirmed': 'Hãy đặt phòng ngay để trải nghiệm dịch vụ đẳng cấp của chúng tôi!',
+        'Completed': 'Hãy đặt phòng ngay để trải nghiệm dịch vụ đẳng cấp của chúng tôi!',
+        'Cancelled': 'Hãy đặt phòng ngay để trải nghiệm dịch vụ đẳng cấp của chúng tôi!'
+      };
+      return descriptions[this.currentStatus] || 'Hãy đặt phòng ngay để trải nghiệm dịch vụ đẳng cấp của chúng tôi!';
     }
   },
   mounted() {
@@ -343,6 +372,11 @@ export default {
   font-size: 48px;
   color: #1e3c72;
   animation: float 3s infinite ease-in-out;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .floating-elements i {
@@ -443,8 +477,12 @@ p {
 }
 
 @keyframes float {
-  0%, 100% { transform: translate(-50%, -50%); }
-  50% { transform: translate(-50%, -60%); }
+  0%, 100% { 
+    transform: translate(-50%, -50%);
+  }
+  50% { 
+    transform: translate(-50%, -60%);
+  }
 }
 
 @keyframes twinkle {
