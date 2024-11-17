@@ -263,7 +263,7 @@
       },
   
       viewRoomDetails(room) {
-        this.$router.push(`/rooms/${room.room_type_id}`);
+        this.$router.push(`/rooms/types/${room.room_type_id}`);
       },
   
       bookRoom(room) {
