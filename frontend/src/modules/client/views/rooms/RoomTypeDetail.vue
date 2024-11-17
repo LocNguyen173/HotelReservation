@@ -339,7 +339,7 @@
                 </div>
               </div>
 
-              <!-- Thay thế nút Book Now bằng form submit -->
+              <!-- Thay thế nút Book Now b���ng form submit -->
               <form @submit.prevent="handleBookingClick" class="booking-form">
                 <!-- Form cho người dùng đã đăng nhập -->
                 <div class="form-group" v-if="isLoggedIn">
@@ -2371,8 +2371,10 @@ export default {
               service_id: parseInt(service_id),
               quantity
             })),
-          use_profile_info: this.useProfileInfo,
-          guest_info: (!this.isLoggedIn || !this.useProfileInfo) ? {
+          // Chỉ gửi use_profile_info khi người dùng chọn sử dụng thông tin từ tài khoản
+          use_profile_info: this.isLoggedIn && this.useProfileInfo,
+          // Luôn gửi guest_info khi không sử dụng thông tin từ tài khoản
+          guest_info: (!this.useProfileInfo) ? {
             full_name: this.bookingForm.fullName,
             phone_number: this.bookingForm.phoneNumber,
             email: this.bookingForm.email || null

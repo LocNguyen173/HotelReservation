@@ -95,13 +95,6 @@ exports.createBooking = async (req, res) => {
   const trx = await db.transaction();
   
   try {
-    // Log toàn bộ request để debug
-    console.log('Full request:', {
-      body: req.body,
-      user: req.user,
-      headers: req.headers
-    });
-
     const { 
       room_type_id, 
       check_in_date, 
@@ -127,19 +120,18 @@ exports.createBooking = async (req, res) => {
       });
     }
 
-    const userId = req.user.user_id;
+    // Chỉ lấy userId khi use_profile_info = true
+    const userId = use_profile_info ? req.user.user_id : null;
     console.log('User ID from token:', userId);
 
+    // Xử lý thông tin khách
     let bookingGuestInfo = null;
-
     if (use_profile_info) {
-      // Lấy thông tin user từ database
+      // Lấy thông tin user từ database khi sử dụng profile
       const userInfo = await trx('Users')
         .where('user_id', userId)
         .select('full_name', 'phone_number', 'email')
         .first();
-
-      console.log('User info from DB:', userInfo);
 
       if (!userInfo) {
         return res.status(404).json({
@@ -148,7 +140,7 @@ exports.createBooking = async (req, res) => {
       }
       bookingGuestInfo = null;
     } else {
-      // Validate guest_info khi không dùng profile
+      // Validate guest_info khi nhập thông tin mới
       if (!guest_info?.full_name || !guest_info?.phone_number) {
         return res.status(400).json({
           message: "Vui lòng cung cấp họ tên và số điện thoại"
@@ -262,10 +254,10 @@ exports.createBooking = async (req, res) => {
       throw new Error('Tổng tiền vượt quá giới hạn cho phép');
     }
 
-    // Tạo booking record
+    // Tạo booking record với user_id có thể null
     const bookingData = {
       room_id: availableRoom.room_id,
-      user_id: userId,
+      user_id: userId, // Có thể null nếu không sử dụng profile
       check_in_date,
       check_out_date,
       total_price: totalPrice,
@@ -275,13 +267,10 @@ exports.createBooking = async (req, res) => {
     };
 
     console.log('Booking data to insert:', bookingData);
-
     const [bookingId] = await trx('Bookings').insert(bookingData);
 
-    console.log('Booking created with ID:', bookingId);
-
-    // Chỉ lưu guest info nếu không dùng profile
-    if (bookingGuestInfo) {
+    // Luôn lưu guest info khi không dùng profile
+    if (!use_profile_info && bookingGuestInfo) {
       const guestInfoData = {
         booking_id: bookingId,
         full_name: bookingGuestInfo.full_name,
