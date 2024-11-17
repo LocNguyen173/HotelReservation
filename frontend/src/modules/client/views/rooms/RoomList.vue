@@ -15,13 +15,41 @@
       </div>
     </section>
 
+    <!-- Thêm phần Search Results Summary -->
+    <div class="search-results-summary" v-if="searchParams">
+      <div class="container">
+        <div class="results-content">
+          <div class="search-info">
+            <h2>Kết quả tìm kiếm</h2>
+            <div class="search-details">
+              <span class="detail-item">
+                <i class="far fa-calendar-alt"></i>
+                Check-in: {{ formatDate(searchParams.check_in) }}
+              </span>
+              <span class="detail-item">
+                <i class="far fa-calendar-alt"></i>
+                Check-out: {{ formatDate(searchParams.check_out) }}
+              </span>
+              <span class="detail-item">
+                <i class="fas fa-user-friends"></i>
+                {{ searchParams.guests }} người
+              </span>
+            </div>
+          </div>
+          <div class="results-stats">
+            <span class="available-count">{{ availableRoomsCount }} phòng phù hợp</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Search & Filter Section -->
     <div class="filter-section" ref="filterSection" :class="{ sticky: isFilterSticky }">
       <div class="container">
         <div class="filters">
           <div class="filter-group">
             <label>Giá</label>
-            <select class="filter-select">
+            <select class="filter-select" v-model="filters.price">
               <option value="">Tất cả giá</option>
               <option value="low">Dưới 2.000.000₫</option>
               <option value="mid">2.000.000₫ - 4.000.000₫</option>
@@ -31,7 +59,7 @@
 
           <div class="filter-group">
             <label>Số người</label>
-            <select class="filter-select">
+            <select class="filter-select" v-model="filters.capacity">
               <option value="">Tất cả</option>
               <option value="1-2">1-2 người</option>
               <option value="3-4">3-4 người</option>
@@ -41,7 +69,7 @@
 
           <div class="filter-group">
             <label>View</label>
-            <select class="filter-select">
+            <select class="filter-select" v-model="filters.view">
               <option value="">Tất cả view</option>
               <option value="city">View thành phố</option>
               <option value="sea">View biển</option>
@@ -51,7 +79,7 @@
 
           <div class="filter-group">
             <label>Tiện nghi</label>
-            <select class="filter-select">
+            <select class="filter-select" v-model="filters.amenity">
               <option value="">Tất cả tiện nghi</option>
               <option value="bath">Bồn tắm</option>
               <option value="balcony">Ban công</option>
@@ -65,7 +93,7 @@
     <!-- Room Categories -->
     <div class="container">
       <!-- Standard Room -->
-      <section class="room-category" v-for="roomType in roomTypes" :key="roomType.room_type_id">
+      <section class="room-category" v-for="roomType in filteredRoomTypes" :key="roomType.room_type_id">
         <h4 class="category-title">
           {{ roomType.type_name }}
         </h4>
@@ -1417,7 +1445,7 @@
   .amenity-item span {
     font-size: 0.8rem;
     max-width: 90px;
-    /* Giới hạn chiều rộng tối đa */
+    /* Giới hạn chi���u rộng tối đa */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1645,7 +1673,14 @@ export default {
       hasMoreContent: false,
       isFilterSticky: false,
       headerHeight: 80, // Chiều cao của header
-      lastScrollY: 0 // Thêm biến theo dõi vị trí cuộn trước đó
+      lastScrollY: 0, // Thêm biến theo dõi vị trí cuộn trước đó
+      filters: {
+        price: '',
+        capacity: '',
+        view: '',
+        amenity: ''
+      },
+      filteredRoomTypes: [] // Thêm mảng để lưu kết quả lọc
     };
   },
 
@@ -1917,18 +1952,95 @@ export default {
         console.error('Navigation error:', error);
         this.$toast.error('Có lỗi xảy ra khi chuyển trang');
       }
+    },
+
+    // Thêm method xử lý thay đổi filter
+    handleFilterChange() {
+      let filtered = [...this.roomTypes];
+
+      // Lọc theo giá
+      if (this.filters.price) {
+        filtered = filtered.filter(room => {
+          const price = room.base_price;
+          switch (this.filters.price) {
+            case 'low':
+              return price < 2000000;
+            case 'mid':
+              return price >= 2000000 && price <= 4000000;
+            case 'high':
+              return price > 4000000;
+            default:
+              return true;
+          }
+        });
+      }
+
+      // Lọc theo số người
+      if (this.filters.capacity) {
+        filtered = filtered.filter(room => {
+          const capacity = room.capacity;
+          switch (this.filters.capacity) {
+            case '1-2':
+              return capacity >= 1 && capacity <= 2;
+            case '3-4':
+              return capacity >= 3 && capacity <= 4;
+            case '5+':
+              return capacity >= 5;
+            default:
+              return true;
+          }
+        });
+      }
+
+      // Lọc theo view
+      if (this.filters.view) {
+        filtered = filtered.filter(room => {
+          // Giả sử thông tin view được lưu trong room.view_type
+          return room.view_type === this.filters.view;
+        });
+      }
+
+      // Lọc theo tiện nghi
+      if (this.filters.amenity) {
+        filtered = filtered.filter(room => {
+          // Kiểm tra xem tiện nghi có tồn tại trong bất kỳ nhóm nào
+          return Object.values(room.amenities).some(amenityGroup => {
+            return amenityGroup.some(amenity => {
+              switch (this.filters.amenity) {
+                case 'bath':
+                  return amenity.amenity_name === 'Bathtub';
+                case 'balcony':
+                  return amenity.amenity_name === 'Balcony';
+                case 'gym':
+                  return amenity.amenity_name === 'Private Gym';
+                default:
+                  return false;
+              }
+            });
+          });
+        });
+      }
+
+      this.filteredRoomTypes = filtered;
     }
   },
 
-  computed: {
-    totalAmenities() {
-      // Kiểm tra roomType có tồn tại không trước khi tính toán
-      if (!this.roomType || !this.roomType.amenities) return 0;
-
-      return Object.values(this.roomType.amenities).reduce((total, amenities) => {
-        return total + (Array.isArray(amenities) ? amenities.length : 0);
-      }, 0);
+  watch: {
+    // Theo dõi thay đổi của filters
+    filters: {
+      deep: true,
+      handler() {
+        this.handleFilterChange();
+      }
+    },
+    
+    // Cập nhật filteredRoomTypes khi roomTypes thay đổi
+    roomTypes: {
+      immediate: true,
+      handler(newRooms) {
+        this.filteredRoomTypes = newRooms;
+      }
     }
-  }
+  },
 };
 </script>

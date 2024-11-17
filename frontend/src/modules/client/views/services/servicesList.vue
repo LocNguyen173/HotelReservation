@@ -4,58 +4,38 @@
     <section class="hero-section">
       <div class="overlay"></div>
       <div class="container">
-        <div class="hero-content text-center">
-          <h1 class="fade-in">Dịch Vụ Của Chúng Tôi</h1>
-          <p class="fade-in-delay">Trải nghiệm dịch vụ đẳng cấp 5 sao tại Sheraton</p>
-        </div>
+        <h1>Dịch Vụ Của Chúng Tôi</h1>
+        <p>Trải nghiệm dịch vụ đẳng cấp 5 sao tại Sheraton</p>
       </div>
     </section>
 
-    <!-- Services Section -->
+    <!-- Services Grid -->
     <section class="services-section">
       <div class="container">
-        <!-- Service Categories -->
-        <div class="service-categories mb-5">
-          <button 
-            v-for="category in categories" 
-            :key="category.id"
-            :class="['category-btn', { active: selectedCategory === category.id }]"
-            @click="filterByCategory(category.id)"
-          >
-            <i :class="category.icon"></i>
-            {{ category.name }}
-          </button>
-        </div>
-
-        <!-- Services Grid -->
         <div class="services-grid">
-          <div v-for="service in filteredServices" 
+          <div v-for="service in services" 
                :key="service.service_id" 
                class="service-card">
             <div class="service-image">
-              <img :src="service.image_url" :alt="service.service_name">
+              <!-- Thêm ảnh tương ứng cho từng dịch vụ -->
+              <img :src="getServiceImage(service.service_name)" 
+                   :alt="service.service_name"
+                   @error="handleImageError">
               <div class="service-overlay">
-                <span class="price">{{ formatPrice(service.price) }} VNĐ</span>
                 <button 
                   class="book-btn"
                   @click="bookService(service)"
                   :disabled="!isLoggedIn"
                 >
-                  <i class="fas fa-calendar-plus"></i>
                   {{ isLoggedIn ? 'Đặt Ngay' : 'Đăng nhập để đặt' }}
                 </button>
               </div>
             </div>
-            <div class="service-info">
+            <div class="service-content">
               <h3>{{ service.service_name }}</h3>
               <p>{{ service.description }}</p>
-              <div class="service-meta">
-                <span class="duration" v-if="service.duration">
-                  <i class="far fa-clock"></i> {{ service.duration }}
-                </span>
-                <span class="category">
-                  <i class="fas fa-tag"></i> {{ getCategoryName(service.category) }}
-                </span>
+              <div class="price-tag">
+                {{ formatPrice(service.price) }} VNĐ
               </div>
             </div>
           </div>
@@ -75,27 +55,30 @@ export default {
       services: [],
       loading: true,
       error: null,
-      isLoggedIn: false, // Sẽ được cập nhật từ Vuex store hoặc localStorage
-      selectedCategory: null,
+      isLoggedIn: false,
+      selectedCategory: 'all',
       categories: [
-        { id: 'all', name: 'Tất cả', icon: 'fas fa-tag' },
-        { id: 'category1', name: 'Dịch vụ 1', icon: 'fas fa-tag' },
-        { id: 'category2', name: 'Dịch vụ 2', icon: 'fas fa-tag' }
+        { id: 'all', name: 'Tất cả' },
+        { id: 'service1', name: 'Dịch vụ 1' },
+        { id: 'service2', name: 'Dịch vụ 2' }
       ]
     };
   },
 
+  computed: {
+    filteredServices() {
+      return this.selectedCategory === 'all' 
+        ? this.services 
+        : this.services.filter(s => s.category === this.selectedCategory);
+    }
+  },
+
   async created() {
-    this.checkAuthStatus();
     await this.fetchServices();
+    this.checkAuthStatus();
   },
 
   methods: {
-    checkAuthStatus() {
-      const token = localStorage.getItem('token');
-      this.isLoggedIn = !!token;
-    },
-
     async fetchServices() {
       this.loading = true;
       this.error = null;
@@ -105,7 +88,7 @@ export default {
           baseURL: 'http://localhost:3000'
         });
         
-        console.log('API Response:', response.data); // Debug log
+        console.log('API Response:', response.data);
 
         if (response.data.success) {
           this.services = response.data.data;
@@ -113,11 +96,16 @@ export default {
           this.error = response.data.message || 'Không thể tải danh sách dịch vụ';
         }
       } catch (error) {
-        console.error('Error fetching services:', error);
+        console.error('Error:', error);
         this.error = 'Không thể kết nối đến server';
       } finally {
         this.loading = false;
       }
+    },
+
+    checkAuthStatus() {
+      const token = localStorage.getItem('token');
+      this.isLoggedIn = !!token;
     },
 
     formatPrice(price) {
@@ -125,44 +113,81 @@ export default {
     },
 
     handleImageError(e) {
-      e.target.src = '/images/service-default.jpg';
+      e.target.src = '/images/services/default.jpg';
     },
 
-    async bookService(service) {
+    bookService(service) {
       if (!this.isLoggedIn) {
         this.$router.push('/login');
         return;
       }
-      // Implement booking logic here
+      // Implement booking logic
     },
 
-    filterByCategory(categoryId) {
+    filterByCategory: debounce(function(categoryId) {
       this.selectedCategory = categoryId;
-    },
+    }, 300),
 
-    getCategoryName(categoryId) {
-      const category = this.categories.find(c => c.id === categoryId);
-      return category ? category.name : 'Không có';
+    getServiceImage(serviceName) {
+      // Map dịch vụ với ảnh tương ứng
+      const imageMap = {
+        'Airport Transfer': '/images/services/1.jpg',
+        'Buffet Sáng': '/images/services/2.jpg',
+        'Car Rental - Sedan': '/images/services/4.jfif',
+        'Car Rental - SUV': '/images/services/4.jfif',
+        'Dry Cleaning': '/images/services/5.jpg',
+        'Gym Access': '/images/services/6.jpg',
+        'Mini Bar': '/images/services/7.jpg',
+        'Room Service': '/images/services/7.webp',
+        'Spa': '/images/services/9.jpeg',
+        'Laundry': '/images/services/10.png',
+      };
+      return imageMap[serviceName] || '/images/services/default.jpg';
     }
   }
 };
+
+function debounce(fn, delay) {
+  let timeoutId;
+  return function (...args) {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => fn.apply(this, args), delay);
+  };
+}
 </script>
 
 <style scoped>
+.services-page {
+  padding-top: 80px;
+}
+
+.hero-section {
+  position: relative;
+  height: 300px;
+  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+              url('https://images.unsplash.com/photo-1566073771259-6a8506099945') center/cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: white;
+  margin-top: -80px;
+  padding-top: 80px;
+}
+
 .services-section {
-  padding: 80px 0;
+  padding: 4rem 0;
   background: #f8f9fa;
 }
 
-.service-categories {
+.filter-tabs {
   display: flex;
   justify-content: center;
   gap: 1rem;
-  flex-wrap: wrap;
   margin-bottom: 3rem;
 }
 
-.category-btn {
+.tab-btn {
   padding: 0.8rem 1.5rem;
   border: none;
   border-radius: 30px;
@@ -170,25 +195,27 @@ export default {
   color: #1a237e;
   font-weight: 500;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
-.category-btn.active {
+.tab-btn.active {
   background: #1a237e;
   color: white;
+  transform: translateY(-2px);
 }
 
 .services-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 2rem;
+  padding: 2rem;
 }
 
 .service-card {
   background: white;
   border-radius: 15px;
   overflow: hidden;
-  box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
   transition: transform 0.3s ease;
 }
 
@@ -199,12 +226,18 @@ export default {
 .service-image {
   position: relative;
   height: 200px;
+  overflow: hidden;
 }
 
 .service-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.service-card:hover .service-image img {
+  transform: scale(1.1);
 }
 
 .service-overlay {
@@ -215,7 +248,6 @@ export default {
   bottom: 0;
   background: rgba(0,0,0,0.5);
   display: flex;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
   opacity: 0;
@@ -226,24 +258,35 @@ export default {
   opacity: 1;
 }
 
-.service-info {
+.service-content {
   padding: 1.5rem;
 }
 
-.service-meta {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
+.service-content h3 {
+  color: #1a237e;
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+}
+
+.service-content p {
   color: #666;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.price-tag {
+  color: #1e88e5;
+  font-size: 1.25rem;
+  font-weight: bold;
 }
 
 .book-btn {
+  padding: 0.8rem 1.5rem;
   background: #1a237e;
   color: white;
   border: none;
-  padding: 0.8rem 1.5rem;
   border-radius: 25px;
-  margin-top: 1rem;
+  cursor: pointer;
   transition: all 0.3s ease;
 }
 
@@ -253,8 +296,21 @@ export default {
 }
 
 @media (max-width: 768px) {
+  .filter-tabs {
+    flex-wrap: wrap;
+  }
+  
   .services-grid {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    grid-template-columns: 1fr;
+  }
+
+  .services-page {
+    padding-top: 60px;
+  }
+  
+  .hero-section {
+    margin-top: -60px;
+    padding-top: 60px;
   }
 }
 </style>
