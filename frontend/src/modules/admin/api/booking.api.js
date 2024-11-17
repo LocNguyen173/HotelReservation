@@ -36,7 +36,7 @@ const bookingApi = {
   // Lấy chi tiết một booking
   getBookingDetails: async (bookingId) => {
     try {
-      const response = await axiosInstance.get(`/api/bookings/admin/bookings/${bookingId}`);
+      const response = await axiosInstance.get(`/api/admin/bookings/${bookingId}`);
       return response.data;
     } catch (error) {
       throw error;
@@ -47,7 +47,7 @@ const bookingApi = {
   updateBookingStatus: async (bookingId, status) => {
     try {
       const response = await axiosInstance.put(
-        `/api/bookings/admin/bookings/${bookingId}/status`,
+        `/api/admin/bookings/${bookingId}/status`,
         { status }
       );
       return response.data;
@@ -60,7 +60,7 @@ const bookingApi = {
   cancelBooking: async (bookingId) => {
     try {
       const response = await axiosInstance.delete(
-        `/api/bookings/admin/bookings/${bookingId}`
+        `/api/admin/bookings/${bookingId}`
       );
       return response.data;
     } catch (error) {

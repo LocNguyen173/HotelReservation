@@ -40,7 +40,7 @@ export default {
     },
     handleRoomAdded() {
       this.$refs.roomTable.fetchRooms()
-      alert('Thêm phòng thành công!')
+      this.$toast?.success('Thêm phòng thành công!')
     }
   }
 }

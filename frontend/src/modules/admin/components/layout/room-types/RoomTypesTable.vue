@@ -143,9 +143,7 @@ export default {
     },
     handleView(room) {
       this.selectedRoomTypeId = room.room_type_id
-      this.$nextTick(() => {
-        this.$refs.detailModal.show()
-      })
+      this.$refs.detailModal.show()
     },
     handleEdit(room) {
       this.selectedRoomTypeId = room.room_type_id
@@ -155,9 +153,7 @@ export default {
     },
     handleDelete(room) {
       this.selectedRoomType = room
-      this.$nextTick(() => {
-        this.$refs.deleteForm.show()
-      })
+      this.$refs.deleteForm.show()
     },
     closeDeleteModal() {
       this.showDeleteModal = false

@@ -15,8 +15,8 @@ exports.getAllBookings = async (req, res) => {
         "Rooms.room_number",
         "Rooms.status as room_status"
       )
-      .leftJoin("Users", "Bookings.user_id", "Users.user_id")
-      .leftJoin("Rooms", "Bookings.room_id", "Rooms.room_id");
+      .innerJoin("Users", "Bookings.user_id", "Users.user_id")
+      .innerJoin("Rooms", "Bookings.room_id", "Rooms.room_id");
 
     // In ra câu SQL query
     console.log('\n2. Generated SQL Query:');
@@ -134,5 +134,24 @@ exports.cancelBooking = async (req, res) => {
     res
       .status(500)
       .json({ message: "Error cancelling booking", error: error.message });
+  }
+};
+
+// Thêm hàm mới
+exports.cleanupCancelledBookings = async () => {
+  try {
+    const yesterday = new Date();
+    yesterday.setHours(yesterday.getHours() - 24);
+
+    const deleted = await knex("Bookings")
+      .where("booking_status", "Cancelled")
+      .where("updated_at", "<=", yesterday)
+      .delete();
+
+    console.log(`Cleaned up ${deleted} cancelled bookings`);
+    return deleted;
+  } catch (error) {
+    console.error("Error cleaning up cancelled bookings:", error);
+    throw error;
   }
 };

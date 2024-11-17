@@ -186,9 +186,9 @@
     max-height: 400px;
     overflow-y: auto;
     padding: 1rem;
-    background: #2b2b2b;
+    background: var(--amenity-list-bg, #2b2b2b);
     border-radius: 8px;
-    border: 1px solid #404040;
+    border: 1px solid var(--amenity-border-color, #404040);
   }
   
   .category-group {
@@ -197,39 +197,39 @@
   
   .category-title {
     font-size: 0.9rem;
-    color: #e1e1e1;
+    color: var(--text-primary, #e1e1e1);
     margin-bottom: 0.5rem;
     padding: 0.5rem;
-    background: #333;
+    background: var(--category-bg, #333);
     border-radius: 4px;
   }
   
   .amenity-item {
     padding: 0.5rem;
     margin-bottom: 0.5rem;
-    background: #333;
+    background: var(--item-bg, #333);
     border-radius: 4px;
     cursor: pointer;
     display: flex;
     align-items: center;
     transition: all 0.2s;
-    border: 1px solid #404040;
-    color: #e1e1e1;
+    border: 1px solid var(--amenity-border-color, #404040);
+    color: var(--text-primary, #e1e1e1);
   }
   
   .amenity-item:hover {
-    background: #404040;
+    background: var(--item-hover-bg, #404040);
   }
   
   .amenity-item.selected {
-    background: #1a1a1a;
-    border-color: #505050;
+    background: var(--selected-item-bg, #1a1a1a);
+    border-color: var(--selected-border-color, #505050);
   }
   
   .amenity-item i {
     width: 20px;
     text-align: center;
-    color: #6c757d;
+    color: var(--icon-color, #6c757d);
   }
   
   .amenity-item:hover i {
@@ -242,7 +242,7 @@
   }
   
   .text-muted {
-    color: #888 !important;
+    color: var(--text-muted, #888) !important;
   }
   
   .amenity-list::-webkit-scrollbar {
@@ -250,21 +250,21 @@
   }
   
   .amenity-list::-webkit-scrollbar-track {
-    background: #2b2b2b;
+    background: var(--scrollbar-track-bg, #2b2b2b);
     border-radius: 4px;
   }
   
   .amenity-list::-webkit-scrollbar-thumb {
-    background: #505050;
+    background: var(--scrollbar-thumb-bg, #505050);
     border-radius: 4px;
   }
   
   .amenity-list::-webkit-scrollbar-thumb:hover {
-    background: #606060;
+    background: var(--scrollbar-thumb-hover-bg, #606060);
   }
   
   h6 {
-    color: #e1e1e1;
+    color: var(--text-primary, #e1e1e1);
   }
   
   .btn-link.text-danger {
