@@ -1,5 +1,5 @@
 <template>
-  <div class="user-table">
+  <div class="table-container">
     <!-- Điều chỉnh layout để search và records per page nằm cùng hàng -->
     <div class="d-flex justify-content-between align-items-center mb-3">
       <div class="flex-grow-1 me-3">
@@ -37,15 +37,17 @@
             </span>
           </td>
           <td>
-            <button class="btn btn-sm btn-info me-2" @click="viewDetails(user)">
-              <i class="bi bi-eye"></i>
-            </button>
-            <!-- <button class="btn btn-sm btn-primary me-2" @click="editUser(user)">
-              <i class="bi bi-pencil"></i>
-            </button> -->
-            <button class="btn btn-sm btn-danger" @click="deleteUser(user)">
-              <i class="bi bi-trash"></i>
-            </button>
+            <div class="action-buttons">
+              <button class="btn btn-view" @click="viewDetails(user)">
+                <i class="fas fa-eye"></i>
+              </button>
+              <!-- <button class="btn btn-edit" @click="editUser(user)">
+                <i class="fas fa-edit"></i>
+              </button> -->
+              <button class="btn btn-delete" @click="deleteUser(user)">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
           </td>
         </tr>
       </tbody>
@@ -107,6 +109,7 @@ import { userApi } from '../../../api/user.api'
 import Pagination from '../../shared/Pagination.vue'
 import RecordsPerPage from '../../shared/RecordsPerPage.vue'
 import SearchLayout from '../../shared/SearchLayout.vue'
+import '@/modules/admin/components/shared/TableStyles.vue'
 
 export default {
   name: 'UserTable',
@@ -192,6 +195,42 @@ export default {
 </script>
 
 <style scoped>
+.user-table {
+  background: var(--card-bg);
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px var(--shadow-light);
+}
+
+.table {
+  color: var(--text-primary);
+}
+
+.table thead th {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.table tbody td {
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.modal-content {
+  background: var(--modal-bg);
+  color: var(--text-primary);
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--border-color);
+}
+
+.btn-close {
+  filter: var(--btn-close-filter);
+}
+
 /* Thêm style để đảm bảo search container không có margin */
 :deep(.search-container) {
   margin: 0;

@@ -70,6 +70,7 @@
 import AmenitySelector from './AmenitySelector.vue'
 import roomApi from '../../../api/room.api'
 import { Modal } from 'bootstrap'
+// import { mapState } from 'vuex'
 
 export default {
   name: 'AddRoomTypeForm',
@@ -91,6 +92,15 @@ export default {
   },
   mounted() {
     this.modal = new Modal(this.$refs.modal)
+    this.updateThemeColors()
+  },
+  watch: {
+    isDarkMode: {
+      handler() {
+        this.updateThemeColors()
+      },
+      immediate: true
+    }
   },
   async created() {
     await this.fetchAmenities()
@@ -142,13 +152,76 @@ export default {
     },
     hide() {
       this.modal.hide()
+    },
+    updateThemeColors() {
+      const root = document.documentElement
+      if (this.isDarkMode) {
+        root.style.setProperty('--modal-overlay', 'rgba(0, 0, 0, 0.5)')
+        root.style.setProperty('--modal-bg', '#2b2b2b')
+        root.style.setProperty('--modal-color', '#e1e1e1')
+        root.style.setProperty('--border-color', '#404040')
+        root.style.setProperty('--input-bg', '#333')
+        root.style.setProperty('--input-border', '#404040')
+        root.style.setProperty('--input-focus-bg', '#404040')
+        root.style.setProperty('--input-focus-border', '#505050')
+        root.style.setProperty('--btn-close-filter', 'invert(1) grayscale(100%) brightness(200%)')
+      } else {
+        root.style.setProperty('--modal-overlay', 'rgba(0, 0, 0, 0.5)')
+        root.style.setProperty('--modal-bg', '#fff')
+        root.style.setProperty('--modal-color', '#212529')
+        root.style.setProperty('--border-color', '#dee2e6')
+        root.style.setProperty('--input-bg', '#fff')
+        root.style.setProperty('--input-border', '#ced4da')
+        root.style.setProperty('--input-focus-bg', '#fff')
+        root.style.setProperty('--input-focus-border', '#86b7fe')
+        root.style.setProperty('--btn-close-filter', 'none')
+      }
     }
-  }
+  },
+  // computed: {
+  //   ...mapState({
+  //     isDarkMode: state => state.darkMode
+  //   })
+  // }
 }
 </script>
 
 <style scoped>
 .modal {
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--modal-overlay);
+}
+
+.modal-content {
+  background-color: var(--modal-bg);
+  color: var(--modal-color);
+}
+
+.modal-header {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-footer {
+  border-top: 1px solid var(--border-color);
+}
+
+.form-control, .form-select {
+  background-color: var(--input-bg);
+  border-color: var(--input-border);
+  color: var(--modal-color);
+}
+
+.form-control:focus, .form-select:focus {
+  background-color: var(--input-focus-bg);
+  border-color: var(--input-focus-border);
+  color: var(--modal-color);
+}
+
+.btn-close {
+  filter: var(--btn-close-filter);
+}
+
+textarea {
+  background-color: var(--input-bg) !important;
+  color: var(--modal-color) !important;
 }
 </style>

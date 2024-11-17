@@ -49,7 +49,7 @@ const authMiddleware = (req, res, next) => {
 
 const adminAuthMiddleware = (req, res, next) => {
   authMiddleware(req, res, () => {
-    if (req.user?.role_id === 2) { // Giả sử role_id 2 là Admin
+    if (req.user?.role_id === 3) { // Giả sử role_id 2 là Admin
       next();
     } else {
       res.status(403).json({ message: 'Quyền truy cập bị từ chối. Yêu cầu quyền Admin.' });

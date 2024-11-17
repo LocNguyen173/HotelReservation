@@ -1,9 +1,9 @@
 <template>
-  <div class="room-table">
+  <div class="table-container">
 
     <!-- Phần tìm kiếm và lọc -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <div class="search-filter d-flex gap-2">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div class="d-flex align-items-center gap-3">
         <div class="search-wrapper">
           <SearchLayout 
             placeholder="Tìm kiếm số phòng..."
@@ -26,7 +26,12 @@
           </select>
         </div>
       </div>
-      <records-per-page v-model="itemsPerPage" />
+      <div>
+        <RecordsPerPage
+          v-model="itemsPerPage"
+          :options="[5, 10, 25, 50, 100]"
+        />
+      </div>
     </div>
 
     <!-- Bảng danh sách phòng -->
@@ -51,15 +56,17 @@
             </span>
           </td>
           <td>
-            <button class="btn btn-sm btn-info me-2" @click="viewDetails(room)">
-              <i class="bi bi-eye"></i>
-            </button>
-            <button class="btn btn-sm btn-primary me-2" @click="editRoom(room)">
-              <i class="bi bi-pencil"></i>
-            </button>
-            <button class="btn btn-sm btn-danger" @click="confirmDelete(room)">
-              <i class="bi bi-trash"></i>
-            </button>
+            <div class="action-buttons">
+              <button class="btn btn-view" @click="viewDetails(room)">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button class="btn btn-edit" @click="editRoom(room)">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="btn btn-delete" @click="confirmDelete(room)">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
           </td>
         </tr>
       </tbody>
@@ -231,6 +238,7 @@ import roomApi from '../../../api/room.api'
 import Pagination from '../../shared/Pagination.vue'
 import RecordsPerPage from '../../shared/RecordsPerPage.vue'
 import SearchLayout from '../../shared/SearchLayout.vue'
+import '@/modules/admin/components/shared/TableStyles.vue'
 
 export default {
   name: 'RoomTable',
@@ -312,7 +320,7 @@ export default {
         const response = await roomApi.getRoomTypes()
         this.roomTypes = response.data
       } catch (error) {
-        console.error('Lỗi khi tải loại phòng:', error)
+        console.error('Lỗi khi tải loại phòng:', error) 
       }
     },
     formatPrice(price) {
@@ -452,49 +460,6 @@ export default {
 </script>
 
 <style scoped>
-.room-table {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.search-filter {
-  max-width: 850px;
-  align-items: center;
-}
-
-.search-wrapper {
-  flex: 2; /* Chiếm 3 phần */
-}
-
-.select-wrapper, .sort-wrapper {
-  flex: 2; /* Mỗi select chiếm 1 phần */
-  min-width: 150px;
-}
-
-.form-select {
-  width: 100%;
-}
-
-.room-detail-image {
-  width: 100%;
-  height: auto;
-  object-fit: cover;
-  margin-bottom: 10px;
-  transition: transform 0.2s;
-}
-
-.room-detail-image:hover {
-  transform: scale(1.02);
-}
-
-.room-images-container {
-  height: 100%;
-  border-right: 1px solid #dee2e6;
-  padding-right: 20px;
-}
-
 .room-images-scroll {
   max-height: 500px;
   overflow-y: auto;
@@ -506,8 +471,7 @@ export default {
 }
 
 .room-images-scroll::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
+  background: var(--bg-tertiary);
 }
 
 .room-images-scroll::-webkit-scrollbar-thumb {
@@ -544,5 +508,26 @@ export default {
 
 .img-thumbnail:hover {
   transform: scale(1.05);
+}
+
+/* Style cho modal */
+.modal-content {
+  background: var(--modal-bg);
+  color: var(--text-primary);
+}
+
+.modal-header {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-footer {
+  border-top: 1px solid var(--border-color);
+}
+
+.form-control,
+.form-select {
+  background-color: var(--input-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
 }
 </style>

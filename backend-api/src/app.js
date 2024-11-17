@@ -32,7 +32,7 @@ app.use(cors({
 const userRoutes = require("./routes/account/user-route");
 const bookingRoutes = require("./routes/customer/booking-route");
 const roomCustomerRoutes = require("./routes/customer/room-customer-route");
-const bookingAdminRoutes = require("./routes/admin/booking-route");
+
 const statRoutes = require("./routes/admin/stat-route");
 
 // admin
@@ -42,10 +42,12 @@ const googleAuthRoutes = require('./routes/auth/google-route');
 
 const serviceRoutes = require('./routes/customer/service-routes');
 
+const bookingAdminRoutes = require("./routes/admin/booking-route");
+
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // Use routes
-app.use("/api", bookingAdminRoutes);
+app.use("/api/admin/bookings", bookingAdminRoutes);
 
 app.use("/api/admin/rooms", adminRoomRoutes);
 

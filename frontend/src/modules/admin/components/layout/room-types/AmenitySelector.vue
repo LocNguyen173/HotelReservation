@@ -186,8 +186,9 @@
     max-height: 400px;
     overflow-y: auto;
     padding: 1rem;
-    background: #f8f9fa;
+    background: #2b2b2b;
     border-radius: 8px;
+    border: 1px solid #404040;
   }
   
   .category-group {
@@ -196,38 +197,81 @@
   
   .category-title {
     font-size: 0.9rem;
-    color: #6c757d;
+    color: #e1e1e1;
     margin-bottom: 0.5rem;
+    padding: 0.5rem;
+    background: #333;
+    border-radius: 4px;
   }
   
   .amenity-item {
     padding: 0.5rem;
     margin-bottom: 0.5rem;
-    background: white;
+    background: #333;
     border-radius: 4px;
     cursor: pointer;
     display: flex;
     align-items: center;
     transition: all 0.2s;
-    border: 1px solid #dee2e6;
+    border: 1px solid #404040;
+    color: #e1e1e1;
   }
   
   .amenity-item:hover {
-    background: #e9ecef;
+    background: #404040;
   }
   
   .amenity-item.selected {
-    background: #e8f5e9;
-    border-color: #4caf50;
+    background: #1a1a1a;
+    border-color: #505050;
   }
   
   .amenity-item i {
     width: 20px;
     text-align: center;
+    color: #6c757d;
+  }
+  
+  .amenity-item:hover i {
+    color: #e1e1e1;
   }
   
   .btn-link {
     padding: 0;
     margin-left: auto;
+  }
+  
+  .text-muted {
+    color: #888 !important;
+  }
+  
+  .amenity-list::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  .amenity-list::-webkit-scrollbar-track {
+    background: #2b2b2b;
+    border-radius: 4px;
+  }
+  
+  .amenity-list::-webkit-scrollbar-thumb {
+    background: #505050;
+    border-radius: 4px;
+  }
+  
+  .amenity-list::-webkit-scrollbar-thumb:hover {
+    background: #606060;
+  }
+  
+  h6 {
+    color: #e1e1e1;
+  }
+  
+  .btn-link.text-danger {
+    color: #ff4444 !important;
+  }
+  
+  .btn-link.text-danger:hover {
+    color: #ff6666 !important;
   }
   </style>

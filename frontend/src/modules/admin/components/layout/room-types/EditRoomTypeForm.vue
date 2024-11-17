@@ -184,4 +184,38 @@ export default {
 .modal {
   background-color: rgba(0, 0, 0, 0.5);
 }
+
+.modal-content {
+  background-color: #2b2b2b;
+  color: #e1e1e1;
+}
+
+.modal-header {
+  border-bottom: 1px solid #404040;
+}
+
+.modal-footer {
+  border-top: 1px solid #404040;
+}
+
+.form-control, .form-select {
+  background-color: #333;
+  border-color: #404040;
+  color: #e1e1e1;
+}
+
+.form-control:focus, .form-select:focus {
+  background-color: #404040;
+  border-color: #505050;
+  color: #e1e1e1;
+}
+
+.btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+textarea {
+  background-color: #333 !important;
+  color: #e1e1e1 !important;
+}
 </style>

@@ -284,9 +284,10 @@ export default {
 
 <style scoped>
 .admin-profile {
+  background: var(--card-bg);
+  color: var(--text-primary);
   padding: 20px;
-  max-width: 800px;
-  margin: 0 auto;
+  border-radius: 8px;
 }
 
 .profile-header {
@@ -359,20 +360,17 @@ export default {
 }
 
 .profile-info {
-  background: #f5f5f5;
-  padding: 20px;
-  border-radius: 8px;
+  margin-top: 20px;
 }
 
 .info-item {
   margin-bottom: 15px;
-  display: flex;
-  gap: 10px;
 }
 
 .info-item label {
-  font-weight: bold;
-  min-width: 120px;
+  color: var(--text-secondary);
+  display: block;
+  margin-bottom: 5px;
 }
 
 .editable-name {
@@ -409,7 +407,7 @@ export default {
 }
 
 .static-field {
-  color: #666;
+  color: var(--text-secondary);
 }
 
 .password-fields {
@@ -443,34 +441,58 @@ export default {
 .btn-change-password,
 .btn-save,
 .btn-cancel {
+  background-color: #4CAF50 !important;
+  color: white;
   padding: 8px 16px;
   border: none;
   border-radius: 4px;
   cursor: pointer;
 }
 
-.btn-change-password {
-  background: #4CAF50;
-  color: white;
-}
-
-.btn-save {
-  background: #4CAF50;
-  color: white;
-}
-
-.btn-save:disabled {
-  background: #ccc;
-  cursor: not-allowed;
+.btn-change-password:hover,
+.btn-save:hover {
+  background-color: #45a049 !important;
 }
 
 .btn-cancel {
-  background: #dc3545;
+  background-color: #dc3545;
   color: white;
 }
 
 .error-message {
   color: #dc3545;
   font-size: 12px;
+}
+
+.editable-field input,
+.name-input,
+.password-input {
+  background-color: var(--input-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 8px;
+  width: 100%;
+}
+
+.editable-field span {
+  color: var(--text-primary);
+}
+
+.static-field {
+  color: var(--text-secondary);
+}
+
+.fa-edit {
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.fa-edit:hover {
+  color: #4CAF50;
+}
+
+.error-message {
+  color: #dc3545;
 }
 </style>

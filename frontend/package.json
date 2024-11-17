@@ -25,7 +25,8 @@
     "vue-toastification": "^2.0.0-rc.5",
     "vuedraggable": "^4.1.0",
     "vuejs-datetimepicker": "^1.1.13",
-    "vuetify": "^3.7.4"
+    "vuetify": "^3.7.4",
+    "vuex": "^4.1.0"
   },
   "devDependencies": {
     "@rushstack/eslint-patch": "^1.10.4",
