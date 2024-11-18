@@ -1726,6 +1726,96 @@
   color: #1e3a8a;
   margin: 0;
 }
+
+/* Điều chỉnh grid layout cho room-grid */
+.room-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(300px, 1fr);
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+/* Mobile responsive styles */
+@media (max-width: 768px) {
+  .room-grid {
+    grid-template-columns: 1fr;  /* Chuyển sang 1 cột */
+    gap: 1rem;
+  }
+
+  /* Điều chỉnh card chính */
+  .main-card {
+    margin-bottom: 1rem;
+  }
+
+  /* Điều chỉnh phần highlights và booking */
+  .room-highlights {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    padding: 1rem;
+  }
+
+  /* Giữ promo box luôn hiển thị */
+  .promo-box {
+    position: relative;
+    margin-top: 1rem;
+    background: #f8fafc;
+  }
+
+  /* Điều chỉnh giá và nút đặt phòng */
+  .price-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  .original-price {
+    font-size: 0.85rem;
+  }
+
+  .final-price {
+    font-size: 1.3rem;
+  }
+
+  .btn-book-promo {
+    width: 100%;
+    padding: 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  /* Điều chỉnh phần tiện nghi */
+  .amenities-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+
+  .amenity-item {
+    font-size: 0.9rem;
+  }
+}
+
+/* Styles cho màn hình siêu nhỏ */
+@media (max-width: 375px) {
+  .room-grid {
+    gap: 0.75rem;
+  }
+
+  .price-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .final-price {
+    font-size: 1.2rem;
+  }
+
+  .btn-book-promo {
+    padding: 0.6rem;
+    font-size: 0.9rem;
+  }
+}
 </style>
 
 <script>
