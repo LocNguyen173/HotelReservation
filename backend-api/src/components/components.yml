@@ -1,0 +1,184 @@
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Thông báo lỗi
+        error:
+          type: string
+          description: Chi tiết lỗi
+    
+    Pagination:
+      type: object
+      properties:
+        currentPage:
+          type: integer
+          description: Trang hiện tại
+        totalPages:
+          type: integer
+          description: Tổng số trang
+        totalItems:
+          type: integer
+          description: Tổng số bản ghi
+    
+    Success:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Thông báo thành công
+        
+    Booking:
+      type: object
+      properties:
+        booking_id:
+          type: integer
+        room_number:
+          type: string
+        room_type:
+          type: string
+        check_in_date:
+          type: string
+          format: date
+        check_out_date:
+          type: string
+          format: date
+        total_price:
+          type: string
+        booking_status:
+          type: string
+        created_at:
+          type: string
+        services:
+          type: array
+          items:
+            type: string
+        can_cancel:
+          type: boolean
+
+    BookingDetail:
+      type: object
+      properties:
+        booking_id:
+          type: integer
+        room_number:
+          type: string
+        room_type:
+          type: string
+        check_in_date:
+          type: string
+          format: date
+        check_out_date:
+          type: string
+          format: date
+        total_price:
+          type: string
+        booking_status:
+          type: string
+        created_at:
+          type: string
+        customer_name:
+          type: string
+        customer_phone:
+          type: string
+        customer_email:
+          type: string
+        services:
+          type: array
+          items:
+            type: object
+            properties:
+              service_name:
+                type: string
+              unit_price:
+                type: number
+              quantity:
+                type: integer
+              total_price:
+                type: number
+        price_breakdown:
+          type: object
+          properties:
+            room_price:
+              type: number
+            service_price:
+              type: number
+            total_price:
+              type: number
+
+  responses:
+    Error500:
+      description: Lỗi server
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    
+    Error400:
+      description: Lỗi dữ liệu đầu vào
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+            
+    Error404:
+      description: Không tìm thấy dữ liệu
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+            
+    Success200:
+      description: Thao tác thành công
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Success'
+            
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      description: Số trang
+      schema:
+        type: integer
+        default: 1
+        
+    PerPageParam:
+      name: perPage  
+      in: query
+      description: Số bản ghi trên mỗi trang
+      schema:
+        type: integer
+        default: 10
+        
+    SearchParam:
+      name: search
+      in: query  
+      description: Từ khóa tìm kiếm
+      schema:
+        type: string
+        
+    IdParam:
+      name: id
+      in: path
+      required: true
+      description: ID của bản ghi
+      schema:
+        type: integer
+        
+    DateRangeParams:
+      - name: startDate
+        in: query
+        description: Ngày bắt đầu (YYYY-MM-DD)
+        schema:
+          type: string
+          format: date
+      - name: endDate  
+        in: query
+        description: Ngày kết thúc (YYYY-MM-DD)
+        schema:
+          type: string
+          format: date
