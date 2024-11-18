@@ -92,8 +92,21 @@
 
     <!-- Room Categories -->
     <div class="container">
+      <!-- Thêm thông báo khi không có kết quả -->
+      <div v-if="filteredRoomTypes.length === 0" class="no-results">
+        <div class="no-results-content">
+          <i class="fas fa-search"></i>
+          <h3>Không tìm thấy kết quả phù hợp</h3>
+          <p>Vui lòng thử lại với các tiêu chí tìm kiếm khác</p>
+          <button class="btn-reset" @click="resetFilters">
+            <i class="fas fa-redo"></i>
+            Đặt lại bộ lọc
+          </button>
+        </div>
+      </div>
+
       <!-- Standard Room -->
-      <section class="room-category" v-for="roomType in filteredRoomTypes" :key="roomType.room_type_id">
+      <section v-else class="room-category" v-for="roomType in filteredRoomTypes" :key="roomType.room_type_id">
         <h4 class="category-title">
           {{ roomType.type_name }}
         </h4>
@@ -135,7 +148,9 @@
                   <i class="fas fa-info-circle"></i>
                   Chi tiết
                 </button>
-                <button class="btn-book" :class="{ disabled: !roomType.hasAvailableRooms }" @click="bookRoom(roomType)"
+                <button class="btn-book" 
+                  :class="{ disabled: !roomType.hasAvailableRooms }" 
+                  @click="handleBooking(roomType)"
                   :disabled="!roomType.hasAvailableRooms">
                   <i class="fas fa-calendar-check"></i>
                   {{ roomType.hasAvailableRooms ? 'Đặt ngay' : 'Hết phòng' }}
@@ -182,7 +197,7 @@
                   </div>
                 </div>
               </div>
-              <button class="btn-book-promo" @click="bookRoom(roomType)">
+              <button class="btn-book-promo" @click="handleBooking(roomType)">
                 <i class="fas fa-calendar-check"></i>
                 Đặt ngay với giá ưu đãi
               </button>
@@ -1445,7 +1460,7 @@
   .amenity-item span {
     font-size: 0.8rem;
     max-width: 90px;
-    /* Giới hạn chi���u rộng tối đa */
+    /* Giới hạn chiều rộng tối đa */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1657,6 +1672,60 @@
       animation: slideDown 0.3s ease;
     }
   } */
+
+.no-results {
+  padding: 4rem 2rem;
+  text-align: center;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  margin: 2rem 0;
+}
+
+.no-results-content {
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.no-results i {
+  font-size: 3rem;
+  color: #94a3b8;
+  margin-bottom: 1rem;
+}
+
+.no-results h3 {
+  font-size: 1.5rem;
+  color: #1e3a8a;
+  margin-bottom: 0.5rem;
+}
+
+.no-results p {
+  color: #64748b;
+  margin-bottom: 1.5rem;
+}
+
+.btn-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #1e3a8a;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.btn-reset:hover {
+  background: #e2e8f0;
+}
+
+.btn-reset i {
+  font-size: 1rem;
+  color: #1e3a8a;
+  margin: 0;
+}
 </style>
 
 <script>
@@ -1781,34 +1850,15 @@ export default {
       });
     },
 
-    async bookRoom(roomType) {
+    handleBooking(roomType) {
       if (!roomType.hasAvailableRooms) {
         return;
       }
-
-      try {
-        // Mở modal đặt phòng
-        this.$modal.show('booking-modal', {
-          roomType,
-          onSubmit: async (bookingData) => {
-            const response = await axiosInstance.post('/api/customer/bookings', {
-              room_type_id: roomType.room_type_id,
-              check_in_date: bookingData.checkInDate,
-              check_out_date: bookingData.checkOutDate,
-              number_of_guests: bookingData.guests,
-              services: bookingData.selectedServices
-            });
-
-            if (response.data) {
-              this.$toast.success('Đặt phòng thành công!');
-              this.$router.push(`/bookings/${response.data.booking_id}`);
-            }
-          }
-        });
-      } catch (error) {
-        console.error('Error booking room:', error);
-        this.$toast.error('Có lỗi xảy ra khi đặt phòng');
-      }
+      // Chuyển hướng đến trang chi tiết phòng
+      this.$router.push({
+        name: 'RoomTypeDetail',
+        params: { type_id: roomType.room_type_id }
+      });
     },
 
     getGroupTitle(groupName) {
@@ -1844,12 +1894,12 @@ export default {
         'Washing Machine': 'Máy giặt riêng',
         'Multiple Bathrooms': 'Nhiều phòng tắm',
         'Home Theater': 'Rạp chiếu phim mini',
-        'Wine Cellar': 'Tủ rượu cao cấp',
-        Jacuzzi: 'Bồn sục massage',
-        'Private Gym': 'Phòng tập riêng',
-        'Sauna Room': 'Phòng xông hơi',
-        'Panoramic View': 'View đẹp',
-        'Butler Service': 'Dịch vụ phòng 24/7'
+        'Wine Cellar': 'Tủ bảo quản rượu vang chuyên nghiệp',
+        Jacuzzi: 'Bồn sục massage cao cấp với chế độ thủy lực',
+        'Private Gym': 'Phòng tập với thiết b thể dục hiện đại',
+        'Sauna Room': 'Phòng xông hơi khô và ướt cao cấp',
+        'Panoramic View': 'Tầm nhìn toàn cảnh thành phố từ cửa sổ panorama',
+        'Butler Service': 'Dịch vụ quản gia 24/7 theo yêu cầu'
       };
       return titles[name] || name;
     },
@@ -2022,6 +2072,16 @@ export default {
       }
 
       this.filteredRoomTypes = filtered;
+    },
+
+    resetFilters() {
+      this.filters = {
+        price: '',
+        capacity: '',
+        view: '',
+        amenity: ''
+      };
+      // Tự động gọi lại handleFilterChange thông qua watch
     }
   },
 
