@@ -1,8 +1,8 @@
 <template>
   <div class="table-container">
     <div class="table-controls d-flex justify-content-between align-items-center">
-      <SearchLayout 
-        placeholder="Tìm kiếm đặt phòng..." 
+      <SearchLayout
+        placeholder="Tìm kiếm đặt phòng..."
         @search="handleSearch"
       />
       <RecordsPerPage v-model="perPage" />
@@ -22,15 +22,18 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(booking, index) in paginatedBookings" :key="booking.booking_id">
+          <tr
+            v-for="(booking, index) in paginatedBookings"
+            :key="booking.booking_id"
+          >
             <td>{{ calculateIndex(index) }}</td>
             <td>{{ booking.full_name }}</td>
             <td>{{ booking.phone_number }}</td>
             <td>{{ booking.room_number }}</td>
             <td>{{ formatPrice(booking.total_price) }}</td>
             <td>
-              <span 
-                class="badge" 
+              <span
+                class="badge"
                 :class="getStatusBadgeClass(booking.booking_status)"
               >
                 {{ booking.booking_status }}
@@ -38,29 +41,40 @@
             </td>
             <td>
               <div class="action-buttons">
-                <button class="btn btn-view" @click="viewDetails(booking.booking_id)">
+                <button
+                  class="btn btn-view"
+                  @click="viewDetails(booking.booking_id)"
+                >
                   <i class="fas fa-eye"></i>
                 </button>
-                <button class="btn btn-edit" @click="editBooking(booking.booking_id)">
+                <button
+                  class="btn btn-edit"
+                  @click="editBooking(booking.booking_id)"
+                >
                   <i class="fas fa-edit"></i>
                 </button>
               </div>
             </td>
           </tr>
           <tr v-if="!paginatedBookings.length">
-            <td colspan="7" class="text-center">Không có dữ liệu</td>
+            <td
+              colspan="7"
+              class="text-center"
+            >
+              Không có dữ liệu
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <Pagination 
+    <Pagination
       :current-page="currentPage"
       :total-pages="totalPages"
       @update:current-page="handlePageChange"
     />
 
-    <BookingDetail 
+    <BookingDetail
       v-if="showDetailModal"
       :booking-id="selectedBookingId"
       @close="showDetailModal = false"
@@ -75,13 +89,13 @@
 </template>
 
 <script>
-import RecordsPerPage from '@/modules/admin/components/shared/RecordsPerPage.vue'
-import SearchLayout from '@/modules/admin/components/shared/SearchLayout.vue'
-import Pagination from '@/modules/admin/components/shared/Pagination.vue'
-import bookingApi from '../../../api/booking.api'
-import '@/modules/admin/components/shared/TableStyles.vue'
-import BookingDetail from './BookingDetail.vue'
-import BookingEditForm from './BookingEditForm.vue'
+import RecordsPerPage from '@/modules/admin/components/shared/RecordsPerPage.vue';
+import SearchLayout from '@/modules/admin/components/shared/SearchLayout.vue';
+import Pagination from '@/modules/admin/components/shared/Pagination.vue';
+import bookingApi from '../../../api/booking.api';
+import '@/modules/admin/components/shared/TableStyles.vue';
+import BookingDetail from './BookingDetail.vue';
+import BookingEditForm from './BookingEditForm.vue';
 
 export default {
   name: 'BookingsTable',
@@ -104,7 +118,7 @@ export default {
       showDetailModal: false,
       selectedBookingId: null,
       showEditModal: false
-    }
+    };
   },
   computed: {
     paginatedBookings() {
@@ -119,31 +133,31 @@ export default {
       return new Intl.NumberFormat('vi-VN', {
         style: 'currency',
         currency: 'VND'
-      }).format(price)
+      }).format(price);
     },
     getStatusBadgeClass(status) {
       const classes = {
-        'Pending': 'bg-warning',
-        'Confirmed': 'bg-success',
-        'Cancelled': 'bg-danger',
-        'Completed': 'bg-info'
-      }
-      return classes[status] || 'bg-secondary'
+        Pending: 'bg-warning',
+        Confirmed: 'bg-success',
+        Cancelled: 'bg-danger',
+        Completed: 'bg-info'
+      };
+      return classes[status] || 'bg-secondary';
     },
     handleSearch(query) {
-      this.searchQuery = query
-      this.currentPage = 1
+      this.searchQuery = query;
+      this.currentPage = 1;
     },
     handlePageChange(page) {
-      this.currentPage = page
+      this.currentPage = page;
     },
     async viewDetails(bookingId) {
-      this.selectedBookingId = bookingId
-      this.showDetailModal = true
+      this.selectedBookingId = bookingId;
+      this.showDetailModal = true;
     },
     async editBooking(bookingId) {
-      this.selectedBookingId = bookingId
-      this.showEditModal = true
+      this.selectedBookingId = bookingId;
+      this.showEditModal = true;
     },
     async fetchData() {
       try {
@@ -159,7 +173,7 @@ export default {
           perPage: this.perPage,
           search: this.searchQuery
         });
-        
+
         console.log('API Response:', response); // Debug log
 
         if (response && Array.isArray(response.bookings)) {
@@ -172,7 +186,6 @@ export default {
           this.totalPages = 0;
           this.totalBookings = 0;
         }
-        
       } catch (error) {
         console.error('Component error:', error);
         this.$toast?.error('Không thể tải danh sách đặt phòng');
@@ -182,22 +195,22 @@ export default {
       }
     },
     handleBookingUpdated() {
-      this.fetchData()
+      this.fetchData();
     }
   },
   created() {
-    this.fetchData()
+    this.fetchData();
   },
   watch: {
     currentPage() {
-      this.fetchData()
+      this.fetchData();
     },
     perPage() {
-      this.currentPage = 1
-      this.fetchData()
+      this.currentPage = 1;
+      this.fetchData();
     }
   }
-}
+};
 </script>
 
 <style scoped>

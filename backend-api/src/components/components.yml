@@ -9,7 +9,7 @@ components:
         error:
           type: string
           description: Chi tiết lỗi
-    
+
     Pagination:
       type: object
       properties:
@@ -22,14 +22,14 @@ components:
         totalItems:
           type: integer
           description: Tổng số bản ghi
-    
+
     Success:
       type: object
       properties:
         message:
           type: string
           description: Thông báo thành công
-        
+
     Booking:
       type: object
       properties:
@@ -114,29 +114,29 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
-    
+            $ref: "#/components/schemas/Error"
+
     Error400:
       description: Lỗi dữ liệu đầu vào
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
-            
+            $ref: "#/components/schemas/Error"
+
     Error404:
       description: Không tìm thấy dữ liệu
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
-            
+            $ref: "#/components/schemas/Error"
+
     Success200:
       description: Thao tác thành công
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Success'
-            
+            $ref: "#/components/schemas/Success"
+
   parameters:
     PageParam:
       name: page
@@ -145,22 +145,22 @@ components:
       schema:
         type: integer
         default: 1
-        
+
     PerPageParam:
-      name: perPage  
+      name: perPage
       in: query
       description: Số bản ghi trên mỗi trang
       schema:
         type: integer
         default: 10
-        
+
     SearchParam:
       name: search
-      in: query  
+      in: query
       description: Từ khóa tìm kiếm
       schema:
         type: string
-        
+
     IdParam:
       name: id
       in: path
@@ -168,7 +168,7 @@ components:
       description: ID của bản ghi
       schema:
         type: integer
-        
+
     DateRangeParams:
       - name: startDate
         in: query
@@ -176,7 +176,7 @@ components:
         schema:
           type: string
           format: date
-      - name: endDate  
+      - name: endDate
         in: query
         description: Ngày kết thúc (YYYY-MM-DD)
         schema:

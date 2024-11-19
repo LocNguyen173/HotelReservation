@@ -1,6 +1,6 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const bookingController = require('../../controllers/admin/booking-controller');
+const bookingController = require("../../controllers/admin/booking-controller");
 
 /**
  * @swagger
@@ -71,7 +71,7 @@ const bookingController = require('../../controllers/admin/booking-controller');
  *       500:
  *         $ref: '#/components/responses/Error500'
  */
-router.get('/', bookingController.getAllBookings);
+router.get("/", bookingController.getAllBookings);
 
 /**
  * @swagger
@@ -98,7 +98,7 @@ router.get('/', bookingController.getAllBookings);
  *       500:
  *         $ref: '#/components/responses/Error500'
  */
-router.get('/:booking_id', bookingController.getBookingDetails);
+router.get("/:booking_id", bookingController.getBookingDetails);
 
 /**
  * @swagger
@@ -134,7 +134,7 @@ router.get('/:booking_id', bookingController.getBookingDetails);
  *       500:
  *         $ref: '#/components/responses/Error500'
  */
-router.put('/:booking_id/status', bookingController.updateBookingStatus);
+router.put("/:booking_id/status", bookingController.updateBookingStatus);
 
 /**
  * @swagger
@@ -165,6 +165,6 @@ router.put('/:booking_id/status', bookingController.updateBookingStatus);
  *       500:
  *         $ref: '#/components/responses/Error500'
  */
-router.delete('/:booking_id', bookingController.cancelBooking);
+router.delete("/:booking_id", bookingController.cancelBooking);
 
 module.exports = router;

@@ -10,22 +10,22 @@ export default {
   data() {
     return {
       isLoggedIn: false
-    }
+    };
   },
   created() {
-    this.isLoggedIn = !!localStorage.getItem('token')
+    this.isLoggedIn = !!localStorage.getItem('token');
   },
   methods: {
     loginWithGoogle() {
-      window.location.href = 'http://localhost:3000/api/auth/google'
+      window.location.href = 'http://localhost:3000/api/auth/google';
     },
     logout() {
-      localStorage.removeItem('token')
-      this.isLoggedIn = false
-      this.$router.push('/')
+      localStorage.removeItem('token');
+      this.isLoggedIn = false;
+      this.$router.push('/');
     }
   }
-}
+};
 </script>
 
 <style>

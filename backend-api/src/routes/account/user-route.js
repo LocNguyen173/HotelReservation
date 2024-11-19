@@ -1,20 +1,23 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const userController = require('../../controllers/account/user-controller');
-const { authMiddleware, adminAuthMiddleware } = require('../../middleware/auth');
-const multer = require('multer');
+const userController = require("../../controllers/account/user-controller");
+const {
+  authMiddleware,
+  adminAuthMiddleware,
+} = require("../../middleware/auth");
+const multer = require("multer");
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 5 * 1024 * 1024 // giới hạn 5MB
+    fileSize: 5 * 1024 * 1024, // giới hạn 5MB
   },
   fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith('image/')) {
+    if (file.mimetype.startsWith("image/")) {
       cb(null, true);
     } else {
-      cb(new Error('Chỉ chấp nhận file ảnh'), false);
+      cb(new Error("Chỉ chấp nhận file ảnh"), false);
     }
-  }
+  },
 });
 
 /**
@@ -60,7 +63,7 @@ const upload = multer({
  *       500:
  *         description: Lỗi server
  */
-router.post('/login', userController.login);
+router.post("/login", userController.login);
 
 /**
  * @swagger
@@ -123,7 +126,7 @@ router.post('/login', userController.login);
  *       500:
  *         description: Lỗi server
  */
-router.post('/create', userController.createUser);
+router.post("/create", userController.createUser);
 
 /**
  * @swagger
@@ -166,7 +169,7 @@ router.post('/create', userController.createUser);
  *       500:
  *         description: Lỗi server
  */
-router.get('/:id', userController.getUserById);
+router.get("/:id", userController.getUserById);
 
 /**
  * @swagger
@@ -221,7 +224,7 @@ router.get('/:id', userController.getUserById);
  *                     address:
  *                       type: string
  */
-router.put('/:id', userController.updateUserById);
+router.put("/:id", userController.updateUserById);
 
 /**
  * @swagger
@@ -251,7 +254,7 @@ router.put('/:id', userController.updateUserById);
  *                   type: string
  *                   example: Xóa người dùng thành công
  */
-router.delete('/:id', userController.deleteUserById);
+router.delete("/:id", userController.deleteUserById);
 
 /**
  * @swagger
@@ -299,7 +302,11 @@ router.delete('/:id', userController.deleteUserById);
  *                       type: string
  *                       example: https://example.com/avatars/user123.jpg
  */
-router.put('/:id/avatar', upload.single('avatar'), userController.updateUserAvatar);
+router.put(
+  "/:id/avatar",
+  upload.single("avatar"),
+  userController.updateUserAvatar
+);
 
 /**
  * @swagger
@@ -340,8 +347,8 @@ router.put('/:id/avatar', upload.single('avatar'), userController.updateUserAvat
  *       500:
  *         description: Lỗi server
  */
-router.get('/', authMiddleware, userController.getAllUsers);
+router.get("/", authMiddleware, userController.getAllUsers);
 
-router.get('/admin/', adminAuthMiddleware, userController.getAllUsers);
+router.get("/admin/", adminAuthMiddleware, userController.getAllUsers);
 
 module.exports = router;

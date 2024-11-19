@@ -57,27 +57,35 @@ exports.getRoomTypes = async (req, res) => {
         knex.raw("GROUP_CONCAT(DISTINCT Amenities.amenity_name) as amenities"),
         knex.raw("GROUP_CONCAT(DISTINCT RoomImages.image_url) as images")
       )
-      .leftJoin("RoomTypeAmenities", "RoomTypes.room_type_id", "RoomTypeAmenities.room_type_id")
-      .leftJoin("Amenities", "RoomTypeAmenities.amenity_id", "Amenities.amenity_id")
+      .leftJoin(
+        "RoomTypeAmenities",
+        "RoomTypes.room_type_id",
+        "RoomTypeAmenities.room_type_id"
+      )
+      .leftJoin(
+        "Amenities",
+        "RoomTypeAmenities.amenity_id",
+        "Amenities.amenity_id"
+      )
       .leftJoin("Rooms", "RoomTypes.room_type_id", "Rooms.room_type_id")
       .leftJoin("RoomImages", "Rooms.room_id", "RoomImages.room_id")
       .groupBy("RoomTypes.room_type_id")
       .orderBy("RoomTypes.base_price", "asc");
 
     // Format lại dữ liệu
-    const formattedRoomTypes = roomTypes.map(type => ({
+    const formattedRoomTypes = roomTypes.map((type) => ({
       ...type,
-      amenities: type.amenities ? type.amenities.split(',') : [],
-      images: type.images ? [...new Set(type.images.split(','))] : [],
-      base_price: parseFloat(type.base_price)
+      amenities: type.amenities ? type.amenities.split(",") : [],
+      images: type.images ? [...new Set(type.images.split(","))] : [],
+      base_price: parseFloat(type.base_price),
     }));
 
     res.status(200).json(formattedRoomTypes);
   } catch (error) {
     console.error("Error fetching room types:", error);
-    res.status(500).json({ 
-      message: "Error fetching room types", 
-      error: error.message 
+    res.status(500).json({
+      message: "Error fetching room types",
+      error: error.message,
     });
   }
 };
@@ -100,55 +108,67 @@ exports.getRoomsByTypes = async (req, res) => {
         `),
         knex.raw("GROUP_CONCAT(DISTINCT RoomImages.image_url) as images")
       )
-      .leftJoin("RoomTypeAmenities", "RoomTypes.room_type_id", "RoomTypeAmenities.room_type_id")
-      .leftJoin("Amenities", "RoomTypeAmenities.amenity_id", "Amenities.amenity_id")
+      .leftJoin(
+        "RoomTypeAmenities",
+        "RoomTypes.room_type_id",
+        "RoomTypeAmenities.room_type_id"
+      )
+      .leftJoin(
+        "Amenities",
+        "RoomTypeAmenities.amenity_id",
+        "Amenities.amenity_id"
+      )
       .leftJoin("Rooms", "RoomTypes.room_type_id", "Rooms.room_type_id")
       .leftJoin("RoomImages", "Rooms.room_id", "RoomImages.room_id")
       .groupBy("RoomTypes.room_type_id");
 
-    const formattedRoomTypes = await Promise.all(roomsByType.map(async (type) => {
-      const hasAvailableRooms = await knex("Rooms")
-        .where({
-          room_type_id: type.room_type_id,
-          status: 'Available'
-        })
-        .first();
+    const formattedRoomTypes = await Promise.all(
+      roomsByType.map(async (type) => {
+        const hasAvailableRooms = await knex("Rooms")
+          .where({
+            room_type_id: type.room_type_id,
+            status: "Available",
+          })
+          .first();
 
-      // Parse amenities
-      let groupedAmenities = {};
-      if (type.amenities) {
-        const amenitiesArray = type.amenities.split(',').map(amenity => {
-          const [id, name, desc, category] = amenity.split(':');
-          return {
-            amenity_id: parseInt(id),
-            amenity_name: name,
-            description: desc,
-            category: category || 'Khác'
-          };
-        });
+        // Parse amenities
+        let groupedAmenities = {};
+        if (type.amenities) {
+          const amenitiesArray = type.amenities.split(",").map((amenity) => {
+            const [id, name, desc, category] = amenity.split(":");
+            return {
+              amenity_id: parseInt(id),
+              amenity_name: name,
+              description: desc,
+              category: category || "Khác",
+            };
+          });
 
-        // Group by category
-        groupedAmenities = amenitiesArray.reduce((acc, amenity) => {
-          if (!acc[amenity.category]) {
-            acc[amenity.category] = [];
-          }
-          acc[amenity.category].push(amenity);
-          return acc;
-        }, {});
-      }
+          // Group by category
+          groupedAmenities = amenitiesArray.reduce((acc, amenity) => {
+            if (!acc[amenity.category]) {
+              acc[amenity.category] = [];
+            }
+            acc[amenity.category].push(amenity);
+            return acc;
+          }, {});
+        }
 
-      return {
-        ...type,
-        amenities: groupedAmenities,
-        images: type.images ? type.images.split(',') : [],
-        hasAvailableRooms: !!hasAvailableRooms
-      };
-    }));
+        return {
+          ...type,
+          amenities: groupedAmenities,
+          images: type.images ? type.images.split(",") : [],
+          hasAvailableRooms: !!hasAvailableRooms,
+        };
+      })
+    );
 
     res.json(formattedRoomTypes);
   } catch (error) {
     console.error("Error:", error);
-    res.status(500).json({ message: "Error fetching rooms", error: error.message });
+    res
+      .status(500)
+      .json({ message: "Error fetching rooms", error: error.message });
   }
 };
 
@@ -171,8 +191,16 @@ exports.getRoomTypeDetail = async (req, res) => {
           ) as amenities
         `)
       )
-      .leftJoin("RoomTypeAmenities", "RoomTypes.room_type_id", "RoomTypeAmenities.room_type_id")
-      .leftJoin("Amenities", "RoomTypeAmenities.amenity_id", "Amenities.amenity_id")
+      .leftJoin(
+        "RoomTypeAmenities",
+        "RoomTypes.room_type_id",
+        "RoomTypeAmenities.room_type_id"
+      )
+      .leftJoin(
+        "Amenities",
+        "RoomTypeAmenities.amenity_id",
+        "Amenities.amenity_id"
+      )
       .where("RoomTypes.room_type_id", id)
       .groupBy("RoomTypes.room_type_id")
       .first();
@@ -191,37 +219,37 @@ exports.getRoomTypeDetail = async (req, res) => {
     // Format lại dữ liệu
     const formattedRoomType = {
       ...roomType,
-      amenities: roomType.amenities ? 
-        roomType.amenities.reduce((acc, amenity) => {
-          const category = amenity.category || 'Khác';
-          if (!acc[category]) {
-            acc[category] = [];
-          }
-          acc[category].push(amenity);
-          return acc;
-        }, {}) : {},
-      images: images.map(img => img.image_url)
+      amenities: roomType.amenities
+        ? roomType.amenities.reduce((acc, amenity) => {
+            const category = amenity.category || "Khác";
+            if (!acc[category]) {
+              acc[category] = [];
+            }
+            acc[category].push(amenity);
+            return acc;
+          }, {})
+        : {},
+      images: images.map((img) => img.image_url),
     };
 
     // Kiểm tra phòng còn trống
     const availableRooms = await knex("Rooms")
       .where({
         room_type_id: id,
-        status: 'Available'
+        status: "Available",
       })
-      .count('* as count')
+      .count("* as count")
       .first();
 
     formattedRoomType.hasAvailableRooms = availableRooms.count > 0;
     formattedRoomType.availableRoomsCount = availableRooms.count;
 
     res.json(formattedRoomType);
-
   } catch (error) {
     console.error("Error in getRoomTypeDetail:", error);
-    res.status(500).json({ 
+    res.status(500).json({
       message: "Lỗi khi lấy thông tin chi tiết phòng",
-      error: error.message
+      error: error.message,
     });
   }
 };
@@ -235,37 +263,39 @@ exports.checkRoomTypeAvailability = async (req, res) => {
     // Validate dates
     if (!check_in || !check_out) {
       return res.status(400).json({
-        message: 'Vui lòng cung cấp ngày check-in và check-out'
+        message: "Vui lòng cung cấp ngày check-in và check-out",
       });
     }
 
     // Lấy tất cả phòng của loại phòng này
-    const rooms = await knex('Rooms')
-      .where({
-        'room_type_id': id,
-        'status': 'Available'
-      });
+    const rooms = await knex("Rooms").where({
+      room_type_id: id,
+      status: "Available",
+    });
 
     // Kiểm tra từng phòng xem có trống trong khoảng thời gian không
     const availableRooms = await Promise.all(
       rooms.map(async (room) => {
-        const overlappingBookings = await knex('Bookings')
-          .where('room_id', room.room_id)
-          .where('booking_status', '!=', 'Cancelled')
-          .where(function() {
-            this.where(function() {
+        const overlappingBookings = await knex("Bookings")
+          .where("room_id", room.room_id)
+          .where("booking_status", "!=", "Cancelled")
+          .where(function () {
+            this.where(function () {
               // Check-in date falls between existing booking
-              this.whereBetween('check_in_date', [check_in, check_out]);
+              this.whereBetween("check_in_date", [check_in, check_out]);
             })
-            .orWhere(function() {
-              // Check-out date falls between existing booking
-              this.whereBetween('check_out_date', [check_in, check_out]);
-            })
-            .orWhere(function() {
-              // Existing booking spans the entire period
-              this.where('check_in_date', '<=', check_in)
-                .andWhere('check_out_date', '>=', check_out);
-            });
+              .orWhere(function () {
+                // Check-out date falls between existing booking
+                this.whereBetween("check_out_date", [check_in, check_out]);
+              })
+              .orWhere(function () {
+                // Existing booking spans the entire period
+                this.where("check_in_date", "<=", check_in).andWhere(
+                  "check_out_date",
+                  ">=",
+                  check_out
+                );
+              });
           });
 
         return overlappingBookings.length === 0 ? room : null;
@@ -273,7 +303,9 @@ exports.checkRoomTypeAvailability = async (req, res) => {
     );
 
     // Lọc ra các phòng thực sự available
-    const actuallyAvailableRooms = availableRooms.filter(room => room !== null);
+    const actuallyAvailableRooms = availableRooms.filter(
+      (room) => room !== null
+    );
 
     res.json({
       available: actuallyAvailableRooms.length > 0,
@@ -281,15 +313,14 @@ exports.checkRoomTypeAvailability = async (req, res) => {
       // Thêm thông tin debug nếu cần
       debug: {
         total_rooms: rooms.length,
-        available_rooms: actuallyAvailableRooms.map(r => r.room_number)
-      }
+        available_rooms: actuallyAvailableRooms.map((r) => r.room_number),
+      },
     });
-
   } catch (error) {
-    console.error('Error checking room availability:', error);
+    console.error("Error checking room availability:", error);
     res.status(500).json({
-      message: 'Lỗi khi kiểm tra tình trạng phòng',
-      error: error.message
+      message: "Lỗi khi kiểm tra tình trạng phòng",
+      error: error.message,
     });
   }
 };
@@ -300,12 +331,12 @@ exports.getUserProfile = async (req, res) => {
     // Kiểm tra xem có token không
     if (!req.user) {
       return res.status(401).json({
-        message: "Unauthorized - No token provided"
+        message: "Unauthorized - No token provided",
       });
     }
 
     const userId = req.user.user_id;
-    
+
     // Lấy thông tin user từ database
     const userProfile = await knex("Users")
       .select("user_id", "full_name", "phone_number", "email")
@@ -314,17 +345,16 @@ exports.getUserProfile = async (req, res) => {
 
     if (!userProfile) {
       return res.status(404).json({
-        message: "User not found"
+        message: "User not found",
       });
     }
 
     res.status(200).json(userProfile);
-
   } catch (error) {
     console.error("Error fetching user profile:", error);
     res.status(500).json({
       message: "Error fetching user profile",
-      error: error.message
+      error: error.message,
     });
   }
 };
@@ -332,12 +362,12 @@ exports.getUserProfile = async (req, res) => {
 exports.searchAvailableRooms = async (req, res) => {
   try {
     const { check_in_date, check_out_date, guests } = req.query;
-    console.log('Search params:', { check_in_date, check_out_date, guests }); // Debug log
+    console.log("Search params:", { check_in_date, check_out_date, guests }); // Debug log
 
     if (!check_in_date || !check_out_date || !guests) {
       return res.status(400).json({
         success: false,
-        message: 'Thiếu thông tin tìm kiếm'
+        message: "Thiếu thông tin tìm kiếm",
       });
     }
 
@@ -349,56 +379,58 @@ exports.searchAvailableRooms = async (req, res) => {
     if (checkIn < today) {
       return res.status(400).json({
         success: false,
-        message: 'Ngày check-in không thể là ngày trong quá khứ'
+        message: "Ngày check-in không thể là ngày trong quá khứ",
       });
     }
 
-    // Query tìm phòng trống 
-    const availableRoomTypes = await knex('RoomTypes')
+    // Query tìm phòng trống
+    const availableRoomTypes = await knex("RoomTypes")
       .select(
-        'RoomTypes.*',
-        knex.raw('COUNT(DISTINCT Rooms.room_id) as available_rooms'),
-        knex.raw('GROUP_CONCAT(DISTINCT RoomImages.image_url) as images')
+        "RoomTypes.*",
+        knex.raw("COUNT(DISTINCT Rooms.room_id) as available_rooms"),
+        knex.raw("GROUP_CONCAT(DISTINCT RoomImages.image_url) as images")
       )
-      .leftJoin('Rooms', 'RoomTypes.room_type_id', 'Rooms.room_type_id')
-      .leftJoin('RoomImages', 'Rooms.room_id', 'RoomImages.room_id')
-      .where('RoomTypes.capacity', '>=', guests)
-      .whereNotExists(function() {
-        this.select('*')
-          .from('Bookings')
-          .whereRaw('Bookings.room_id = Rooms.room_id')
-          .where(function() {
-            this.whereBetween('check_in_date', [check_in_date, check_out_date])
-              .orWhereBetween('check_out_date', [check_in_date, check_out_date])
-              .orWhere(function() {
-                this.where('check_in_date', '<=', check_in_date)
-                    .andWhere('check_out_date', '>=', check_out_date);
+      .leftJoin("Rooms", "RoomTypes.room_type_id", "Rooms.room_type_id")
+      .leftJoin("RoomImages", "Rooms.room_id", "RoomImages.room_id")
+      .where("RoomTypes.capacity", ">=", guests)
+      .whereNotExists(function () {
+        this.select("*")
+          .from("Bookings")
+          .whereRaw("Bookings.room_id = Rooms.room_id")
+          .where(function () {
+            this.whereBetween("check_in_date", [check_in_date, check_out_date])
+              .orWhereBetween("check_out_date", [check_in_date, check_out_date])
+              .orWhere(function () {
+                this.where("check_in_date", "<=", check_in_date).andWhere(
+                  "check_out_date",
+                  ">=",
+                  check_out_date
+                );
               });
           })
-          .whereNot('booking_status', 'Cancelled');
+          .whereNot("booking_status", "Cancelled");
       })
-      .groupBy('RoomTypes.room_type_id')
-      .having('available_rooms', '>', 0);
+      .groupBy("RoomTypes.room_type_id")
+      .having("available_rooms", ">", 0);
 
     // Format lại dữ liệu trả về
-    const formattedRoomTypes = availableRoomTypes.map(roomType => ({
+    const formattedRoomTypes = availableRoomTypes.map((roomType) => ({
       ...roomType,
-      images: roomType.images ? roomType.images.split(',') : [],
+      images: roomType.images ? roomType.images.split(",") : [],
       hasAvailableRooms: true,
-      availableRoomsCount: roomType.available_rooms
+      availableRoomsCount: roomType.available_rooms,
     }));
 
     res.json({
       success: true,
-      data: formattedRoomTypes
+      data: formattedRoomTypes,
     });
-
   } catch (error) {
-    console.error('Search error:', error); // Debug log
+    console.error("Search error:", error); // Debug log
     res.status(500).json({
       success: false,
-      message: 'Đã có lỗi xảy ra khi tìm kiếm phòng',
-      error: error.message
+      message: "Đã có lỗi xảy ra khi tìm kiếm phòng",
+      error: error.message,
     });
   }
 };

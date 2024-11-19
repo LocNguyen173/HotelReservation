@@ -1,16 +1,13 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import clientRoutes from '@/modules/client/router/ClientRouter'
-import adminRoutes from '@/modules/admin/router/AdminRouter'
+import { createRouter, createWebHistory } from 'vue-router';
+import clientRoutes from '@/modules/client/router/ClientRouter';
+import adminRoutes from '@/modules/admin/router/AdminRouter';
 
 const router = createRouter({
   history: createWebHistory(),
-  routes: [
-    ...clientRoutes,
-    ...adminRoutes
-  ]
-})
+  routes: [...clientRoutes, ...adminRoutes]
+});
 
-console.log('Router Configuration:', router.options.routes)
+console.log('Router Configuration:', router.options.routes);
 
 // Navigation guards
 // router.beforeEach((to, from, next) => {
@@ -29,22 +26,22 @@ console.log('Router Configuration:', router.options.routes)
 // })
 
 router.beforeEach((to, from, next) => {
-  const token = localStorage.getItem('token')
-  const role = localStorage.getItem('role_name')
+  const token = localStorage.getItem('token');
+  const role = localStorage.getItem('role_name');
 
-  if (to.matched.some(record => record.meta.requiresAuth)) {
+  if (to.matched.some((record) => record.meta.requiresAuth)) {
     if (!token) {
-      next('/admin/login')
-    } else if (to.matched.some(record => record.meta.requiresAdmin) && role !== 'Admin') {
-      next('/admin/login')
+      next('/admin/login');
+    } else if (to.matched.some((record) => record.meta.requiresAdmin) && role !== 'Admin') {
+      next('/admin/login');
     } else {
-      next()
+      next();
     }
-  } else if (to.matched.some(record => record.meta.requiresGuest) && token) {
-    next('/admin/')
+  } else if (to.matched.some((record) => record.meta.requiresGuest) && token) {
+    next('/admin/');
   } else {
-    next()
+    next();
   }
-})
+});
 
-export default router
+export default router;

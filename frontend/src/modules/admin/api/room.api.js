@@ -1,4 +1,4 @@
-import axiosInstance from '@/shared/utils/axios'
+import axiosInstance from '@/shared/utils/axios';
 
 const roomApi = {
   // Lấy tất cả phòng
@@ -12,9 +12,9 @@ const roomApi = {
     formData.append('room_number', roomData.room_number);
     formData.append('room_type_id', roomData.room_type_id);
     formData.append('status', roomData.status);
-    
+
     if (roomData.images) {
-      roomData.images.forEach(image => {
+      roomData.images.forEach((image) => {
         formData.append('images', image);
       });
     }
@@ -39,12 +39,12 @@ const roomApi = {
     console.log('Input data for update:', roomData);
 
     const formData = new FormData();
-    
+
     // Đảm bảo dữ liệu được chuyển đổi sang string
     formData.append('room_number', String(roomData.room_number));
     formData.append('room_type_id', String(roomData.room_type_id));
     formData.append('status', String(roomData.status));
-    
+
     // Thêm ảnh nếu có
     if (roomData.images && roomData.images.length > 0) {
       roomData.images.forEach((image, index) => {
@@ -58,7 +58,7 @@ const roomApi = {
     }
 
     return axiosInstance.put(`/api/admin/rooms/${roomId}`, formData, {
-      headers: { 
+      headers: {
         'Content-Type': 'multipart/form-data'
       }
     });

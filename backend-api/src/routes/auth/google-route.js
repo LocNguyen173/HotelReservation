@@ -68,16 +68,16 @@ router.get(
 );
 
 // Thêm route logout
-router.get('/logout', (req, res) => {
+router.get("/logout", (req, res) => {
   req.logout((err) => {
     if (err) {
       // Xử lý lỗi nếu có
-      console.error('Logout error:', err);
-      return res.status(500).json({ message: 'Lỗi khi đăng xuất' });
+      console.error("Logout error:", err);
+      return res.status(500).json({ message: "Lỗi khi đăng xuất" });
     }
     // Đăng xuất thành công
-    res.clearCookie('connect.sid'); // Xóa cookie session
-    res.status(200).json({ message: 'Đăng xuất thành công' });
+    res.clearCookie("connect.sid"); // Xóa cookie session
+    res.status(200).json({ message: "Đăng xuất thành công" });
   });
 });
 

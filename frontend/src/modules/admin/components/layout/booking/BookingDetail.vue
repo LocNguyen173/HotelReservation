@@ -1,13 +1,19 @@
 <template>
-  <ModalLayout 
+  <ModalLayout
     :title="`Chi tiết đặt phòng ${bookingId ? '#' + bookingId : ''}`"
     @close="$emit('close')"
   >
-    <div v-if="loading" class="text-center py-4">
+    <div
+      v-if="loading"
+      class="text-center py-4"
+    >
       <div class="spinner-border text-primary"></div>
     </div>
 
-    <div v-else-if="booking" class="booking-details">
+    <div
+      v-else-if="booking"
+      class="booking-details"
+    >
       <div class="row g-4">
         <!-- Thông tin khách hàng -->
         <div class="col-md-6">
@@ -68,7 +74,10 @@
             </div>
             <div class="detail-item">
               <span class="label">Trạng thái:</span>
-              <span class="badge" :class="getStatusBadgeClass(booking.booking_status)">
+              <span
+                class="badge"
+                :class="getStatusBadgeClass(booking.booking_status)"
+              >
                 {{ booking.booking_status }}
               </span>
             </div>
@@ -77,20 +86,28 @@
       </div>
     </div>
 
-    <div v-else class="text-center py-4">
+    <div
+      v-else
+      class="text-center py-4"
+    >
       <p class="text-muted">Không tìm thấy thông tin đặt phòng</p>
     </div>
 
     <!-- Custom footer -->
     <template #footer>
-      <button class="btn btn-secondary" @click="$emit('close')">Đóng</button>
+      <button
+        class="btn btn-secondary"
+        @click="$emit('close')"
+      >
+        Đóng
+      </button>
     </template>
   </ModalLayout>
 </template>
 
 <script>
-import ModalLayout from '@/modules/admin/components/shared/ModalLayout.vue'
-import bookingApi from '../../../api/booking.api'
+import ModalLayout from '@/modules/admin/components/shared/ModalLayout.vue';
+import bookingApi from '../../../api/booking.api';
 
 export default {
   name: 'BookingDetail',
@@ -107,45 +124,45 @@ export default {
     return {
       booking: null,
       loading: false
-    }
+    };
   },
   async created() {
-    await this.fetchBookingDetails()
+    await this.fetchBookingDetails();
   },
   methods: {
     async fetchBookingDetails() {
       try {
-        this.loading = true
-        const response = await bookingApi.getBookingDetails(this.bookingId)
-        this.booking = response
+        this.loading = true;
+        const response = await bookingApi.getBookingDetails(this.bookingId);
+        this.booking = response;
       } catch (error) {
-        console.error('Error fetching booking details:', error)
-        this.$toast?.error('Không thể tải thông tin đặt phòng')
+        console.error('Error fetching booking details:', error);
+        this.$toast?.error('Không thể tải thông tin đặt phòng');
       } finally {
-        this.loading = false
+        this.loading = false;
       }
     },
     formatDate(date) {
-      if (!date) return ''
-      return new Date(date).toLocaleDateString('vi-VN')
+      if (!date) return '';
+      return new Date(date).toLocaleDateString('vi-VN');
     },
     formatPrice(price) {
       return new Intl.NumberFormat('vi-VN', {
         style: 'currency',
         currency: 'VND'
-      }).format(price)
+      }).format(price);
     },
     getStatusBadgeClass(status) {
       const classes = {
-        'Pending': 'bg-warning',
-        'Confirmed': 'bg-success',
-        'Cancelled': 'bg-danger',
-        'Completed': 'bg-info'
-      }
-      return classes[status] || 'bg-secondary'
+        Pending: 'bg-warning',
+        Confirmed: 'bg-success',
+        Cancelled: 'bg-danger',
+        Completed: 'bg-info'
+      };
+      return classes[status] || 'bg-secondary';
     }
   }
-}
+};
 </script>
 
 <style scoped>

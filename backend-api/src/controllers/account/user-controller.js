@@ -35,7 +35,7 @@ exports.getAllUsers = async (req, res) => {
         "is_active"
       )
       .where("role_id", "!=", 3); // Thêm điều kiện lọc role_id khác 3 (admin)
-      
+
     if (users.length === 0) {
       return res.status(404).json({ message: "Không tìm thấy người dùng" });
     } else {
@@ -71,11 +71,9 @@ exports.createUser = async (req, res) => {
   } else if (role_type === "Customer") {
     role_id = 1;
     if (!full_name || !email) {
-      return res
-        .status(400)
-        .json({
-          message: "Họ tên và email là bắt buộc đối với tài khoản khách hàng",
-        });
+      return res.status(400).json({
+        message: "Họ tên và email là bắt buộc đối với tài khoản khách hàng",
+      });
     }
   } else {
     return res.status(400).json({ message: "Loại vai trò không hợp lệ" });
@@ -131,7 +129,7 @@ exports.createUser = async (req, res) => {
 exports.getUserById = async (req, res) => {
   try {
     const userId = req.params.id;
-    
+
     const user = await db("Users")
       .select(
         "user_id",
@@ -238,14 +236,13 @@ exports.updateUserById = async (req, res) => {
 
     return res.status(200).json({
       message: "Cập nhật thông tin người dùng thành công",
-      user: updatedUser
+      user: updatedUser,
     });
-
   } catch (error) {
     console.error("Lỗi khi cập nhật thông tin người dùng:", error);
     return res.status(500).json({
       message: "Lỗi khi cập nhật thông tin người dùng",
-      error: error.message
+      error: error.message,
     });
   }
 };
@@ -253,26 +250,26 @@ exports.updateUserById = async (req, res) => {
 exports.updateUserAvatar = async (req, res) => {
   try {
     const userId = req.params.id;
-    
+
     if (!req.file) {
       return res.status(400).json({ message: "Không tìm thấy file ảnh" });
     }
 
     const avatarUrl = await uploadImageToFirebase(req.file);
-    
+
     await db("Users")
       .where("user_id", userId)
       .update({ avatar_url: avatarUrl });
 
     return res.status(200).json({
       message: "Cập nhật avatar thành công",
-      avatar_url: avatarUrl
+      avatar_url: avatarUrl,
     });
   } catch (error) {
     console.error("Lỗi khi cập nhật avatar:", error);
     return res.status(500).json({
       message: "Lỗi khi cập nhật avatar",
-      error: error.message
+      error: error.message,
     });
   }
 };
@@ -283,18 +280,14 @@ exports.deleteUserById = async (req, res) => {
     const userId = req.params.id;
 
     // Kiểm tra user có tồn tại không
-    const existingUser = await db("Users")
-      .where("user_id", userId)
-      .first();
+    const existingUser = await db("Users").where("user_id", userId).first();
 
     if (!existingUser) {
       return res.status(404).json({ message: "Không tìm thấy người dùng" });
     }
 
     // Thực hiện xóa hoàn toàn user khỏi database
-    const deletedCount = await db("Users")
-      .where("user_id", userId)
-      .del();
+    const deletedCount = await db("Users").where("user_id", userId).del();
 
     if (deletedCount === 0) {
       return res.status(400).json({ message: "Không thể xóa người dùng" });
@@ -302,14 +295,13 @@ exports.deleteUserById = async (req, res) => {
 
     return res.status(200).json({
       message: "Xóa người dùng thành công",
-      user_id: userId
+      user_id: userId,
     });
-
   } catch (error) {
     console.error("Lỗi khi xóa người dùng:", error);
     return res.status(500).json({
       message: "Lỗi khi xóa người dùng",
-      error: error.message
+      error: error.message,
     });
   }
 };
@@ -345,7 +337,7 @@ exports.login = async (req, res) => {
         .json({ message: "Thông tin đăng nhập không chính xác" });
     }
 
-    console.log("JWT_SECRET:", process.env.JWT_SECRET); 
+    console.log("JWT_SECRET:", process.env.JWT_SECRET);
 
     const token = jwt.sign(
       {

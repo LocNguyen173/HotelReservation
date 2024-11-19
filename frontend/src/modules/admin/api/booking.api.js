@@ -4,7 +4,7 @@ const bookingApi = {
   getAllBookings: async ({ page = 1, perPage = 10, search = '' }) => {
     try {
       console.log('Calling API with params:', { page, perPage, search });
-      
+
       const response = await axiosInstance.get('/api/admin/bookings', {
         params: {
           page,
@@ -12,9 +12,9 @@ const bookingApi = {
           search
         }
       });
-      
+
       console.log('Raw API response:', response.data);
-      
+
       if (!response.data) {
         throw new Error('No data received from API');
       }
@@ -25,7 +25,6 @@ const bookingApi = {
         totalBookings: response.data.totalBookings || 0,
         currentPage: response.data.currentPage || 1
       };
-      
     } catch (error) {
       console.error('API Error:', error);
       console.error('Error Response:', error.response?.data);
@@ -46,10 +45,9 @@ const bookingApi = {
   // Cập nhật trạng thái booking
   updateBookingStatus: async (bookingId, status) => {
     try {
-      const response = await axiosInstance.put(
-        `/api/admin/bookings/${bookingId}/status`,
-        { status }
-      );
+      const response = await axiosInstance.put(`/api/admin/bookings/${bookingId}/status`, {
+        status
+      });
       return response.data;
     } catch (error) {
       throw error;
@@ -59,14 +57,12 @@ const bookingApi = {
   // Hủy booking
   cancelBooking: async (bookingId) => {
     try {
-      const response = await axiosInstance.delete(
-        `/api/admin/bookings/${bookingId}`
-      );
+      const response = await axiosInstance.delete(`/api/admin/bookings/${bookingId}`);
       return response.data;
     } catch (error) {
       throw error;
     }
-  },
+  }
 };
 
 export default bookingApi;
