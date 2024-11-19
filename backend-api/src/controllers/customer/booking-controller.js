@@ -784,3 +784,29 @@ exports.searchAvailableRooms = async (req, res) => {
   }
 };
 
+//  middleware kiểm tra trạng thái
+const validateBookingStatus = async (req, res, next) => {
+  const { bookingId } = req.params;
+  const { newStatus } = req.body;
+  
+  const booking = await db('Bookings')
+    .where('booking_id', bookingId)
+    .first();
+    
+  const validTransitions = {
+    'Pending': ['Confirmed', 'Cancelled'],
+    'Confirmed': ['Completed', 'Cancelled'],
+    'Completed': [],
+    'Cancelled': []
+  };
+
+  if (!validTransitions[booking.booking_status].includes(newStatus)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Trạng thái không hợp lệ'
+    });
+  }
+  
+  next();
+};
+

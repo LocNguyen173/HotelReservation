@@ -1,340 +1,143 @@
 <template>
-  <!-- Empty State -->
-  <div class="empty-state" v-if="!bookings.length && !isLoading">
-    <div class="empty-illustration">
-      <div class="icon-container">
-        <div class="icon-circle"></div>
-        <i :class="getEmptyStateIcon()" class="main-icon"></i>
-        <div class="floating-elements">
-          <i class="fas fa-star star-1"></i>
-          <i class="fas fa-star star-2"></i>
-          <i class="fas fa-star star-3"></i>
-        </div>
-      </div>
-    </div>
-    <h3>{{ getEmptyStateMessage() }}</h3>
-    <p>{{ getEmptyStateDescription() }}</p>
-    <router-link v-if="!hasAnyBookings" to="/rooms" class="browse-button">
-      <span>Xem phòng ngay</span>
-      <i class="fas fa-arrow-right"></i>
-    </router-link>
-  </div>
-
-  <!-- Booking List -->
-  <div v-else class="bookings-container">
-    <h2 class="page-title">Lịch sử đặt phòng</h2>
-    
-    <!-- Status Filter -->
-    <div class="status-filter">
-      <button 
-        v-for="status in bookingStatuses" 
-        :key="status.value"
-        :class="['status-btn', { active: currentStatus === status.value }]"
-        @click="filterByStatus(status.value)"
-      >
-        <i :class="status.icon"></i>
-        {{ status.label }}
-      </button>
+  <div>
+    <!-- Error State -->
+    <div v-if="bookingStore.error" class="alert alert-danger">
+      {{ bookingStore.error }}
     </div>
 
-    <!-- Loading State -->
-    <div v-if="isLoading" class="loading-state">
-      <i class="fas fa-spinner fa-spin"></i>
-      <span>Đang tải dữ liệu...</span>
-    </div>
-
-    <!-- Bookings List -->
-    <div v-else class="bookings-list">
-      <div v-for="booking in bookings" :key="booking.booking_id" class="booking-card">
-        <div class="booking-header">
-          <div class="room-info">
-            <span class="room-type">{{ booking.room_type }}</span>
-            <span :class="['booking-type-badge', booking.booking_type]">
-              {{ booking.booking_type === 'profile' ? 'Đặt qua hồ sơ' : 'Đặt trực tiếp' }}
-            </span>
-          </div>
-          <span :class="['booking-status', booking.booking_status.toLowerCase()]">
-            {{ getStatusLabel(booking.booking_status) }}
-          </span>
-        </div>
-
-        <div class="booking-details">
-          <div class="detail-item">
-            <i class="fas fa-door-open"></i>
-            <span>Phòng {{ booking.room_number }}</span>
-          </div>
-          <div class="detail-item">
-            <i class="fas fa-calendar-alt"></i>
-            <span>{{ formatDate(booking.check_in_date) }} - {{ formatDate(booking.check_out_date) }}</span>
-          </div>
-          <div class="detail-item">
-            <i class="fas fa-money-bill-wave"></i>
-            <span>{{ booking.total_price }}</span>
-          </div>
-
-          <div v-if="booking.guest_info" class="guest-info">
-            <div class="detail-item">
-              <i class="fas fa-user"></i>
-              <span>{{ booking.guest_info.name }}</span>
-            </div>
-            <div class="detail-item">
-              <i class="fas fa-envelope"></i>
-              <span>{{ booking.guest_info.email }}</span>
-            </div>
-            <div class="detail-item">
-              <i class="fas fa-phone"></i>
-              <span>{{ booking.guest_info.phone }}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="booking-services" v-if="booking.services && booking.services.length">
-          <h4>Dịch vụ đã đặt:</h4>
-          <div class="services-list">
-            <span v-for="(service, index) in booking.services" :key="index" class="service-tag">
-              {{ service }}
-            </span>
-          </div>
-        </div>
-
-        <div class="booking-actions">
-          <button 
-            class="action-btn view"
-            @click="viewBookingDetails(booking.booking_id)"
-          >
-            <i class="fas fa-eye"></i>
-            Chi tiết
-          </button>
-          <button 
-            v-if="booking.can_cancel"
-            class="action-btn cancel"
-            @click="cancelBooking(booking.booking_id)"
-          >
-            <i class="fas fa-times"></i>
-            Hủy đặt phòng
-          </button>
-        </div>
+    <!-- Empty State -->
+    <div class="empty-state" v-if="!bookingStore.hasAnyBookings && !bookingStore.loading">
+      <div class="text-center">
+        <i class="fas fa-calendar-times empty-icon"></i>
+        <h3>Chưa có đơn đặt phòng nào</h3>
+        <p>Bạn chưa có lịch sử đặt phòng nào.</p>
       </div>
     </div>
 
-    <!-- Pagination -->
-    <div class="pagination" v-if="totalPages > 1">
-      <button 
-        :disabled="currentPage === 1"
-        @click="changePage(currentPage - 1)"
-        class="page-btn"
-      >
-        <i class="fas fa-chevron-left"></i>
-      </button>
-      <span class="page-info">Trang {{ currentPage }}/{{ totalPages }}</span>
-      <button 
-        :disabled="currentPage === totalPages"
-        @click="changePage(currentPage + 1)"
-        class="page-btn"
-      >
-        <i class="fas fa-chevron-right"></i>
-      </button>
+    <!-- Booking List -->
+    <div v-else class="bookings-container">
+      <!-- Status Filter -->
+      <div class="status-filter">
+        <button 
+          v-for="status in bookingStore.bookingStatuses" 
+          :key="status.value"
+          :class="['status-btn', { active: currentStatus === status.value }]"
+          @click="bookingStore.filterByStatus(status.value)"
+        >
+          <i :class="status.icon"></i>
+          {{ status.label }}
+        </button>
+      </div>
+
+      <!-- Loading State -->
+      <div v-if="bookingStore.loading" class="loading-state">
+        <i class="fas fa-spinner fa-spin"></i>
+        <span>Đang tải dữ liệu...</span>
+      </div>
+
+      <!-- Bookings List -->
+      <div v-else class="bookings-list">
+        <div v-for="booking in bookingStore.bookings" 
+             :key="booking.booking_id" 
+             class="booking-card"
+        >
+          <div class="booking-header">
+            <h3>Đơn đặt phòng #{{ booking.booking_id }}</h3>
+            <span :class="['status-badge', booking.booking_status.toLowerCase()]">
+              {{ booking.booking_status }}
+            </span>
+          </div>
+
+          <div class="booking-details">
+            <div class="detail-item">
+              <i class="fas fa-bed"></i>
+              <span>Phòng {{ booking.room_number }}</span>
+            </div>
+            
+            <div class="detail-item">
+              <i class="fas fa-calendar-alt"></i>
+              <span>Check-in: {{ new Date(booking.check_in_date).toLocaleDateString('vi-VN') }}</span>
+            </div>
+
+            <div class="detail-item">
+              <i class="fas fa-calendar-check"></i>
+              <span>Check-out: {{ new Date(booking.check_out_date).toLocaleDateString('vi-VN') }}</span>
+            </div>
+
+            <div class="detail-item">
+              <i class="fas fa-money-bill-wave"></i>
+              <span>Tổng tiền: {{ new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(booking.total_price) }}</span>
+            </div>
+          </div>
+
+          <div class="booking-actions" v-if="booking.booking_status === 'Pending'">
+            <button class="btn btn-danger" @click="handleCancel(booking.booking_id)">
+              <i class="fas fa-times"></i> Hủy đặt phòng
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" v-if="bookingStore.pagination.totalPages > 1">
+        <button 
+          v-for="page in bookingStore.pagination.totalPages" 
+          :key="page"
+          :class="['page-btn', { active: page === bookingStore.pagination.currentPage }]"
+          @click="bookingStore.changePage(page)"
+        >
+          {{ page }}
+        </button>
+      </div>
     </div>
   </div>
 </template>
 
-<script>
-import axios from '@/shared/utils/axios';
-import Swal from 'sweetalert2';
+<script setup>
+import { useBookingStore } from '@/modules/client/store/booking'
+import { onMounted, ref } from 'vue'
+import Swal from 'sweetalert2'
 
-export default {
-  name: 'BookingHistory',
-  data() {
-    return {
-      bookings: [],
-      isLoading: true,
-      currentPage: 1,
-      totalPages: 1,
-      currentStatus: 'all',
-      bookingStatuses: [
-        { value: 'all', label: 'Tất cả', icon: 'fas fa-list' },
-        { value: 'Pending', label: 'Chờ xác nhận', icon: 'fas fa-clock' },
-        { value: 'Confirmed', label: 'Đã xác nhận', icon: 'fas fa-check' },
-        { value: 'Completed', label: 'Đã trả phòng', icon: 'fas fa-check-double' },
-        { value: 'Cancelled', label: 'Đã hủy', icon: 'fas fa-times' }
-      ],
-      hasAnyBookings: false
-    };
-  },
-  methods: {
-    async fetchBookings() {
-      try {
-        this.isLoading = true;
-        const response = await axios.get('/api/customer/bookings', {
-          params: {
-            page: this.currentPage,
-            limit: this.itemsPerPage,
-            status: this.currentStatus
-          }
-        });
-        
-        if (response.data.success) {
-          this.bookings = response.data.data.bookings;
-          this.totalPages = response.data.data.pagination.total_pages;
-        }
-      } catch (error) {
-        console.error('Lỗi khi lấy danh sách booking:', error);
-      } finally {
-        this.isLoading = false;
-      }
-    },
+const bookingStore = useBookingStore()
+const currentStatus = ref('all')
 
-    formatDate(dateString) {
-      return new Date(dateString).toLocaleDateString('vi-VN');
-    },
+onMounted(async () => {
+  await bookingStore.getMyBookings()
+})
 
-    getStatusLabel(status) {
-      const statusMap = {
-        'Pending': 'Chờ xác nhận',
-        'Confirmed': 'Đã xác nhận',
-        'Completed': 'Hoàn thành',
-        'Cancelled': 'Đã hủy'
-      };
-      return statusMap[status] || status;
-    },
+const handleCancel = async (bookingId) => {
+  try {
+    const confirmResult = await Swal.fire({
+      title: 'Xác nhận hủy đặt phòng?',
+      html: `
+        <div class="cancel-confirm-content">
+          <i class="fas fa-exclamation-circle warning-icon"></i>
+          <p>Bạn có chắc chắn muốn hủy đặt phòng này?</p>
+        </div>
+      `,
+      showCancelButton: true,
+      confirmButtonText: 'Xác nhận hủy',
+      cancelButtonText: 'Đóng',
+      confirmButtonColor: '#d33'
+    })
 
-    async cancelBooking(bookingId) {
-      try {
-        // Hiện dialog xác nhận hủy
-        const confirmResult = await Swal.fire({
-          title: 'Xác nhận hủy đặt phòng?',
-          html: `
-            <div class="cancel-confirm-content">
-              <i class="fas fa-exclamation-circle warning-icon"></i>
-              <p>Bạn có chắc chắn muốn hủy đặt phòng này?</p>
-              <small>Lưu ý: Hành động này không thể hoàn tác</small>
-            </div>
-          `,
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonText: 'Đồng ý hủy',
-          cancelButtonText: 'Không, giữ lại',
-          confirmButtonColor: '#d33',
-          cancelButtonColor: '#3085d6',
-          reverseButtons: true,
-          customClass: {
-            popup: 'cancel-booking-popup',
-            confirmButton: 'cancel-confirm-btn',
-            cancelButton: 'cancel-reject-btn'
-          }
-        });
-
-        if (confirmResult.isConfirmed) {
-          // Hiện loading state
-          Swal.fire({
-            title: 'Đang xử lý...',
-            html: 'Vui lòng chờ trong giây lát',
-            allowOutsideClick: false,
-            didOpen: () => {
-              Swal.showLoading();
-            }
-          });
-
-          // Gọi API hủy đặt phòng
-          const response = await axios.post(`/api/customer/bookings/${bookingId}/cancel`);
-          
-          if (response.data.success) {
-            // Hiện thông báo thành công với animation
-            await Swal.fire({
-              title: 'Hủy đặt phòng thành công!',
-              html: `
-                <div class="cancel-success-content">
-                  <div class="success-animation">
-                    <i class="fas fa-check-circle success-icon"></i>
-                  </div>
-                  <p>Đơn đặt phòng đã được hủy thành công</p>
-                  <div class="refund-info">
-                    <i class="fas fa-info-circle"></i>
-                    <span>Tiền hoàn trả (nếu có) sẽ được xử lý trong vòng 3-5 ngày làm việc</span>
-                  </div>
-                </div>
-              `, 
-              icon: 'success',
-              confirmButtonText: 'Đóng',
-              confirmButtonColor: '#28a745',
-              customClass: {
-                popup: 'cancel-success-popup'
-              }
-            });
-
-            // Refresh lại danh sách booking
-            await this.fetchBookings();
-            
-            // Hoặc xóa booking đó khỏi danh sách local
-            this.bookings = this.bookings.filter(b => b.booking_id !== bookingId);
-          }
-        }
-      } catch (error) {
-        // Hiện thông báo lỗi
+    if (confirmResult.isConfirmed) {
+      const result = await bookingStore.cancelBooking(bookingId)
+      if (result.success) {
         await Swal.fire({
-          title: 'Không thể hủy đặt phòng!',
-          html: `
-            <div class="cancel-error-content">
-              <i class="fas fa-times-circle error-icon"></i>
-              <p>${error.response?.data?.message || 'Đã có lỗi xảy ra, vui lòng thử lại sau'}</p>
-            </div>
-          `,
-          icon: 'error',
-          confirmButtonText: 'Đóng',
-          confirmButtonColor: '#d33'
-        });
+          title: 'Hủy đặt phòng thành công!',
+          icon: 'success'
+        })
       }
-    },
-
-    viewBookingDetails(bookingId) {
-      this.$router.push(`/bookings/${bookingId}`);
-    },
-
-    changePage(page) {
-      this.currentPage = page;
-      this.fetchBookings();
-    },
-
-    filterByStatus(status) {
-      this.currentStatus = status;
-      this.currentPage = 1;
-      this.fetchBookings();
-    },
-
-    getEmptyStateIcon() {
-      const icons = {
-        'Pending': 'fas fa-clock',
-        'Confirmed': 'fas fa-check-circle',
-        'Completed': 'fas fa-calendar-check',
-        'Cancelled': 'fas fa-times'
-      };
-      return icons[this.currentStatus] || 'fas fa-list';
-    },
-
-    getEmptyStateMessage() {
-      const messages = {
-        'Pending': 'Chưa có đơn đặt phòng nào',
-        'Confirmed': 'Chưa có đơn đặt phòng nào',
-        'Completed': 'Chưa có đơn đặt phòng nào',
-        'Cancelled': 'Chưa có đơn đặt phòng nào'
-      };
-      return messages[this.currentStatus] || 'Chưa có đơn đặt phòng nào';
-    },
-
-    getEmptyStateDescription() {
-      const descriptions = {
-        'Pending': 'Hãy đặt phòng ngay để trải nghiệm dịch vụ đẳng cấp của chúng tôi!',
-        'Confirmed': 'Hãy đặt phòng ngay để trải nghiệm dịch vụ đẳng cấp của chúng tôi!',
-        'Completed': 'Hãy đặt phòng ngay để trải nghiệm dịch vụ đẳng cấp của chúng tôi!',
-        'Cancelled': 'Hãy đặt phòng ngay để trải nghiệm dịch vụ đẳng cấp của chúng tôi!'
-      };
-      return descriptions[this.currentStatus] || 'Hãy đặt phòng ngay để trải nghiệm dịch vụ đẳng cấp của chúng tôi!';
     }
-  },
-  mounted() {
-    this.fetchBookings();
+  } catch (error) {
+    console.error('Error cancelling booking:', error)
+    await Swal.fire({
+      title: 'Không thể hủy đặt phòng!',
+      icon: 'error'
+    })
   }
-};
+}
 </script>
 
 <style scoped>
@@ -778,5 +581,74 @@ p {
 .booking-type-badge.guest {
   background: #f3e5f5;
   color: #7b1fa2;
+}
+
+.bookings-container {
+  padding: 20px;
+}
+
+.booking-card {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.booking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.9em;
+  font-weight: 500;
+}
+
+.status-badge.pending {
+  background: #fff3e0;
+  color: #f57c00;
+}
+
+.status-badge.confirmed {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.status-badge.completed {
+  background: #e8f5e9;
+  color: #388e3c;
+}
+
+.status-badge.cancelled {
+  background: #ffebee;
+  color: #d32f2f;
+}
+
+.booking-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.detail-item i {
+  color: #1e3c72;
+}
+
+.booking-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }
 </style>

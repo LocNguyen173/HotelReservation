@@ -14,10 +14,14 @@ import clickOutside from '@/shared/utils/click-outside'
 // import VueDatePicker from '@vuepic/vue-datepicker';
 // import '@vuepic/vue-datepicker/dist/main.css'
 import 'sweetalert2/dist/sweetalert2.min.css';
+import { createPinia } from 'pinia'
 
 
 const app = createApp(App);
 const vuetify = createVuetify()
+const pinia = createPinia()
+
+app.use(pinia)
 app.use(router);
 app.use(Toast, {
   position: "top-right",
@@ -34,6 +38,7 @@ app.use(Toast, {
   rtl: false
 });
 app.use(vuetify);
+
 app.directive('click-outside', clickOutside);
 app.config.globalProperties.$emitter = emitter;
 app.mount('#app');
