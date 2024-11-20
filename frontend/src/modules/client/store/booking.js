@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import axios from '@/shared/utils/axios'
 import { useAuthStore } from '@/stores/auth'
 
+// lưu trữ dữ liệu đặt phòng, state booking, getters, actions
 export const useBookingStore = defineStore('booking', {
   state: () => ({
     bookings: [],
@@ -56,7 +57,7 @@ export const useBookingStore = defineStore('booking', {
         'Cancelled': 'cancelled'
       }[status] || ''
     },
-
+    // lấy dữ liệu đặt phòng theo trạng thá (getters)
     bookingsByStatus: (state) => (status) => {
       return state.bookings.filter(b => b.booking_status === status)
     },
@@ -70,6 +71,8 @@ export const useBookingStore = defineStore('booking', {
     }
   },
 
+
+  // actions
   actions: {
     async getMyBookings(params = {}) {
       const authStore = useAuthStore()
@@ -82,7 +85,7 @@ export const useBookingStore = defineStore('booking', {
         }
 
         console.log('Sending request with token:', authStore.token)
-
+// gửi request lấy dữ liệu đặt phòng
         const response = await axios.get('/api/customer/bookings', {
           params: {
             page: params.page || this.pagination.currentPage,
@@ -133,7 +136,7 @@ export const useBookingStore = defineStore('booking', {
         this.loading = false
       }
     },
-
+    //  hủy đặt phòng
     async cancelBooking(bookingId) {
       try {
         this.loading = true

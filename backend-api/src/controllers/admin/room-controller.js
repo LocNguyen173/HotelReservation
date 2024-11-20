@@ -684,26 +684,26 @@ exports.getAmenities = async (req, res) => {
 };
 
 
-//Thêm log bảo trì
-exports.addMaintenanceLog = async (req, res) => {
-  const { room_id } = req.params;
-  const { description } = req.body;
-  try {
-    const [logId] = await db("MaintenanceLogs").insert({
-      room_id,
-      description,
-      maintenance_date: new Date(),
-    });
-    res
-      .status(201)
-      .json({ message: "Maintenance log added successfully", log_id: logId });
-  } catch (error) {
-    console.error("Error adding maintenance log:", error);
-    res
-      .status(500)
-      .json({ message: "Error adding maintenance log", error: error.message });
-  }
-};
+//Thêm log bảo trì, 
+// exports.addMaintenanceLog = async (req, res) => {
+//   const { room_id } = req.params;
+//   const { description } = req.body;
+//   try {
+//     const [logId] = await db("MaintenanceLogs").insert({
+//       room_id,
+//       description,
+//       maintenance_date: new Date(),
+//     });
+//     res
+//       .status(201)
+//       .json({ message: "Maintenance log added successfully", log_id: logId });
+//   } catch (error) {
+//     console.error("Error adding maintenance log:", error);
+//     res
+//       .status(500)
+//       .json({ message: "Error adding maintenance log", error: error.message });
+//   }
+// };
 
 exports.getMaintenanceLogs = async (req, res) => {
   const { room_id } = req.params;

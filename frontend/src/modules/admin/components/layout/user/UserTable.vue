@@ -22,7 +22,7 @@
           <th scope="col">Họ tên</th>
           <th scope="col">Email</th>
           <th scope="col">Số điện thoại</th>
-          <th scope="col">Trạng thái</th>
+          <!-- <th scope="col">Trạng thái</th> -->
           <th scope="col">Thao tác</th>
         </tr>
       </thead>
@@ -31,11 +31,11 @@
           <td>{{ user.full_name }}</td>
           <td>{{ user.email }}</td>
           <td>{{ user.phone_number }}</td>
-          <td>
+          <!-- <td>
             <span :class="['badge', user.is_active ? 'bg-success' : 'bg-warning']">
               {{ user.is_active ? 'Đã xác thực' : 'Chưa xác thực' }}
             </span>
-          </td>
+          </td> -->
           <td>
             <div class="action-buttons">
               <button class="btn btn-view" @click="viewDetails(user)">
