@@ -1,7 +1,13 @@
 <template>
-  <div v-if="isDataLoaded" class="room-type-detail">
+  <div
+    v-if="isDataLoaded"
+    class="room-type-detail"
+  >
     <!-- Hero Section với Gallery -->
-    <div class="hero-gallery" v-if="roomType">
+    <div
+      class="hero-gallery"
+      v-if="roomType"
+    >
       <swiper
         :modules="modules"
         :slides-per-view="1"
@@ -11,13 +17,19 @@
         :autoplay="{ delay: 3000, disableOnInteraction: false }"
         class="mySwiper"
       >
-        <swiper-slide v-for="(image, index) in roomType.images" :key="index">
-          <div class="gallery-image" :style="`background-image: url(${image})`">
+        <swiper-slide
+          v-for="(image, index) in roomType.images"
+          :key="index"
+        >
+          <div
+            class="gallery-image"
+            :style="`background-image: url(${image})`"
+          >
             <div class="overlay"></div>
           </div>
         </swiper-slide>
       </swiper>
-      
+
       <div class="hero-content container">
         <h1 class="type-name">{{ roomType.type_name }}</h1>
         <div class="quick-info">
@@ -43,7 +55,10 @@
         <!-- Left Column -->
         <div class="left-column">
           <!-- Overview Section -->
-          <section class="overview-section" v-scroll-reveal>
+          <section
+            class="overview-section"
+            v-scroll-reveal
+          >
             <div class="section-header">
               <h2>
                 <span class="header-icon"><i class="fas fa-hotel"></i></span>
@@ -51,14 +66,20 @@
               </h2>
               <div class="header-line"></div>
             </div>
-            <p class="description" v-scroll-reveal="{ delay: 200 }">
+            <p
+              class="description"
+              v-scroll-reveal="{ delay: 200 }"
+            >
               Phòng tiêu chuẩn với đầy đủ tiện nghi cơ bản
             </p>
             <div class="highlights"></div>
           </section>
 
           <!-- Amenities Section -->
-          <section class="amenities-section" v-scroll-reveal="{ delay: 300 }">
+          <section
+            class="amenities-section"
+            v-scroll-reveal="{ delay: 300 }"
+          >
             <div class="section-header">
               <h2>
                 <span class="header-icon"><i class="fas fa-concierge-bell"></i></span>
@@ -67,7 +88,10 @@
               <div class="header-line"></div>
             </div>
             <div class="amenities-grid">
-              <div class="amenity-category" v-scroll-reveal="{ delay: 400 }">
+              <div
+                class="amenity-category"
+                v-scroll-reveal="{ delay: 400 }"
+              >
                 <div class="category-header">
                   <i class="fas fa-star"></i>
                   <h3>Tiện nghi cơ bản</h3>
@@ -75,8 +99,12 @@
                 <ul>
                   <li v-scroll-reveal="{ delay: 100 }"><i class="fas fa-wifi"></i> Wifi</li>
                   <li v-scroll-reveal="{ delay: 200 }"><i class="fas fa-tv"></i> TV</li>
-                  <li v-scroll-reveal="{ delay: 300 }"><i class="fas fa-snowflake"></i> Air Conditioning</li>
-                  <li v-scroll-reveal="{ delay: 400 }"><i class="fas fa-bath"></i> Basic Toiletries</li>
+                  <li v-scroll-reveal="{ delay: 300 }">
+                    <i class="fas fa-snowflake"></i> Air Conditioning
+                  </li>
+                  <li v-scroll-reveal="{ delay: 400 }">
+                    <i class="fas fa-bath"></i> Basic Toiletries
+                  </li>
                   <li v-scroll-reveal="{ delay: 500 }"><i class="fas fa-desk"></i> Work Desk</li>
                   <li v-scroll-reveal="{ delay: 600 }"><i class="fas fa-cube"></i> Mini Fridge</li>
                 </ul>
@@ -85,7 +113,10 @@
           </section>
 
           <!-- Room Policy -->
-          <section class="policy-section" v-scroll-reveal="{ delay: 500 }">
+          <section
+            class="policy-section"
+            v-scroll-reveal="{ delay: 500 }"
+          >
             <div class="section-header">
               <h2>
                 <span class="header-icon"><i class="fas fa-clipboard-list"></i></span>
@@ -94,7 +125,10 @@
               <div class="header-line"></div>
             </div>
             <div class="policy-grid">
-              <div class="policy-card" v-scroll-reveal="{ delay: 600 }">
+              <div
+                class="policy-card"
+                v-scroll-reveal="{ delay: 600 }"
+              >
                 <div class="policy-icon">
                   <i class="fas fa-clock"></i>
                 </div>
@@ -107,7 +141,10 @@
                 </div>
               </div>
 
-              <div class="policy-card" v-scroll-reveal="{ delay: 700 }">
+              <div
+                class="policy-card"
+                v-scroll-reveal="{ delay: 700 }"
+              >
                 <div class="policy-icon">
                   <i class="fas fa-smoking-ban"></i>
                 </div>
@@ -122,7 +159,10 @@
 
         <!-- Right Column - Booking Widget -->
         <div class="right-column">
-          <div class="booking-widget" :class="{ 'sticky': isSticky }">
+          <div
+            class="booking-widget"
+            :class="{ sticky: isSticky }"
+          >
             <!-- Price Section với Animation -->
             <div class="price-section">
               <div class="current-price">
@@ -132,7 +172,10 @@
                   <span class="per-night">/đêm</span>
                 </div>
               </div>
-              <div class="discount-badge" v-if="hasDiscount">
+              <div
+                class="discount-badge"
+                v-if="hasDiscount"
+              >
                 <span class="save-text">Tiết kiệm</span>
                 <span class="save-amount">{{ calculateDiscount }}%</span>
               </div>
@@ -150,9 +193,9 @@
                       <!-- <span class="sublabel">Từ 14:00</span> -->
                     </div>
                   </div>
-                  
+
                   <div class="picker-content">
-                    <date-picker 
+                    <date-picker
                       v-model="checkInDate"
                       :min-date="new Date()"
                       :format="'dd/MM/yyyy'"
@@ -165,10 +208,12 @@
                       class="modern-datepicker"
                       @focus="isCheckInFocused = true"
                       @blur="isCheckInFocused = false"
-                      @update:model-value="(val) => {
-                        checkInDate = val;
-                        closeCalendar();
-                      }"
+                      @update:model-value="
+                        (val) => {
+                          checkInDate = val;
+                          closeCalendar();
+                        }
+                      "
                     />
                   </div>
                 </div>
@@ -186,9 +231,9 @@
                       <!-- <span class="sublabel">Trước 12:00</span> -->
                     </div>
                   </div>
-                  
+
                   <div class="picker-content">
-                    <date-picker 
+                    <date-picker
                       v-model="checkOutDate"
                       :min-date="checkInDate || new Date()"
                       :format="'dd/MM/yyyy'"
@@ -201,10 +246,12 @@
                       class="modern-datepicker"
                       @focus="isCheckOutFocused = true"
                       @blur="isCheckOutFocused = false"
-                      @update:model-value="(val) => {
-                        checkOutDate = val;
-                        closeCalendar();
-                      }"
+                      @update:model-value="
+                        (val) => {
+                          checkOutDate = val;
+                          closeCalendar();
+                        }
+                      "
                     />
                   </div>
                 </div>
@@ -221,23 +268,23 @@
                     <span class="max-guests">Tối đa {{ roomType.capacity }} khách</span>
                   </div>
                 </div>
-                
+
                 <div class="guest-counter">
-                  <button 
-                    class="counter-btn" 
+                  <button
+                    class="counter-btn"
                     @click="decreaseGuests"
                     :disabled="guests <= 1"
                   >
                     <i class="fas fa-minus"></i>
                   </button>
-                  
+
                   <div class="guest-number">
                     <span class="number">{{ guests }}</span>
                     <span class="text">khách</span>
                   </div>
-                  
-                  <button 
-                    class="counter-btn" 
+
+                  <button
+                    class="counter-btn"
                     @click="increaseGuests"
                     :disabled="guests >= roomType.capacity"
                   >
@@ -247,7 +294,10 @@
               </div>
 
               <!-- Booking Summary -->
-              <div class="booking-summary" v-if="checkInDate && checkOutDate">
+              <div
+                class="booking-summary"
+                v-if="checkInDate && checkOutDate"
+              >
                 <div class="summary-item">
                   <div class="summary-label">
                     <span class="nights">{{ calculateNights }} đêm</span>
@@ -257,7 +307,10 @@
                     {{ formattedFinalPrice }}
                   </div>
                 </div>
-                <div class="summary-item discount" v-if="hasDiscount">
+                <div
+                  class="summary-item discount"
+                  v-if="hasDiscount"
+                >
                   <span>Giảm giá</span>
                   <span>-{{ formatPriceVND(calculateDiscountAmount) }}</span>
                 </div>
@@ -269,26 +322,33 @@
 
               <!-- Thêm nút để mở modal dịch vụ -->
               <div class="services-button-container">
-                <button 
+                <button
                   class="add-services-btn"
                   @click="showServicesModal = true"
                 >
                   <i class="fas fa-concierge-bell"></i>
                   Thêm dịch vụ
-                  <span v-if="selectedServicesCount" class="services-badge">
+                  <span
+                    v-if="selectedServicesCount"
+                    class="services-badge"
+                  >
                     {{ selectedServicesCount }}
                   </span>
                 </button>
               </div>
 
               <!-- Hiển thị tổng quan dịch vụ đã chọn nếu có -->
-              <div v-if="selectedServicesCount" class="selected-services-summary">
+              <div
+                v-if="selectedServicesCount"
+                class="selected-services-summary"
+              >
                 <h4>Dịch vụ đã chọn</h4>
                 <div class="selected-services-list">
-                  <div v-for="(quantity, serviceId) in selectedServices" 
-                       :key="serviceId" 
-                       class="selected-service-item"
-                       v-if="quantity > 0"
+                  <div
+                    v-for="(quantity, serviceId) in selectedServices"
+                    :key="serviceId"
+                    class="selected-service-item"
+                    v-if="quantity > 0"
                   >
                     <span>{{ getServiceName(serviceId) }} x {{ quantity }}</span>
                     <span>{{ formatPriceVND(getServiceTotal(serviceId)) }}</span>
@@ -297,23 +357,33 @@
               </div>
 
               <!-- Modal chọn dịch vụ -->
-              <div v-if="showServicesModal" class="services-modal">
-                <div class="modal-overlay" @click="showServicesModal = false"></div>
+              <div
+                v-if="showServicesModal"
+                class="services-modal"
+              >
+                <div
+                  class="modal-overlay"
+                  @click="showServicesModal = false"
+                ></div>
                 <div class="modal-content">
                   <div class="modal-header">
                     <h3>Chọn dịch vụ</h3>
-                    <button class="close-btn" @click="showServicesModal = false">
+                    <button
+                      class="close-btn"
+                      @click="showServicesModal = false"
+                    >
                       <i class="fas fa-times"></i>
                     </button>
                   </div>
 
                   <div class="modal-body">
                     <div class="services-grid">
-                      <div v-for="service in availableServices" 
-                           :key="service.service_id" 
-                           class="service-card"
-                           :class="{ selected: selectedServices.includes(service.service_id) }"
-                           @click="toggleService(service)"
+                      <div
+                        v-for="service in availableServices"
+                        :key="service.service_id"
+                        class="service-card"
+                        :class="{ selected: selectedServices.includes(service.service_id) }"
+                        @click="toggleService(service)"
                       >
                         <div class="service-info">
                           <h4>{{ service.service_name }}</h4>
@@ -329,7 +399,7 @@
                       <span>Tổng cộng:</span>
                       <span>{{ formatPriceVND(totalServicesPrice) }}</span>
                     </div>
-                    <button 
+                    <button
                       class="confirm-services-btn"
                       @click="confirmServices"
                     >
@@ -340,34 +410,46 @@
               </div>
 
               <!-- Thay thế nút Book Now b���ng form submit -->
-              <form @submit.prevent="handleBookingClick" class="booking-form">
+              <form
+                @submit.prevent="handleBookingClick"
+                class="booking-form"
+              >
                 <!-- Form cho người dùng đã đăng nhập -->
-                <div class="form-group" v-if="isLoggedIn">
-                  <div v-if="isLoggedIn" class="profile-selection">
+                <div
+                  class="form-group"
+                  v-if="isLoggedIn"
+                >
+                  <div
+                    v-if="isLoggedIn"
+                    class="profile-selection"
+                  >
                     <div class="profile-options">
                       <label class="option-item">
-                        <input 
-                          type="radio" 
-                          v-model="useProfileInfo" 
+                        <input
+                          type="radio"
+                          v-model="useProfileInfo"
                           :value="true"
                           name="profile-choice"
-                        >
+                        />
                         <span>Sử dụng thông tin từ tài khoản</span>
                       </label>
                       <label class="option-item">
-                        <input 
-                          type="radio" 
-                          v-model="useProfileInfo" 
+                        <input
+                          type="radio"
+                          v-model="useProfileInfo"
                           :value="false"
                           name="profile-choice"
-                        >
+                        />
                         <span>Nhập thông tin mới</span>
                       </label>
                     </div>
                   </div>
 
                   <!-- Hiển thị thông tin profile nếu chọn sử dụng -->
-                  <div v-if="useProfileInfo && userProfile" class="user-profile-info">
+                  <div
+                    v-if="useProfileInfo && userProfile"
+                    class="user-profile-info"
+                  >
                     <div class="info-preview">
                       <div class="info-item">
                         <i class="fas fa-user"></i>
@@ -377,7 +459,10 @@
                         <i class="fas fa-phone"></i>
                         <span>{{ userProfile.phone_number }}</span>
                       </div>
-                      <div class="info-item" v-if="userProfile.email">
+                      <div
+                        class="info-item"
+                        v-if="userProfile.email"
+                      >
                         <i class="fas fa-envelope"></i>
                         <span>{{ userProfile.email }}</span>
                       </div>
@@ -388,48 +473,46 @@
                   <div v-if="!isLoggedIn || !useProfileInfo">
                     <div class="input-group">
                       <label>Họ và tên *</label>
-                      <input 
-                        type="text" 
-                        v-model="bookingForm.fullName" 
+                      <input
+                        type="text"
+                        v-model="bookingForm.fullName"
                         placeholder="Nhập họ và tên"
                         :required="!useProfileInfo"
                         class="form-input"
-                      >
+                      />
                     </div>
 
                     <div class="input-group">
                       <label>Số điện thoại *</label>
-                      <input 
-                        type="tel" 
+                      <input
+                        type="tel"
                         v-model="bookingForm.phoneNumber"
                         placeholder="Nhập số điện thoại"
                         :required="!useProfileInfo"
                         class="form-input"
-                      >
+                      />
                     </div>
 
                     <div class="input-group">
                       <label>Email</label>
-                      <input 
+                      <input
                         type="email"
                         v-model="bookingForm.email"
                         placeholder="Nhập email nếu có"
                         class="form-input"
-                      >
+                      />
                     </div>
                   </div>
                 </div>
 
-                <button 
+                <button
                   type="submit"
-                  class="booking-button" 
-                  :class="{ 'disabled': !isValidBooking }"
+                  class="booking-button"
+                  :class="{ disabled: !isValidBooking }"
                   :disabled="!isValidBooking || isLoading"
                 >
                   <span v-if="!isLoading">Đặt phòng ngay</span>
-                  <span v-else>
-                    <i class="fas fa-spinner fa-spin"></i> Đang xử lý...
-                  </span>
+                  <span v-else> <i class="fas fa-spinner fa-spin"></i> Đang xử lý... </span>
                 </button>
               </form>
             </div>
@@ -451,7 +534,10 @@
   </div>
 
   <!-- Loading state -->
-  <div v-else class="loading-container">
+  <div
+    v-else
+    class="loading-container"
+  >
     <div class="loading-spinner"></div>
   </div>
 </template>
@@ -476,7 +562,7 @@
 }
 
 .gallery-image .overlay {
-  background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.5));
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.5));
   position: absolute;
   inset: 0;
 }
@@ -498,7 +584,7 @@
   font-size: 3.5rem;
   font-weight: 600;
   margin-bottom: 1.5rem;
-  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
   font-family: 'Playfair Display', serif;
 }
 
@@ -513,7 +599,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 1.1rem;
-  background: rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.1);
   padding: 0.5rem 1rem;
   border-radius: 50px;
   backdrop-filter: blur(8px);
@@ -540,7 +626,7 @@
   background: #fff;
   border-radius: 12px;
   padding: 2rem;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
   margin-bottom: 2rem;
 }
 
@@ -582,7 +668,11 @@
   display: flex;
   align-items: baseline;
   gap: 0.25rem;
-  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    'SF Pro Display',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
 }
 
 .currency {
@@ -618,11 +708,11 @@
   .amount {
     font-size: 2rem;
   }
-  
+
   .currency {
     font-size: 1.25rem;
   }
-  
+
   .per-night {
     font-size: 0.9rem;
   }
@@ -633,7 +723,7 @@
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.5rem;
-  
+
   i {
     color: #fbbf24;
   }
@@ -744,7 +834,7 @@
   .date-time-picker {
     flex-direction: column;
   }
-  
+
   .picker-content {
     flex-direction: column;
   }
@@ -754,7 +844,7 @@
   background: #fff;
   border-radius: 12px;
   padding: 1.5rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   margin: 1rem 0;
 }
 
@@ -816,7 +906,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   transition: all 0.2s ease;
 }
 
@@ -1063,7 +1153,7 @@
   font-weight: 600;
   color: #1e3799;
   font-size: 1.15rem;
-  font-feature-settings: "tnum";
+  font-feature-settings: 'tnum';
   font-variant-numeric: tabular-nums;
 }
 
@@ -1190,8 +1280,12 @@
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .services-section {
@@ -1256,8 +1350,12 @@
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .price-details {
@@ -1297,12 +1395,12 @@
 }
 
 .input-group label::after {
-  content: " *";
+  content: ' *';
   color: #ef4444;
 }
 
 .input-group label:not([required])::after {
-  content: "";
+  content: '';
 }
 
 .form-input {
@@ -1398,7 +1496,7 @@
   cursor: pointer;
 }
 
-.option-item input[type="radio"] {
+.option-item input[type='radio'] {
   accent-color: #1e3799;
 }
 
@@ -1450,7 +1548,7 @@
   padding: 2rem;
   background: #fff;
   border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
 }
 
 .section-header {
@@ -1461,7 +1559,7 @@
 
 .section-header h2 {
   font-size: 2rem;
-  color: #1e3799;
+  color: #1e3799 !important;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -1469,7 +1567,7 @@
 }
 
 .header-icon {
-  background: linear-gradient(135deg, #1e3799, #2E7D32);
+  background: linear-gradient(135deg, #1e3799, #2e7d32);
   width: 40px;
   height: 40px;
   border-radius: 12px;
@@ -1492,7 +1590,7 @@
   left: 0;
   width: 60px;
   height: 4px;
-  background: linear-gradient(90deg, #1e3799, #2E7D32);
+  background: linear-gradient(90deg, #1e3799, #2e7d32);
   border-radius: 2px;
 }
 
@@ -1540,14 +1638,14 @@
   padding: 1rem;
   background: white;
   border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
   transition: all 0.3s ease;
   overflow: hidden;
 }
 
 .amenity-category li:hover {
   transform: translateX(5px);
-  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
 
 .amenity-category li i {
@@ -1571,17 +1669,17 @@
   display: flex;
   align-items: flex-start;
   gap: 1.5rem;
-  box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
   transition: all 0.3s ease;
 }
 
 .policy-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
 }
 
 .policy-icon {
-  background: linear-gradient(135deg, #1e3799, #2E7D32);
+  background: linear-gradient(135deg, #1e3799, #2e7d32);
   width: 50px;
   height: 50px;
   border-radius: 15px;
@@ -2143,15 +2241,15 @@ import 'swiper/css/autoplay';
 // Import required modules
 import { Navigation, Pagination, A11y, Autoplay } from 'swiper/modules';
 import axios from 'axios';
-import BookingModal from '@/components/booking/BookingModal.vue'
+import BookingModal from '@/components/booking/BookingModal.vue';
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css';
 import Swal from 'sweetalert2';
-import ScrollReveal from 'scrollreveal'
+import ScrollReveal from 'scrollreveal';
 
 export default {
   name: 'RoomTypeDetail',
-  
+
   components: {
     Swiper,
     SwiperSlide,
@@ -2182,7 +2280,7 @@ export default {
       useProfileInfo: true,
       userProfile: null,
       showServicesModal: false
-    }
+    };
   },
 
   async created() {
@@ -2202,9 +2300,7 @@ export default {
     async fetchRoomTypeDetail() {
       try {
         this.loading = true;
-        const response = await axios.get(
-          `/api/customer/room-types/${this.$route.params.type_id}`
-        );
+        const response = await axios.get(`/api/customer/room-types/${this.$route.params.type_id}`);
         this.roomType = response.data;
       } catch (error) {
         console.error('Error fetching room type details:', error);
@@ -2224,7 +2320,7 @@ export default {
     },
 
     async handleBooking(bookingData) {
-      if (!await this.checkAvailability()) {
+      if (!(await this.checkAvailability())) {
         this.$toast.error('Phòng đ hết trong thi gian bạn chọn');
         return;
       }
@@ -2253,19 +2349,19 @@ export default {
         'Giải trí': 'fas fa-tv',
         'An ninh': 'fas fa-shield-alt',
         'Phòng tắm': 'fas fa-bath',
-        'Bếp': 'fas fa-utensils',
-        'View': 'fas fa-mountain'
+        Bếp: 'fas fa-utensils',
+        View: 'fas fa-mountain'
       };
       return icons[category] || 'fas fa-check';
     },
 
     getAmenityIcon(amenityName) {
       const icons = {
-        'Wifi': 'fas fa-wifi',
-        'TV': 'fas fa-tv',
+        Wifi: 'fas fa-wifi',
+        TV: 'fas fa-tv',
         'Điều hòa': 'fas fa-snowflake',
         'Két an toàn': 'fas fa-lock',
-        'Minibar': 'fas fa-glass-martini',
+        Minibar: 'fas fa-glass-martini',
         'Bồn tắm': 'fas fa-bath'
         // Thêm các icon khác tương ứng với các tiện nghi
       };
@@ -2291,13 +2387,16 @@ export default {
       }
 
       try {
-        const response = await axios.get(`/api/customer/room-types/${this.roomType.room_type_id}/availability`, {
-          params: {
-            check_in: this.checkInDate,
-            check_out: this.checkOutDate
+        const response = await axios.get(
+          `/api/customer/room-types/${this.roomType.room_type_id}/availability`,
+          {
+            params: {
+              check_in: this.checkInDate,
+              check_out: this.checkOutDate
+            }
           }
-        });
-        
+        );
+
         return response.data.available;
       } catch (error) {
         console.error('Error checking availability:', error);
@@ -2309,7 +2408,7 @@ export default {
     closeCalendar() {
       setTimeout(() => {
         const calendars = document.querySelectorAll('.dp__outer_menu_wrap');
-        calendars.forEach(calendar => {
+        calendars.forEach((calendar) => {
           if (calendar) {
             calendar.style.display = 'none';
           }
@@ -2319,7 +2418,7 @@ export default {
 
     formatPriceVND(price) {
       if (!price || isNaN(price)) return '0 ₫';
-      
+
       return new Intl.NumberFormat('vi-VN', {
         style: 'currency',
         currency: 'VND',
@@ -2359,7 +2458,7 @@ export default {
 
       try {
         this.isLoading = true;
-        
+
         const bookingData = {
           room_type_id: this.roomType.room_type_id,
           check_in_date: this.checkInDate,
@@ -2374,22 +2473,21 @@ export default {
           // Chỉ gửi use_profile_info khi người dùng chọn sử dụng thông tin từ tài khoản
           use_profile_info: this.isLoggedIn && this.useProfileInfo,
           // Luôn gửi guest_info khi không sử dụng thông tin từ tài khoản
-          guest_info: (!this.useProfileInfo) ? {
-            full_name: this.bookingForm.fullName,
-            phone_number: this.bookingForm.phoneNumber,
-            email: this.bookingForm.email || null
-          } : null
+          guest_info: !this.useProfileInfo
+            ? {
+                full_name: this.bookingForm.fullName,
+                phone_number: this.bookingForm.phoneNumber,
+                email: this.bookingForm.email || null
+              }
+            : null
         };
 
         const token = localStorage.getItem('token');
-        const response = await axios.post('/api/customer/bookings', 
-          bookingData,
-          {
-            headers: {
-              'Authorization': `Bearer ${token}`
-            }
+        const response = await axios.post('/api/customer/bookings', bookingData, {
+          headers: {
+            Authorization: `Bearer ${token}`
           }
-        );
+        });
 
         if (response.data) {
           await Swal.fire({
@@ -2399,20 +2497,19 @@ export default {
             confirmButtonText: 'Xem chi tiết đặt phòng',
             confirmButtonColor: '#2E7D32'
           });
-          
+
           this.$router.push(`/bookings/${response.data.booking_id}`);
         }
-
       } catch (error) {
         console.error('Error booking room:', error);
         let errorMessage = 'Có lỗi xảy ra khi đặt phòng';
-        
+
         if (error?.response?.data?.message) {
           errorMessage = error.response.data.message;
         } else if (error?.message) {
           errorMessage = error.message;
         }
-        
+
         await Swal.fire({
           title: 'Lỗi!',
           text: errorMessage,
@@ -2429,13 +2526,13 @@ export default {
       try {
         const response = await axios.get('/api/customer/user-booking-info');
         const userInfo = response.data;
-        
+
         this.bookingForm = {
           fullName: userInfo.full_name,
           phoneNumber: userInfo.phone_number,
           email: userInfo.email || ''
         };
-        
+
         this.hasUsedProfile = true;
         this.$toast.success('Đã điền thông tin từ hồ sơ');
       } catch (error) {
@@ -2456,7 +2553,7 @@ export default {
         const token = localStorage.getItem('token');
         const response = await axios.get('/api/customer/user/profile', {
           headers: {
-            'Authorization': `Bearer ${token}`
+            Authorization: `Bearer ${token}`
           }
         });
 
@@ -2478,12 +2575,12 @@ export default {
     },
 
     getServiceName(serviceId) {
-      const service = this.availableServices.find(s => s.service_id === parseInt(serviceId));
+      const service = this.availableServices.find((s) => s.service_id === parseInt(serviceId));
       return service ? service.service_name : '';
     },
 
     getServiceTotal(serviceId) {
-      const service = this.availableServices.find(s => s.service_id === parseInt(serviceId));
+      const service = this.availableServices.find((s) => s.service_id === parseInt(serviceId));
       const quantity = this.selectedServices[serviceId] || 0;
       return service ? service.price * quantity : 0;
     },
@@ -2506,14 +2603,14 @@ export default {
 
     totalServicesPrice() {
       return this.selectedServices.reduce((total, serviceId) => {
-        const service = this.availableServices.find(s => s.service_id === serviceId);
+        const service = this.availableServices.find((s) => s.service_id === serviceId);
         return total + (service ? parseFloat(service.price) : 0);
       }, 0);
     },
 
     async handleBookingClick(event) {
       event.preventDefault(); // Ngăn form submit mặc định
-      
+
       // Kiểm tra nếu đang xử lý thì không cho submit nữa
       if (this.isLoading) return;
 
@@ -2521,7 +2618,7 @@ export default {
       const token = localStorage.getItem('token');
       if (!token) {
         localStorage.setItem('redirectAfterLogin', window.location.pathname);
-        
+
         const result = await Swal.fire({
           title: 'Yêu cầu đăng nhập',
           text: 'Vui lòng đăng nhập để tiếp tục đặt phòng',
@@ -2547,58 +2644,60 @@ export default {
     hasAvailableRooms() {
       return this.roomType && this.roomType.availableRoomsCount > 0;
     },
-    
+
     hasDiscount() {
-      return this.roomType && 
-             this.roomType.original_price && 
-             this.roomType.original_price > this.roomType.base_price;
+      return (
+        this.roomType &&
+        this.roomType.original_price &&
+        this.roomType.original_price > this.roomType.base_price
+      );
     },
 
     formatDateRange() {
       if (!this.checkInDate || !this.checkOutDate) return '';
-      
+
       const formatDate = (date) => {
         return new Date(date).toLocaleDateString('vi-VN', {
           day: '2-digit',
           month: '2-digit'
         });
       };
-      
+
       return `${formatDate(this.checkInDate)} - ${formatDate(this.checkOutDate)}`;
     },
 
     isValidBooking() {
       // Kiểm tra điều kiện hợp lệ dựa trên việc sử dụng thông tin profile hay không
       if (this.isLoggedIn && this.useProfileInfo) {
-        return this.checkInDate && 
-               this.checkOutDate && 
-               this.guests > 0;
+        return this.checkInDate && this.checkOutDate && this.guests > 0;
       } else {
-        return this.checkInDate && 
-               this.checkOutDate && 
-               this.guests > 0 &&
-               this.bookingForm.fullName &&
-               this.bookingForm.phoneNumber;
+        return (
+          this.checkInDate &&
+          this.checkOutDate &&
+          this.guests > 0 &&
+          this.bookingForm.fullName &&
+          this.bookingForm.phoneNumber
+        );
       }
     },
 
     calculateNights() {
       if (!this.checkInDate || !this.checkOutDate) return 0;
-      
+
       const checkIn = new Date(this.checkInDate);
       const checkOut = new Date(this.checkOutDate);
       const diffTime = Math.abs(checkOut - checkIn);
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      
+
       return diffDays;
     },
 
     calculateTotalPrice() {
       if (!this.roomType || !this.calculateNights) return 0;
-      
+
       const basePrice = parseFloat(this.roomType.base_price) || 0;
       const nights = this.calculateNights;
-      
+
       return basePrice * nights;
     },
 
@@ -2623,7 +2722,7 @@ export default {
     // Tính tổng tiền phòng
     totalRoomPrice() {
       if (!this.roomType || !this.checkInDate || !this.checkOutDate) return 0;
-      
+
       const numberOfNights = Math.ceil(
         (new Date(this.checkOutDate) - new Date(this.checkInDate)) / (1000 * 60 * 60 * 24)
       );
@@ -2633,7 +2732,7 @@ export default {
     // Tính tổng tiền dịch vụ
     totalServicesPrice() {
       return this.selectedServices.reduce((total, serviceId) => {
-        const service = this.availableServices.find(s => s.service_id === serviceId);
+        const service = this.availableServices.find((s) => s.service_id === serviceId);
         return total + (service ? parseFloat(service.price) : 0);
       }, 0);
     },
@@ -2657,9 +2756,11 @@ export default {
     // Thêm vào phần computed
     isValidForm() {
       if (this.isLoggedIn) return true;
-      return this.bookingForm.fullName && 
-             this.bookingForm.phoneNumber &&
-             this.bookingForm.phoneNumber.length >= 10;
+      return (
+        this.bookingForm.fullName &&
+        this.bookingForm.phoneNumber &&
+        this.bookingForm.phoneNumber.length >= 10
+      );
     }
   },
 
@@ -2672,7 +2773,7 @@ export default {
           duration: 600,
           easing: 'cubic-bezier(0.5, 0, 0, 1)',
           origin: 'bottom'
-        })
+        });
       }
     }
   },
@@ -2696,5 +2797,5 @@ export default {
       }
     }
   }
-}
+};
 </script>

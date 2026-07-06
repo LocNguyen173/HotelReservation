@@ -9,20 +9,17 @@
       <div class="footer-section contact">
         <h3>Liên Hệ</h3>
         <div class="contact-info">
-          <span
-            ><i class="fas fa-map-marker-alt"></i> 95, Mậu Thân, P. An Hòa, Q. Ninh Kiều, TP. Cần
-            Thơ</span
-          >
-          <span><i class="fas fa-phone"></i> 0706871283</span>
-          <span><i class="fas fa-envelope"></i> vthuan.dev@gmail.com</span>
+          <span><i class="fas fa-map-marker-alt"></i> Ninh Kieu, Can Tho, Viet Nam</span>
+          <span><i class="fas fa-phone"></i> 0912345678</span>
+          <span><i class="fas fa-envelope"></i> contact@gmail.com</span>
         </div>
       </div>
 
       <div class="footer-section social">
         <h3>Theo Dõi</h3>
         <div class="social-links">
-          <a href="https://www.facebook.com/vthuan.dev"><i class="fab fa-facebook-f"></i></a>
-          <a href="https://www.instagram.com/vthuan.dev"><i class="fab fa-instagram"></i></a>
+          <a href="https://www.facebook.com/"><i class="fab fa-facebook-f"></i></a>
+          <a href="https://www.instagram.com/"><i class="fab fa-instagram"></i></a>
         </div>
       </div>
     </div>

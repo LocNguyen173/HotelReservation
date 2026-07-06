@@ -3,7 +3,7 @@
     <!-- Banner Section - Đặt ngay sau header và trước search-filter-section -->
     <section class="room-banner">
       <div class="banner-bg">
-        <img src="/images/room/469206177.jpg" alt="Room Banner" />
+        <img src="/images/rooms/Image-63.jpg" alt="Room Banner" />
         <div class="overlay"></div>
       </div>
       <div class="container">

@@ -1,15 +1,21 @@
 import axios from 'axios';
+import { createMockAdapter, isMockDataEnabled } from '@/shared/mock/mockApi';
+
+const fallbackAdapter = axios.getAdapter(axios.defaults.adapter);
 
 const axiosInstance = axios.create({
-  baseURL: 'http://localhost:3000',
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000',
   timeout: 10000,
   withCredentials: true,
-  timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json'
   }
 });
+
+if (isMockDataEnabled) {
+  axiosInstance.defaults.adapter = createMockAdapter(fallbackAdapter);
+}
 
 // Add request interceptor
 axiosInstance.interceptors.request.use(

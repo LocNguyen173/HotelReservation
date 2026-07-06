@@ -140,7 +140,7 @@ export default {
         'Mini Bar': '/images/services/7.jpg',
         'Room Service': '/images/services/7.webp',
         'Spa': '/images/services/9.jpeg',
-        'Laundry': '/images/services/10.png',
+        'Laundry': '/images/services/10.jpg',
       };
       return imageMap[serviceName] || '/images/services/default.jpg';
     }

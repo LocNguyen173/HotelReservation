@@ -11,10 +11,13 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import 'bootstrap';
 import clickOutside from '@/shared/utils/click-outside';
+import { setupMockApi } from '@/shared/mock/mockApi';
 // import VueDatePicker from '@vuepic/vue-datepicker';
 // import '@vuepic/vue-datepicker/dist/main.css'
 import 'sweetalert2/dist/sweetalert2.min.css';
 import { createPinia } from 'pinia';
+
+setupMockApi();
 
 const app = createApp(App);
 const vuetify = createVuetify();
